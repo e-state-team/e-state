@@ -9,6 +9,26 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.0.1] - 2026-12-04
+
+### Changed
+
+- `[Unreleased]` now starts with all six change groups (Added, Changed,
+  Deprecated, Removed, Fixed, Security), so new entries go under the right
+  heading. `RELEASING.md` explains how to use them when releasing.
+
 ## [1.0.0] - 2026-12-04
 
 First stable release of E-state, a tenant-isolated rental assistant for
@@ -50,5 +70,6 @@ Tashkent realtors.
 - Privacy, payment and availability checks run independently of reply
   generation, with a checked safe fallback (F-06, F-07, F-10, F-11, F-12).
 
-[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/e-state-team/e-state/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/e-state-team/e-state/releases/tag/v1.0.0
