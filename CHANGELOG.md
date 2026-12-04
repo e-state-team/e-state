@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Requirement IDs (F-xx, N-xx) refer to the team F1 SRD v2.0.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-04
+
+First stable release of E-state, a tenant-isolated rental assistant for
+Tashkent realtors.
+
+### Added
+
+- Realtor agent core: knowledge base, listing matcher, property Q&A, viewing
+  booking and safety checker (KAN-14, KAN-15, KAN-16).
+- Parsing of a realtor's Telegram post into a structured listing (F-01, KAN-19).
+- Extraction of budget, district and rooms from client free text (F-03, KAN-20).
+- Admin creation of realtor instances with isolated knowledge bases and
+  per-instance statistics (F-14, F-15, N-02, N-03, KAN-17).
+- Official Telegram Bot API and Instagram Messaging API adapters (KAN-21).
+- Persistent, tenant-isolated listings, conversations and event receipts (KAN-14).
+- Durable conversation statistics and first-reply latency telemetry (N-01, KAN-22).
+- Localized rental listing cards and replies in Uzbek Latin/Cyrillic and
+  Russian (F-08, KAN-16).
+- Optional bounded local voice transcription via whisper.cpp and signed
+  listing media delivery (F-04, F-09, KAN-15).
+- Authenticated tenant runtime, controls and admin panel (KAN-21).
+- Telegram demo bot with optional AI replies and a realtor assistant (KAN-21).
+- Listings for all Tashkent districts in `data/listings_all_districts.json`.
+- Operator setup documentation with blank credential defaults (KAN-22).
+- CI/CD workflow that runs the unit tests and packages the application, and
+  an explicitly gated Jira sync workflow.
+- Pull request template.
+
+### Fixed
+
+- Instagram UTF-8 messages are split safely and Telegram aliases are resolved
+  (KAN-21).
+- Tenant availability reads and writes are serialized (KAN-14).
+- Phone-number encoding, payment and listing-ID bypasses in the safety checker
+  are closed, including owner phones embedded after word prefixes (KAN-16).
+
+### Security
+
+- Privacy, payment and availability checks run independently of reply
+  generation, with a checked safe fallback (F-06, F-07, F-10, F-11, F-12).
+
+[Unreleased]: https://github.com/MrMecafano/e-state/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/MrMecafano/e-state/releases/tag/v1.0.0
