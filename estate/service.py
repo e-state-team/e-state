@@ -16,7 +16,7 @@ from typing import Callable
 from urllib.parse import parse_qs, quote, urlsplit
 
 from .admin import StatsLog
-from .changelog import version_reply
+from .changelog import GROUP_COMMANDS, changelog_reply, group_reply, version_reply
 from .agent import respond
 from .checker import check
 from .connectors import Attachment, IncomingMessage, InstagramConnector, TelegramConnector
@@ -319,10 +319,15 @@ class EstateService:
                 return self._apply_changes(instance, pending[1], pending[2]), False
             if is_no(text):
                 return say({l: v[4] for l, v in REALTOR_CONFIRM.items()}, pending[2]), False
-        if text.split(" ", 1)[0].lower() == "/list":
+        command = text.split(" ", 1)[0].lower()
+        if command == "/list":
             return realtor_listings(instance.kb.all(), lang), False
-        if text.split(" ", 1)[0].lower() == "/version":
+        if command == "/version":
             return version_reply(), False
+        if command == "/changelog":
+            return changelog_reply(), False
+        if command in GROUP_COMMANDS:
+            return group_reply(GROUP_COMMANDS[command]), False
         if not text.startswith("/publish "):
             if is_control_command(text):
                 return instance.kb.apply_control_message(text), False

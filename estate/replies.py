@@ -44,18 +44,21 @@ REALTOR_MENU = {
                 "L-003 bo'sh — joy yana bo'sh\n"
                 "/list — e'lonlaringiz va ularning holati\n"
                 "/version — botning versiyasi\n"
+                "/changelog — o'zgarishlar tarixi: /added /changed /deprecated /removed /fixed /security\n"
                 "Kanalga yangi e'lon joylasangiz, bot uni o'zi qo'shadi (raqami bilan: 🆔 L-007)."),
     "uz-cyrl": ("Сиз риэлтор сифатида ёзяпсиз. Буйруқлар:\n"
                 "L-003 банд — жой банд бўлди\n"
                 "L-003 бўш — жой яна бўш\n"
                 "/list — эълонларингиз ва уларнинг ҳолати\n"
                 "/version — ботнинг версияси\n"
+                "/changelog — ўзгаришлар тарихи: /added /changed /deprecated /removed /fixed /security\n"
                 "Каналга янги эълон жойласангиз, бот уни ўзи қўшади (рақами билан: 🆔 L-007)."),
     "ru": ("Вы пишете как риэлтор. Команды:\n"
            "L-003 занято — объект занят\n"
            "L-003 свободно — объект снова свободен\n"
            "/list — ваши объявления и их статус\n"
            "/version — версия бота\n"
+           "/changelog — история изменений: /added /changed /deprecated /removed /fixed /security\n"
            "Новое объявление в канале бот добавит сам (с номером: 🆔 L-007)."),
 }
 # Shown under the menu when the realtor assistant (AI) is on.

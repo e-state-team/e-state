@@ -170,6 +170,21 @@ bo'sh L-003       (or: L-003 бўш, L-003 свободно)
 The reply comes back in the language of the status word. `/list` shows every listing with
 its status, and `/start` shows a command menu (never a client reply).
 
+The realtor can also ask the bot what changed, read live from `CHANGELOG.md`:
+
+| Command | Shows |
+|---|---|
+| `/version` | Running version and the two newest versions in full |
+| `/changelog` | Every change group, what it is for and how many entries it has |
+| `/added` | New features, from every released version |
+| `/changed` | Changes to how existing features work |
+| `/deprecated` | Features that will be removed later |
+| `/removed` | Features taken out |
+| `/fixed` | Bug fixes |
+| `/security` | Security-related fixes |
+
+A group with no released entries says so rather than showing an empty reply.
+
 With AI replies on, the realtor can also write plain sentences ("Minor metrodagi
 uy ijaraga berildi", "Сколько клиентов писали сегодня?", "e'lon yozib ber"). The
 assistant sees every listing with its status and client counts (no owner
