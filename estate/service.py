@@ -15,8 +15,8 @@ from dataclasses import dataclass, replace
 from typing import Callable
 from urllib.parse import parse_qs, quote, urlsplit
 
-from . import __version__
 from .admin import StatsLog
+from .changelog import version_reply
 from .agent import respond
 from .checker import check
 from .connectors import Attachment, IncomingMessage, InstagramConnector, TelegramConnector
@@ -322,7 +322,7 @@ class EstateService:
         if text.split(" ", 1)[0].lower() == "/list":
             return realtor_listings(instance.kb.all(), lang), False
         if text.split(" ", 1)[0].lower() == "/version":
-            return f"E-state v{__version__}", False
+            return version_reply(), False
         if not text.startswith("/publish "):
             if is_control_command(text):
                 return instance.kb.apply_control_message(text), False

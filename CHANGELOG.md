@@ -26,7 +26,8 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 ### Added
 
 - The realtor can send `/version` to the Telegram bot to see which E-state
-  version is running, and the realtor menu lists the command.
+  version is running and what changed in the two newest versions (from
+  CHANGELOG.md), and the realtor menu lists the command.
 - The demo bot prints its version when it starts
   (`E-state v1.1.0 demo bot @... is running`).
 
