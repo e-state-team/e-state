@@ -49,5 +49,5 @@ Tashkent realtors.
 - Privacy, payment and availability checks run independently of reply
   generation, with a checked safe fallback (F-06, F-07, F-10, F-11, F-12).
 
-[Unreleased]: https://github.com/MrMecafano/e-state/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/MrMecafano/e-state/releases/tag/v1.0.0
+[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/e-state-team/e-state/releases/tag/v1.0.0
