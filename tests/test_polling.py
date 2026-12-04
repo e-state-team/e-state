@@ -255,7 +255,10 @@ class DemoFlowTest(unittest.TestCase):
         self.assertIn("realtor 700: E'lonlaringiz:", self.lines)
 
     def test_realtor_version_command_shows_the_running_version(self):
-        self.assertEqual(self.say("/version", sender=REALTOR)[0], f"E-state v{__version__}")
+        reply = self.say("/version", sender=REALTOR)[0]
+        self.assertTrue(reply.startswith(f"E-state v{__version__}\n\nv{__version__} ("))
+        self.assertIn("v1.0.1 (", reply)
+        self.assertNotIn("`", reply)
         self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
 
     def test_log_shows_the_senders_username(self):
