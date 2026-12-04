@@ -33,6 +33,10 @@ group:
 | `### Fixed` | Bug fixes |
 | `### Security` | Security-related fixes |
 
+Realtors read these groups in the bot with `/added`, `/changed`, `/deprecated`,
+`/removed`, `/fixed` and `/security` (and `/changelog` for an overview), so an
+entry in the wrong group shows up under the wrong command.
+
 Write each line for a reader, not for the code: say what changed for the
 realtor, renter or operator, and end with the Jira key and requirement IDs.
 

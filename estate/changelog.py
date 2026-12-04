@@ -1,4 +1,4 @@
-"""Release notes for the realtor's /version command, read from CHANGELOG.md."""
+"""Release notes for the realtor's /version, /changelog and change-group commands, read from CHANGELOG.md."""
 
 from __future__ import annotations
 
@@ -10,43 +10,66 @@ from . import __version__
 CHANGELOG = Path(__file__).resolve().parent.parent / "CHANGELOG.md"
 _HEADING = re.compile(r"^## \[(?P<version>[^\]]+)\](?: - (?P<date>\S+))?")
 
+# The Keep a Changelog groups, in file order, and what each one is for.
+GROUPS = {
+    "Added": "New features",
+    "Changed": "Changes to how existing features work",
+    "Deprecated": "Features that will be removed later",
+    "Removed": "Features taken out",
+    "Fixed": "Bug fixes",
+    "Security": "Security-related fixes",
+}
+# Realtor command -> group, e.g. "/fixed" -> "Fixed".
+GROUP_COMMANDS = {f"/{group.lower()}": group for group in GROUPS}
 
-def release_notes(text: str, versions: int = 2) -> list[str]:
-    """Plain-text notes for the newest released versions, newest first.
 
-    Skips [Unreleased], turns "### Added" into "Added:", joins wrapped bullet
-    lines and drops Markdown backticks and link definitions.
+def releases(text: str) -> list[dict]:
+    """Released versions, newest first, as {title, intro, groups: {group: [entries]}}.
+
+    Skips [Unreleased], joins wrapped bullet lines and drops Markdown
+    backticks and link definitions. Groups with no entries are left out.
     """
-    sections: list[list[str]] = []
-    current: list[str] | None = None
+    found: list[dict] = []
+    current = group = None
     for line in text.splitlines():
         heading = _HEADING.match(line)
         if heading:
+            group = None
             if heading["version"] == "Unreleased":
                 current = None
                 continue
-            if len(sections) == versions:
-                break
             date = f" ({heading['date']})" if heading["date"] else ""
-            current = [f"v{heading['version']}{date}"]
-            sections.append(current)
+            current = {"title": f"v{heading['version']}{date}", "intro": [], "groups": {}}
+            found.append(current)
         elif current is None or not line.strip() or line.startswith("["):
             continue
         elif line.startswith("### "):
-            current.append(line[4:].strip() + ":")
-        elif line.startswith("- "):
-            current.append("• " + line[2:].strip())
-        elif current[-1].startswith("• ") and line.startswith("  "):
-            current[-1] += " " + line.strip()
-        else:
-            current.append(line.strip())
+            group = line[4:].strip()
+        elif line.startswith("- ") and group:
+            current["groups"].setdefault(group, []).append(line[2:].strip().replace("`", ""))
+        elif line.startswith("  ") and group and current["groups"].get(group):
+            current["groups"][group][-1] += " " + line.strip().replace("`", "")
+        elif group is None:
+            current["intro"].append(line.strip().replace("`", ""))
+    return found
+
+
+def release_notes(text: str, versions: int = 2) -> list[str]:
+    """Plain-text notes for the newest released versions, newest first."""
     notes = []
-    for section in sections:
-        # Drop group headings with no entries under them.
-        kept = [row for i, row in enumerate(section)
-                if not row.endswith(":") or (i + 1 < len(section) and section[i + 1].startswith("• "))]
-        notes.append("\n".join(kept).replace("`", ""))
+    for release in releases(text)[:versions]:
+        rows = [release["title"], *release["intro"]]
+        for group, entries in release["groups"].items():
+            rows += [f"{group}:", *("• " + entry for entry in entries)]
+        notes.append("\n".join(rows))
     return notes
+
+
+def _read(path: Path) -> list[dict]:
+    try:
+        return releases(path.read_text(encoding="utf-8"))
+    except OSError:
+        return []
 
 
 def version_reply(path: Path = CHANGELOG, versions: int = 2) -> str:
@@ -56,3 +79,26 @@ def version_reply(path: Path = CHANGELOG, versions: int = 2) -> str:
     except OSError:
         notes = []
     return "\n\n".join([f"E-state v{__version__}", *notes])
+
+
+def changelog_reply(path: Path = CHANGELOG) -> str:
+    """Overview for /changelog: every change group, its command and how many entries it has."""
+    found = _read(path)
+    rows = [f"E-state v{__version__} — changelog ({len(found)} versions)", ""]
+    for command, group in GROUP_COMMANDS.items():
+        count = sum(len(release["groups"].get(group, [])) for release in found)
+        rows.append(f"{command} — {GROUPS[group]} ({count})")
+    rows += ["", "/version — the two newest versions in full"]
+    return "\n".join(rows)
+
+
+def group_reply(group: str, path: Path = CHANGELOG) -> str:
+    """Every released entry in one change group, newest version first."""
+    sections = [f"{group} — {GROUPS[group]}"]
+    for release in _read(path):
+        entries = release["groups"].get(group)
+        if entries:
+            sections.append("\n".join([release["title"], *("• " + entry for entry in entries)]))
+    if len(sections) == 1:
+        sections.append(f"No {group.lower()} entries in any released version yet.")
+    return "\n\n".join(sections)

@@ -257,9 +257,25 @@ class DemoFlowTest(unittest.TestCase):
     def test_realtor_version_command_shows_the_running_version(self):
         reply = self.say("/version", sender=REALTOR)[0]
         self.assertTrue(reply.startswith(f"E-state v{__version__}\n\nv{__version__} ("))
-        self.assertIn("v1.0.1 (", reply)
+        self.assertIn("v1.1.0 (", reply)
         self.assertNotIn("`", reply)
         self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
+
+    def test_realtor_change_group_commands(self):
+        overview = self.say("/changelog", sender=REALTOR)[0]
+        self.assertTrue(overview.startswith(f"E-state v{__version__} — changelog ("))
+        for command in ("/added", "/changed", "/deprecated", "/removed", "/fixed", "/security"):
+            self.assertIn(command + " — ", overview)
+        self.assertTrue(self.say("/fixed", sender=REALTOR)[0].startswith("Fixed — Bug fixes\n\nv1.0.0 ("))
+        self.assertIn("v1.0.0 (", self.say("/security", sender=REALTOR)[0])
+        self.assertNotIn("`", self.say("/added", sender=REALTOR)[0])
+        menu = self.say("/start", sender=REALTOR)[0]
+        self.assertIn("/changelog", menu)
+        self.assertIn("/deprecated", menu)
+
+    def test_change_group_commands_are_realtor_only(self):
+        reply = self.say("/fixed")[0]
+        self.assertNotIn("Bug fixes", reply)
 
     def test_log_shows_the_senders_username(self):
         update = message("Salom", message_id=90)

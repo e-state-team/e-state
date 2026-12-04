@@ -21,6 +21,18 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 
 ### Security
 
+## [1.2.0] - 2026-12-04
+
+### Added
+
+- The realtor can send `/changelog` to the Telegram bot to see every change
+  group (Added, Changed, Deprecated, Removed, Fixed, Security), what each one
+  is for and how many entries it has.
+- The realtor can send `/added`, `/changed`, `/deprecated`, `/removed`,
+  `/fixed` or `/security` to see every entry in that group across all
+  released versions (from CHANGELOG.md), and the realtor menu lists the
+  commands in Uzbek (Latin and Cyrillic) and Russian.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added
@@ -80,7 +92,8 @@ Tashkent realtors.
 - Privacy, payment and availability checks run independently of reply
   generation, with a checked safe fallback (F-06, F-07, F-10, F-11, F-12).
 
-[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/e-state-team/e-state/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/e-state-team/e-state/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/e-state-team/e-state/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/e-state-team/e-state/releases/tag/v1.0.0
