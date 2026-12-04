@@ -1,7 +1,49 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-state admin</title>
-<style>body{max-width:1000px;margin:2rem auto;padding:0 1rem;font:16px system-ui;color:#182331}label{display:block;margin:.7rem 0}input{padding:.5rem;max-width:100%;width:25rem}button{padding:.6rem;margin:.3rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #ccd3da;text-align:left;padding:.5rem}pre{white-space:pre-wrap}fieldset{margin:1.5rem 0}small{color:#526174}</style>
+<style>body{max-width:1000px;margin:2rem auto;padding:0 1rem;font:16px system-ui;color:#182331}label{display:block;margin:.7rem 0}input{padding:.5rem;max-width:100%;width:25rem}button{padding:.6rem;margin:.3rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{border:1px solid #ccd3da;text-align:left;padding:.5rem}pre{white-space:pre-wrap}fieldset{margin:1.5rem 0}small{color:#526174}
+    /* Dark mode styling */
+    body.dark-mode {
+        background-color: #121212;
+        color: #e5e7eb;
+        color-scheme: dark;
+    }
+
+    .dark-mode input {
+        background-color: #252525;
+        color: #e5e7eb;
+        border: 1px solid #555;
+    }
+
+    .dark-mode button {
+        background-color: #333;
+        color: #ffffff;
+        border: 1px solid #555;
+        cursor: pointer;
+    }
+
+    .dark-mode th {
+        background-color: #252525;
+    }
+
+    .dark-mode th,
+    .dark-mode td,
+    .dark-mode fieldset {
+        border-color: #444;
+    }
+
+    .dark-mode small {
+        color: #b0b0b0;
+    }
+
+    #theme-toggle {
+        float: right;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+</style>
+<!-- dark mode toggle button -->
+<button id="theme-toggle" type = "button">🌙 Dark mode</button>
 <h1>E-state admin</h1>
 <p>Development application. Configured accounts are not live-verified. Credentials are never displayed or saved by this page.</p>
 <form id="login"><label>Admin token <input id="token" type="password" autocomplete="off" required></label><button>Load instances</button></form>
@@ -27,6 +69,19 @@
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
+// add js functionality
+function setTheme(dark) {
+document.body.classList.toggle('dark-mode', dark);
+byId('theme-toggle').textContent =
+dark ? '☀️ Light mode' : '🌙 Dark mode';
+localStorage.setItem('estate-theme', dark ? 'dark' : 'light');
+}
+
+setTheme(localStorage.getItem('estate-theme') === 'dark');
+
+byId('theme-toggle').onclick = () => {
+setTheme(!document.body.classList.contains('dark-mode'));
+};
 async function api(path,method='GET',data){
  const headers={Authorization:'Bearer '+byId('token').value};
  if(data!==undefined)headers['Content-Type']='application/json';

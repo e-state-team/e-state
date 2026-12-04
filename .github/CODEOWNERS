@@ -1,0 +1,15 @@
+# CI/CD
+/.github/workflows/ci.yml @samirakhon1112
+
+# Branch protection rules @nozimjon007
+
+# Issue templates
+/.github/ISSUE_TEMPLATE/ @nozimjon007
+
+# Pull request template
+/.github/pull_request_template.md @Laylo123
+
+# Number of approvals @laylo123
+
+# Code owners
+/.github/CODEOWNERS @samirakhon1112
