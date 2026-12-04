@@ -53,7 +53,9 @@ realtor, renter or operator, and end with the Jira key and requirement IDs.
 1. Pick the new version number using the table above (for example `1.1.0`).
 2. In `CHANGELOG.md`:
    - Rename `## [Unreleased]` to `## [1.1.0] - YYYY-MM-DD` (today's date).
-   - Add a new empty `## [Unreleased]` above it.
+   - In that new section, delete any group heading that has no entries.
+   - Add a new `## [Unreleased]` above it with all six empty group headings
+     (Added, Changed, Deprecated, Removed, Fixed, Security).
    - Update the links at the bottom of the file:
 
      ```markdown
