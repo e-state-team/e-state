@@ -21,6 +21,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Callable
 
+from . import __version__
 from .admin import StatsLog
 from .ai import ClaudeResponder
 from .connectors import ConnectorError, TelegramConnector, _FILE_ID, _https_media
@@ -218,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"check {REALTOR_IDS_ENV} and {CONTACT_ENV}: {error}")
 
     username = bot.get("username", "")
-    print(f"E-state demo bot @{username} is running: https://t.me/{username}")
+    print(f"E-state v{__version__} demo bot @{username} is running: https://t.me/{username}")
     print(f"{len(service.registry.get(INSTANCE_ID).kb.available())} free listings loaded. Handover contact: {contact}")
     print(f"AI replies: {ai_status}")
     if stripped:

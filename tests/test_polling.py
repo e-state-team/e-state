@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 from urllib.error import URLError
 
+from estate import __version__
 from estate.connectors import ConnectorError, TelegramConnector
 from estate.polling import build_service, load_env_file, main, poll_once, single_copy
 
@@ -252,6 +253,10 @@ class DemoFlowTest(unittest.TestCase):
                     "⛔ L-004 · занято · Уютная 2-комнатная на Мирзо-Улугбеке · $450"):
             self.assertIn(row, overview)
         self.assertIn("realtor 700: E'lonlaringiz:", self.lines)
+
+    def test_realtor_version_command_shows_the_running_version(self):
+        self.assertEqual(self.say("/version", sender=REALTOR)[0], f"E-state v{__version__}")
+        self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
 
     def test_log_shows_the_senders_username(self):
         update = message("Salom", message_id=90)
