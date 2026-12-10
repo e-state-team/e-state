@@ -262,7 +262,11 @@ class DemoFlowTest(unittest.TestCase):
         released = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", (Path(__file__).resolve().parent.parent
                                                               / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
         self.assertEqual(released[0], __version__)
-        self.assertIn(f"v{released[1]} (", reply)
+        self.assertLessEqual(len(reply), 4096)
+        if reply.endswith("(full list: CHANGELOG.md)"):
+            pass  # a long newest release fills the message; the rest is cut with a pointer
+        else:
+            self.assertIn(f"v{released[1]} (", reply)
         self.assertNotIn(f"v{released[2]} (", reply)
         self.assertNotIn("`", reply)
         self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
