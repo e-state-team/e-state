@@ -208,6 +208,43 @@
   .seg.two-way button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
   .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); color: #fff; }
   .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  /* Admin figures */
+  .attn { display: flex; flex-direction: column; gap: 8px; }
+  .attn div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+  .attn b { min-width: 26px; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--danger); }
+  .attn b.ok { color: var(--warn); }
+  .funnel { display: flex; flex-direction: column; gap: 7px; }
+  .fl { display: grid; grid-template-columns: 128px 1fr 34px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .fl .bar { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+  .fl .bar i { display: block; height: 100%; background: var(--ink); opacity: .78; border-radius: 4px; }
+  .fl.deal .bar i { background: var(--accent); opacity: 1; }
+  .fl.lost .bar i { background: var(--danger); opacity: .7; }
+  .fl b { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .kpis div { font-size: 12px; color: var(--hint); }
+  .kpis b { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 120px; }
+  .week .day { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .week .col { width: 100%; max-width: 30px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px;
+    overflow: hidden; background: var(--surface2); flex: 1; }
+  .week .col i { display: block; background: var(--ink); opacity: .35; }
+  .week .col i.req { background: var(--accent); opacity: 1; }
+  .week .n { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .week .d { font-size: 11px; color: var(--hint); }
+  .week .day.today .d { color: var(--text); font-weight: 650; }
+  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--hint); }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px;
+    background: color-mix(in srgb, var(--ink) 35%, transparent); }
+  .legend span.req::before { background: var(--accent); opacity: 1; }
+  table.dist { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  table.dist th { color: var(--hint); font-weight: 500; font-size: 11.5px; text-align: right; padding: 0 0 6px; }
+  table.dist th:first-child, table.dist td:first-child { text-align: left; }
+  table.dist td { padding: 8px 0; border-top: 1px solid var(--line); text-align: right; }
+  table.dist td.dem { width: 64px; }
+  table.dist .dbar { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); vertical-align: middle; margin-left: 6px; }
+  .perf { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--hint); }
+  .perf b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .perf .slow b { color: var(--danger); }
   .sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 20; display: flex; align-items: flex-end;
     justify-content: center; animation: fade .2s; }
   .sheet { background: var(--surface); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 14px 14px 0 0;
@@ -361,6 +398,20 @@
   <!-- Admin: requests, realtors and totals -->
   <div id="view-admin" hidden>
     <div class="tiles" id="a-tiles"></div>
+    <section id="a-attn-box" hidden>
+      <h2 data-t="attention"></h2>
+      <div class="attn" id="a-attn"></div>
+    </section>
+    <section>
+      <h2 data-t="funnelTitle"></h2>
+      <div class="funnel" id="a-funnel"></div>
+      <div class="kpis" id="a-kpis"></div>
+    </section>
+    <section>
+      <h2 data-t="weekTitle"></h2>
+      <div class="week" id="a-week"></div>
+      <div class="legend"><span data-t="lgChats"></span><span class="req" data-t="lgRequests"></span></div>
+    </section>
     <section>
       <h2 data-t="seeAs"></h2>
       <div class="views">
@@ -379,6 +430,10 @@
     <section>
       <h2><span data-t="recentLeads"></span><output id="a-lead-count"></output></h2>
       <div id="a-leads"></div>
+    </section>
+    <section>
+      <h2 data-t="districtsTitle"></h2>
+      <table class="dist" id="a-districts"></table>
     </section>
     <section class="people">
       <h2><span data-t="recentClients"></span><output id="a-client-count"></output></h2>
@@ -521,6 +576,36 @@
     a_called: ["Qo'ng'iroq qildim", "Қўнғироқ қилдим", "Позвонил"],
     a_deal: ["Kelishildi", "Келишилди", "Сделка"],
     a_lost: ["Bo'lmadi", "Бўлмади", "Не вышло"],
+    attention: ["E'tibor bering", "Эътибор беринг", "Требует внимания"],
+    attnStale: ["ta so'rovni {m} daqiqadan beri hech kim qabul qilmadi", "та сўровни {m} дақиқадан бери ҳеч ким қабул қилмади",
+                "заявок никто не принял больше {m} минут"],
+    attnPending: ["ta rieltor tasdiqni kutyapti", "та риэлтор тасдиқни кутяпти", "риэлторов ждут одобрения"],
+    funnelTitle: ["So'rovlar qayerga yetdi", "Сўровлар қаерга етди", "Путь заявок"],
+    fn_new:   ["Yangi", "Янги", "Новые"],
+    fn_accepted: ["Qabul qilingan", "Қабул қилинган", "Приняты"],
+    fn_called: ["Qo'ng'iroq qilingan", "Қўнғироқ қилинган", "Был звонок"],
+    fn_deal:  ["Kelishildi", "Келишилди", "Сделка"],
+    fn_lost:  ["Bo'lmadi", "Бўлмади", "Не вышло"],
+    conv:     ["Kelishuvga aylandi", "Келишувга айланди", "Дошли до сделки"],
+    avgAccept:["O'rtacha javob", "Ўртача жавоб", "Средний ответ"],
+    avgOffer: ["Taklif e'londan", "Таклиф эълондан", "Предложения к цене"],
+    chatLen:  ["Suhbat davomiyligi", "Суҳбат давомийлиги", "Длина диалога"],
+    minShort: ["{n} daq.", "{n} дақ.", "{n} мин"],
+    weekdays: ["Ya Du Se Ch Pa Ju Sh", "Як Ду Се Чо Па Жу Ша", "Вс Пн Вт Ср Чт Пт Сб"],
+    weekTitle:["Oxirgi 7 kun", "Охирги 7 кун", "Последние 7 дней"],
+    lgChats:  ["Suhbatlar", "Суҳбатлар", "Диалоги"],
+    lgRequests: ["Ko'rish so'rovlari", "Кўриш сўровлари", "Заявки на просмотр"],
+    districtsTitle: ["Tumanlar", "Туманлар", "Районы"],
+    thFree:   ["Bo'sh", "Бўш", "Своб."],
+    thTaken:  ["Band", "Банд", "Занято"],
+    thMedian: ["O'rtacha narx", "Ўртача нарх", "Типичная цена"],
+    thDemand: ["Talab", "Талаб", "Спрос"],
+    pfListings: ["e'lon", "эълон", "объявл."],
+    pfFree:   ["bo'sh", "бўш", "своб."],
+    pfActive: ["ishda", "ишда", "в работе"],
+    pfDeals:  ["kelishuv", "келишув", "сделок"],
+    pfLost:   ["bo'lmadi", "бўлмади", "не вышло"],
+    pfReply:  ["javob", "жавоб", "ответ"],
     recentLeads: ["Mijoz so'rovlari", "Мижоз сўровлари", "Заявки клиентов"],
     realtorOf: ["Rieltor: {name}", "Риэлтор: {name}", "Риэлтор: {name}"],
     themeAuto: ["Mavzu: avtomatik", "Мавзу: автоматик", "Тема: авто"],
@@ -1155,7 +1240,69 @@
   }
 
   // ---------------- Admin ----------------
-  function personCard(p, actions) {
+  // A realtor's results under their name: listings, work in progress, deals and how fast they accept.
+  function perfLine(m) {
+    const [owned, free, active, deals, lost, reply] = m;
+    const line = el("div", "perf");
+    const part = (value, label, cls) => { const sp = el("span", cls || ""); sp.append(el("b", "", value), ` ${label}`); return sp; };
+    line.append(part(fmt(owned), t("pfListings")), part(fmt(free), t("pfFree")), part(fmt(active), t("pfActive")),
+                part(fmt(deals), t("pfDeals")), part(fmt(lost), t("pfLost")));
+    if (reply >= 0) line.append(part(t("minShort", { n: reply }), t("pfReply"), reply > 30 ? "slow" : ""));
+    return line;
+  }
+
+  function renderInsights(c) {
+    const lc = data.lead_counts || {}, s = data.stats || {};
+    const [stale] = Array.isArray(data.attention) ? data.attention : [0];
+    // Shared (unowned) stock is normal, so it is not listed as a problem here.
+    const attn = [[stale, t("attnStale", { m: 30 })], [c.pending || 0, t("attnPending"), "ok"]]
+      .filter(([n]) => n > 0);
+    $("a-attn-box").hidden = !attn.length;
+    $("a-attn").replaceChildren(...attn.map(([n, text, cls]) => { const d = el("div"); d.append(el("b", cls || "", fmt(n)), el("span", "", text)); return d; }));
+
+    const stages = ["new", "accepted", "called", "deal", "lost"];
+    const counts = stages.map((k) => lc[k] || 0), total = counts.reduce((a, b) => a + b, 0);
+    $("a-funnel").replaceChildren(...stages.map((k, i) => {
+      const row = el("div", "fl " + k), bar = el("div", "bar"), fill = el("i");
+      fill.style.width = total ? `${Math.max(2, counts[i] * 100 / Math.max(...counts))}%` : "0";
+      bar.append(fill); row.append(el("span", "", t("fn_" + k)), bar, el("b", "", fmt(counts[i]))); return row;
+    }));
+    const team = Array.isArray(data.team) ? data.team : [];
+    const replies = team.map((m) => m[5]).filter((m) => m >= 0);
+    const [offerPct, offerCount] = Array.isArray(data.offers) ? data.offers : [0, 0];
+    const kpi = (value, label) => { const d = el("div"); d.append(el("b", "", value), label); return d; };
+    $("a-kpis").replaceChildren(
+      kpi(total ? `${Math.round((lc.deal || 0) * 100 / total)}%` : "—", t("conv")),
+      kpi(replies.length ? t("minShort", { n: Math.round(replies.reduce((a, b) => a + b, 0) / replies.length) }) : "—", t("avgAccept")),
+      kpi(offerCount ? `${offerPct > 0 ? "+" : ""}${offerPct}%` : "—", t("avgOffer")),
+      kpi(s.avg_min ? t("minShort", { n: s.avg_min }) : "—", t("chatLen")));
+
+    const week = Array.isArray(s.week) ? s.week : [];
+    const top = Math.max(1, ...week.map((d) => d[0]));
+    $("a-week").replaceChildren(...week.map(([chats, , reqs], i) => {
+      const day = el("div", "day" + (i === week.length - 1 ? " today" : "")), col = el("div", "col");
+      const a = el("i"), b = el("i", "req");
+      a.style.height = `${(chats - Math.min(reqs, chats)) * 100 / top}%`; b.style.height = `${Math.min(reqs, chats) * 100 / top}%`;
+      col.append(a, b);
+      const date = new Date(Date.now() - (week.length - 1 - i) * 86400000);
+      day.append(el("span", "n", chats ? fmt(chats) : ""), col, el("span", "d", t("weekdays").split(" ")[date.getDay()]));
+      return day;
+    }));
+
+    const rows = Array.isArray(data.districts) ? data.districts : [];
+    const maxDemand = Math.max(1, ...rows.map((r) => r[3]));
+    const head = el("tr");
+    head.append(...["", t("thFree"), t("thTaken"), t("thMedian"), t("thDemand")].map((x) => el("th", "", x)));
+    $("a-districts").replaceChildren(head, ...rows.map(([free, taken, median, demand], i) => {
+      const tr = el("tr"), dem = el("td", "dem");
+      dem.append(String(demand));
+      const bar = el("span", "dbar"); bar.style.width = `${Math.round(demand * 28 / maxDemand)}px`; dem.append(bar);
+      tr.append(el("td", "", dname(i)), el("td", "", fmt(free)), el("td", "", fmt(taken)), el("td", "", median ? `$${fmt(median)}` : "—"), dem);
+      return tr;
+    }));
+  }
+
+  function personCard(p, actions, perf) {
     const [id, name, phone, agency] = p;
     const card = el("div", "card");
     const meta = el("div", "meta");
@@ -1164,6 +1311,7 @@
     const who = el("div", "who", name || "—");
     if (String(id).startsWith("demo-")) { who.append(" "); who.append(el("span", "tagline", t("sample"))); }
     card.append(who, meta);
+    if (perf) card.append(perfLine(perf));
     const row = el("div", "actions"); row.append(...actions); card.append(row);
     return card;
   }
@@ -1176,6 +1324,7 @@
                          [fmt(c.pending), t("requests"), "📝", "warn"],
                          [`${fmt(data.listings_free)}/${fmt(data.listings_total)}`, t("listings"), "🏠"], [fmt(s.today), t("today"), "📈"],
                          [fmt(leads.filter((l) => l[4] === "new").length), t("newLeads"), "🔥", "danger"]]);
+    renderInsights(c);
     $("a-lead-count").textContent = leads.length || "";
     $("a-leads").replaceChildren(...(leads.length ? leads.slice(0, 6).map((l) => leadCard(l, false)) : [el("div", "empty", t("noLeads"))]));
     $("a-pending-count").textContent = pending.length || "";
@@ -1184,14 +1333,15 @@
       button("btn ok", t("approve"), () => send({ type: "approve", user: p[0] })),
       button("btn no", t("reject"), () => send({ type: "reject", user: p[0] })),
     ])) : [el("div", "empty", t("noRequests"))]));
-    $("a-realtors").replaceChildren(...(realtors.length ? realtors.map((p) => personCard(p, [
+    const team = Array.isArray(data.team) ? data.team : [];
+    $("a-realtors").replaceChildren(...(realtors.length ? realtors.map((p, i) => personCard(p, [
       button("btn ghost", t("remove"), () => {
         const go = () => send({ type: "remove", user: p[0] });
         const question = t("confirmRemove", { name: p[1] });
         if (inTelegram && tg.showConfirm) tg.showConfirm(question, (yes) => yes && go());
         else if (window.confirm(question)) go();
       }),
-    ])) : [el("div", "empty", t("noRealtors"))]));
+    ], team[i])) : [el("div", "empty", t("noRealtors"))]));
     const clients = Array.isArray(data.clients) ? data.clients.slice().reverse() : [];
     $("a-client-count").textContent = (c.client || "") && fmt(c.client);
     $("a-clients").replaceChildren(...(clients.length ? clients.map(([id, name, phone, lang]) => {
