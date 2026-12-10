@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from estate.accounts import AccountStore, T, tr
+from estate.accounts import AccountStore, T, tr, unpack_rows
 from estate.connectors import TelegramConnector
 from estate.polling import build_desk, build_service, poll_once
 from tests.test_polling import TG_TOKEN, FakeTelegram
@@ -160,7 +160,7 @@ class RoleTest(unittest.TestCase):
         url = button["web_app"]["url"]
         self.assertTrue(url.startswith(URL + "#es="))
         self.assertEqual(page_data(url)["v"], "realtor")
-        rows = re.search(r"&ls=([0-9._]+)$", url).group(1).split("_")
+        rows = unpack_rows(url.split("&lz=", 1)[1])
         self.assertEqual(len(rows), len(self.instance.kb.all()))
         self.assertLess(len(url), 4200)
         with open(ALL_DISTRICTS, encoding="utf-8") as f:
@@ -227,7 +227,7 @@ class SampleDataTest(unittest.TestCase):
         self.assertEqual(len(data["clients"]), 8)
         self.assertGreater(data["stats"]["clients"], 0)
         self.assertEqual(data["listings_total"] - data["listings_free"], len(demo_data.TAKEN) + 1)
-        self.assertIn("&ls=", url)  # the admin can open the realtor panel from the same link
+        self.assertIn("&lz=", url)  # the admin can open the realtor panel from the same link
         self.assertLess(len(url), 4200)
         # Approving a sample request works even though the sample user cannot be messaged.
         self.assertEqual(desk.review("demo-p1", "approve", "uz-latn"),

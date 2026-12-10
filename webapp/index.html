@@ -872,11 +872,36 @@
   }
 
   // ---------------- Realtor ----------------
-  // "&ls=070.1.320.2.50.0.1.5_071..." → [id, free, rent, rooms, area, districtIndex, owner, amenityBits]
+  // Rows: [id, free, rent, rooms, area, districtIndex, owner, amenityBits]
   // owner: 1 the viewer's own, 2 another realtor's, 0 shared stock; bits follow EXTRAS.
-  const listings = (((/(?:^|[#&?])ls=([0-9._]+)/.exec(location.hash) || [])[1]) || "").split("_").filter(Boolean)
+  // "&lz=" is the packed form (pack_rows in estate/accounts.py): per row an id token (one base-36
+  // gap from the previous id, or "-digits.") then rent(3) rooms(1) area(2) district(1) free*3+owner(1) bits(2).
+  // "&ls=070.1.320.2.50.0.1.5_071..." is the older form, still read for buttons sent before.
+  function unpackRows(p) {
+    const rows = []; let prev = null, i = 0;
+    while (i < p.length) {
+      let digits;
+      if (p[i] === "-") {
+        const end = p.indexOf(".", i); if (end < 0) break;
+        digits = p.slice(i + 1, end); i = end + 1;
+        const n = parseInt(digits, 10);
+        prev = digits === String(n).padStart(3, "0") ? n : null;
+      } else {
+        if (prev === null) break;
+        prev += parseInt(p[i], 36); digits = String(prev).padStart(3, "0"); i += 1;
+      }
+      const f = p.slice(i, i + 10); i += 10;
+      if (f.length < 10) break;
+      const num = (a, b) => parseInt(f.slice(a, b), 36), flag = num(7, 8), district = num(6, 7);
+      rows.push([`L-${digits}`, Math.floor(flag / 3), num(0, 3), num(3, 4), num(4, 6), district === 35 ? 99 : district, flag % 3, num(8, 10)]);
+    }
+    return rows;
+  }
+  const packed = (/(?:^|[#&?])lz=([0-9a-z.-]+)/.exec(location.hash) || [])[1];
+  const listings = packed ? unpackRows(packed)
+    : ((((/(?:^|[#&?])ls=([0-9._]+)/.exec(location.hash) || [])[1]) || "").split("_").filter(Boolean)
     .map((r) => r.split(".")).filter((r) => r.length >= 6 && r.length <= 8)
-    .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; while (row.length < 8) row.push(0); return row; });
+    .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; while (row.length < 8) row.push(0); return row; }));
   const canChange = (row) => row[6] !== 2 || !!data.can_all;
   const leads = Array.isArray(data.leads) ? data.leads : [];
   const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);

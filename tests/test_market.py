@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from estate.accounts import AccountStore, tr
+from estate.accounts import AccountStore, tr, unpack_rows
 from estate.market import ACCEPT_MINUTES, MarketStore, mt
 from estate.polling import build_desk, build_service
 from estate.connectors import TelegramConnector
@@ -69,10 +69,10 @@ class MarketTest(base.RoleTest):
     def test_the_realtor_page_marks_own_listings_and_lists_them_last(self):
         listing_id = self.add_listing(AGENT)
         url = self.desk.page_url(str(AGENT))
-        rows = url.split("&ls=", 1)[1].split("_")
+        rows = unpack_rows(url.split("&lz=", 1)[1])
         self.assertEqual(rows[-1], f"{listing_id[2:]}.1.450.2.55.0.1.0")
         self.assertTrue(all(r.split(".")[6] == "0" for r in rows[:-1]))
-        self.assertIn(f"{listing_id[2:]}.1.450.2.55.0.2.0", self.desk.page_url(str(AGENT2)))
+        self.assertIn(f"{listing_id[2:]}.1.450.2.55.0.2.0", unpack_rows(self.desk.page_url(str(AGENT2)).split("&lz=", 1)[1]))
         self.assertEqual(page_data(url)["mine"], 1)
 
     # Leads -----------------------------------------------------------------------
@@ -150,7 +150,7 @@ class MarketTest(base.RoleTest):
     # Client page -------------------------------------------------------------------
     def test_the_client_page_lists_free_listings_with_amenities(self):
         url = self.desk.page_url(str(CLIENT))
-        rows = [r.split(".") for r in url.split("&ls=", 1)[1].split("_")]
+        rows = [r.split(".") for r in unpack_rows(url.split("&lz=", 1)[1])]
         free = {l.id for l in self.instance.kb.available()}
         self.assertTrue(rows and all(f"L-{r[0]}" in free and r[1] == "1" and r[6] == "0" for r in rows))
         l070 = next(r for r in rows if r[0] == "070")
@@ -296,6 +296,22 @@ class MarketTest(base.RoleTest):
 for _name in list(vars(base.RoleTest)):
     if _name.startswith("test_") and _name not in vars(MarketTest):
         setattr(MarketTest, _name, None)
+
+
+class PackRowsTest(unittest.TestCase):
+    def test_rows_survive_packing_with_gaps_odd_ids_and_large_values(self):
+        from estate.accounts import pack_rows
+        rows = [("001", 1, 350, 1, 38, 3, 0, 7), ("002", 0, 20000, 6, 1000, 11, 2, 127), ("040", 1, 99, 2, 50, 99, 1, 0),
+                ("8812345678901", 1, 500, 3, 70, 0, 0, 1), ("041", 1, 500, 3, 70.4, 0, 0, 1), ("0070", 1, 1, 1, 1, 1, 1, 1)]
+        packed = pack_rows(rows)
+        self.assertRegex(packed, r"^[0-9a-z.-]+$")
+        self.assertEqual(unpack_rows(packed), ["001.1.350.1.38.3.0.7", "002.0.20000.6.1000.11.2.127", "040.1.99.2.50.35.1.0",
+                                               "8812345678901.1.500.3.70.0.0.1", "041.1.500.3.70.0.0.1", "0070.1.1.1.1.1.1.1"])
+
+    def test_three_hundred_free_flats_fit_the_client_link(self):
+        from estate.accounts import pack_rows
+        rows = [(f"{n:03d}", 1, 450, 2, 55, n % 12, 0, 21) for n in range(1, 301)]
+        self.assertLess(len(pack_rows(rows)), 3400)
 
 
 class PersistenceTest(unittest.TestCase):

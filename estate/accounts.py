@@ -182,6 +182,64 @@ class AccountStore:
         return {role: count for role, count in rows if role}
 
 
+_B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def _b36(n: int, width: int) -> str:
+    n = max(0, min(int(n), 36 ** width - 1))
+    out = ""
+    for _ in range(width):
+        n, d = divmod(n, 36)
+        out = _B36[d] + out
+    return out
+
+
+def pack_rows(rows: list[tuple]) -> str:
+    """Listing rows for the page link, about 11 characters each.
+
+    A row is (id digits, free, rent, rooms, area, district index, owner flag, amenity bits). Each
+    is written as an id token and then 10 base-36 characters: rent (3), rooms (1), area (2),
+    district (1), free * 3 + owner (1) and bits (2). The id token is one character, the gap from
+    the previous id ("1" for L-071 after L-070), when both are plain three-digit-style ids less
+    than 36 apart; otherwise "-" + the digits + ".".
+    """
+    out, prev = [], None
+    for digits, free, rent, rooms, area, district, owner, bits in rows:
+        n = int(digits)
+        canonical = digits == f"{n:03d}"
+        if canonical and prev is not None and 1 <= n - prev <= 35:
+            out.append(_B36[n - prev])
+        else:
+            out.append(f"-{digits}.")
+        prev = n if canonical else None
+        out.append(_b36(rent, 3) + _b36(rooms, 1) + _b36(round(area), 2) + _b36(min(district, 35), 1)
+                   + _b36(free * 3 + owner, 1) + _b36(bits, 2))
+    return "".join(out)
+
+
+def unpack_rows(packed: str) -> list[str]:
+    """The page's reading of pack_rows, as "070.1.320.2.50.0.1.5" strings (for tests and tools)."""
+    rows, prev, i = [], None, 0
+    while i < len(packed):
+        if packed[i] == "-":
+            end = packed.index(".", i)
+            digits = packed[i + 1:end]
+            i = end + 1
+            n = int(digits)
+            prev = n if digits == f"{n:03d}" else None
+        else:
+            prev += _B36.index(packed[i])
+            digits = f"{prev:03d}"
+            i += 1
+        f = packed[i:i + 10]
+        i += 10
+        num = lambda a, b: int(f[a:b], 36)
+        flag = num(7, 8)
+        rows.append(".".join(str(x) for x in (digits, flag // 3, num(0, 3), num(3, 4), num(4, 6), num(6, 7),
+                                               flag % 3, num(8, 10))))
+    return rows
+
+
 def _b64(value) -> str:
     raw = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
     return base64.urlsafe_b64encode(raw).decode().rstrip("=")
@@ -288,19 +346,22 @@ class RoleDesk:
         rows = all_rows
         fragment = f"es={_b64(data)}"
         if rows:
-            # Compact rows keep the link short: id.free.rent.rooms.area.district.owner, joined by "_".
-            # Own listings come last, so trimming the front for a very large stock keeps them and
-            # the newest ones; /list shows them all.
-            while rows and len(fragment) + sum(len(r) + 1 for r in rows) > _MAX_FRAGMENT:
-                rows = rows[len(rows) // 10 or 1:]
+            # Packed rows (pack_rows) keep the link short. Own listings come last, so trimming the
+            # front for a very large stock keeps them and the newest ones; /list shows them all.
+            while rows and len(fragment) + 4 + len(pack_rows(rows)) > _MAX_FRAGMENT:
+                rows = rows[len(rows) // 20 or 1:]
             if len(rows) < len(all_rows):
                 data["more"] = len(all_rows) - len(rows)
                 fragment = f"es={_b64(data)}"
-            fragment += "&ls=" + "_".join(rows)
+                while rows and len(fragment) + 4 + len(pack_rows(rows)) > _MAX_FRAGMENT:
+                    rows = rows[1:]
+                    data["more"] = len(all_rows) - len(rows)
+                    fragment = f"es={_b64(data)}"
+            fragment += "&lz=" + pack_rows(rows)
         return f"{self.webapp_url}#{fragment}"
 
-    def _listing_rows(self, viewer: str = "", only_free: bool = False) -> list[str]:
-        """"070.1.320.2.50.0.1.5": id without "L-", free (1/0), rent, rooms, area, district index,
+    def _listing_rows(self, viewer: str = "", only_free: bool = False) -> list[tuple]:
+        """("070", 1, 320, 2, 50, 0, 1, 5): id without "L-", free (1/0), rent, rooms, area, district index,
         who owns it (1 the viewer, 2 another realtor, 0 nobody: shared stock) and the amenities
         as bits in AMENITY_BITS order.
 
@@ -315,8 +376,8 @@ class RoleDesk:
                 owner = owners.get(l.id, "")
                 flag = 0 if not owner or only_free else 1 if owner == viewer else 2
                 bits = sum(1 << i for i, a in enumerate(AMENITY_BITS) if a in l.amenities)
-                rows.append(f"{l.id[2:]}.{1 if l.available else 0}.{l.rent_usd}.{l.rooms}.{round(l.area_m2)}"
-                            f".{district}.{flag}.{bits}")
+                rows.append((l.id[2:], 1 if l.available else 0, int(l.rent_usd), int(l.rooms), round(l.area_m2),
+                             district, flag, bits))
         return rows
 
     def _client_requests(self, client_id: str) -> list[list]:

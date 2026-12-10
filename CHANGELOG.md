@@ -78,6 +78,9 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   (e.g. "$450/oy (e'londa $500, -10%)"); a request made in the chat carries the
   budget the client named. Sending again for the same flat updates the request
   and tells the realtor.
+- `data/listings_demo.json`: 300 sample flats (150 new, varied by district,
+  price, size, floor and amenities), made by `tools/make_demo_listings.py`. The
+  demo bot now starts from it.
 - Realtors tap a listing in their panel to edit it: price, area, rooms,
   district, amenities, title and status, and see the requests for that flat.
   Only the owner (or an admin, or anyone for shared stock) can save; a lower
@@ -91,6 +94,9 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   button in the header: ◐ automatic (follows Telegram or the phone), ☀️ light
   or 🌙 dark, remembered on the device; Telegram's header, background and
   bottom button follow the chosen theme.
+- Mini App links carry the listings packed (`&lz=`, about 11 characters a
+  flat instead of about 22), so about 300 flats fit on a page. The page still
+  reads the older `&ls=` form from buttons sent before.
 - The AI prompt now says whether the listed places are the realtor's whole
   stock or only the best fits out of a larger number (F-02).
 - The bot no longer repeats itself: instead of sending the same question or

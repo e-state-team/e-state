@@ -133,6 +133,14 @@ week of conversation statistics and 11 taken listings. Sample users can be
 approved or removed like real ones but are never messaged. Set it back to
 blank and restart to remove them; real registrations are kept.
 
+**More sample flats.** `data/listings_demo.json` holds the 150 listings of
+`data/listings_all_districts.json` plus 150 made-up flats (L-151 to L-300) with
+varied prices, sizes, floors, landmarks and amenities, some already taken. Start
+the bot with `--listings data/listings_demo.json` to use it. Regenerate or make it
+bigger with `python3 tools/make_demo_listings.py --extra 250` (the same output
+every run). The Mini App link packs each flat into about 11 characters, so about
+300 flats fit on the page; with more, the oldest are left out and `/list` shows all.
+
 **Listings, leads and saved searches.**
 
 - *Own listings.* A listing a realtor adds in the panel is theirs: only they or an
