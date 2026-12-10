@@ -209,5 +209,32 @@ class RoleTest(unittest.TestCase):
         self.assertIn("L-151", self.say(CLIENT, "Chilonzor 2 xonali 500$")[0])
 
 
+class SampleDataTest(unittest.TestCase):
+    def test_sample_users_and_activity_fill_the_admin_page_and_can_be_removed(self):
+        import time
+        from estate import demo_data
+        connector = TelegramConnector(TG_TOKEN, transport=FakeTelegram(), webapp_url=URL)
+        service, _ = build_service(connector, listings=ALL_DISTRICTS)
+        store = AccountStore()
+        now = time.time()
+        self.assertEqual(demo_data.seed_accounts(store, now), len(demo_data.PEOPLE))
+        self.assertEqual(demo_data.seed_accounts(store, now), 0)  # running it again adds nothing
+        demo_data.seed_activity(service.stats, service.registry.get("demo"), "demo", now)
+        desk = build_desk(service, connector, store, admin_ids=(str(ADMIN),), webapp_url=URL)
+        url = desk.page_url(str(ADMIN))
+        data = page_data(url)
+        self.assertEqual(data["counts"], {"client": 8, "realtor": 3, "pending": 3})
+        self.assertEqual(len(data["clients"]), 8)
+        self.assertGreater(data["stats"]["clients"], 0)
+        self.assertEqual(data["listings_total"] - data["listings_free"], len(demo_data.TAKEN) + 1)
+        self.assertIn("&ls=", url)  # the admin can open the realtor panel from the same link
+        self.assertLess(len(url), 4200)
+        # Approving a sample request works even though the sample user cannot be messaged.
+        self.assertEqual(desk.review("demo-p1", "approve", "uz-latn"),
+                         tr("did_approve", "uz-latn", name="Dilnoza Karimova"))
+        self.assertEqual(demo_data.remove_accounts(store), len(demo_data.PEOPLE))
+        self.assertEqual(store.counts(), {})
+
+
 if __name__ == "__main__":
     unittest.main()

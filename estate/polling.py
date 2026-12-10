@@ -25,6 +25,7 @@ from typing import Callable
 from . import __version__
 from .accounts import AccountStore, RoleDesk
 from .admin import StatsLog
+from . import demo_data
 from .ai import ClaudeResponder
 from .connectors import ConnectorError, TelegramConnector, _FILE_ID, _https_media
 from .instances import InstanceRegistry
@@ -42,6 +43,7 @@ CONTACT_ENV = "ESTATE_DEMO_REALTOR_CONTACT"
 CHANNEL_ENV = "ESTATE_DEMO_CHANNEL"
 WEBAPP_ENV = "ESTATE_DEMO_WEBAPP_URL"
 ADMIN_IDS_ENV = "ESTATE_DEMO_ADMIN_IDS"
+FAKE_DATA_ENV = "ESTATE_DEMO_FAKE_DATA"
 ACCOUNTS_FILE = ENV_FILE.parent / "var" / "demo-accounts.sqlite3"
 DEFAULT_CONTACT = "@demo_realtor"
 # An instance must name a channel. Telegram never issues this ID, so with no
@@ -253,7 +255,14 @@ def main(argv: list[str] | None = None) -> int:
     if not all(x.isdecimal() for x in admin_ids):
         parser.error(f"{ADMIN_IDS_ENV} must be numeric Telegram user IDs, comma-separated")
     # Registered users are kept in var/ (git-ignored) so they survive restarts; listings still start fresh.
-    desk = build_desk(service, connector, AccountStore(ACCOUNTS_FILE), admin_ids=admin_ids,
+    store = AccountStore(ACCOUNTS_FILE)
+    fake = os.environ.get(FAKE_DATA_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
+    if fake:
+        demo_data.seed_accounts(store, time.time())
+        demo_data.seed_activity(service.stats, service.registry.get(INSTANCE_ID), INSTANCE_ID, time.time())
+    else:
+        demo_data.remove_accounts(store)
+    desk = build_desk(service, connector, store, admin_ids=admin_ids,
                       realtor_ids=realtor_ids, webapp_url=webapp_url)
 
     username = bot.get("username", "")
@@ -267,6 +276,8 @@ def main(argv: list[str] | None = None) -> int:
     counts = desk.store.counts()
     print(f"Users: {counts.get('client', 0)} clients, {counts.get('realtor', 0)} approved realtors, "
           f"{counts.get('pending', 0)} realtor requests waiting (registrations in {ACCOUNTS_FILE.name}).")
+    print(f"Sample data: on (users whose ID starts with {demo_data.PREFIX}, a week of statistics)" if fake
+          else f"Sample data: off (set {FAKE_DATA_ENV}=true to fill the panels with made-up users)")
     if admin_ids:
         print(f"Admins (approve realtors with /approve ID): {', '.join(admin_ids)}.")
     else:

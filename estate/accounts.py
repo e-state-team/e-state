@@ -165,6 +165,12 @@ class AccountStore:
                                     "ORDER BY created_at", (role,)).fetchall()
         return [Account(*row) for row in rows]
 
+    def delete_prefix(self, prefix: str) -> int:
+        """Remove accounts whose ID starts with ``prefix`` (sample users); returns how many."""
+        with self._lock, self._db:
+            return self._db.execute("DELETE FROM accounts WHERE substr(id, 1, ?) = ?",
+                                    (len(prefix), prefix)).rowcount
+
     def counts(self) -> dict:
         with self._lock:
             rows = self._db.execute("SELECT role, COUNT(*) FROM accounts GROUP BY role").fetchall()
@@ -232,17 +238,20 @@ class RoleDesk:
         name = account.name if account else ""
         view = {"admin": "admin", "realtor": "realtor"}.get(role, "client")
         data: dict = {"v": view, "lang": lang, "name": name}
+        free_count, total_count = len(self.instance.kb.available()), len(self.instance.kb.all())
         if view == "realtor":
             data["agency"] = account.agency if account else ""
             data["stats"] = self.stats()
+            data["listings_free"], data["listings_total"] = free_count, total_count
         elif view == "admin":
             data["counts"] = self.store.counts()
             data["stats"] = self.stats()
             data["pending"] = [[a.id, a.name, a.phone, a.agency] for a in self.store.with_role("pending")][-15:]
             data["realtors"] = [[a.id, a.name, a.phone, a.agency] for a in self.store.with_role("realtor")][-30:]
-            free = self.instance.kb.available()
-            data["listings_free"], data["listings_total"] = len(free), len(self.instance.kb.all())
-        rows = self._listing_rows() if view == "realtor" else []
+            data["clients"] = [[a.id, a.name, a.phone, a.lang] for a in self.store.with_role("client")][-12:]
+            data["listings_free"], data["listings_total"] = free_count, total_count
+        # Admins get the listing rows too, so they can open the realtor panel from their own page.
+        rows = self._listing_rows() if view in {"realtor", "admin"} else []
         fragment = f"es={_b64(data)}"
         if rows:
             # Compact rows keep the link short: id.free.rent.rooms.area.district, joined by "_".

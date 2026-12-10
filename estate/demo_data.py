@@ -1,0 +1,66 @@
+"""Sample data for showing the demo bot before real users arrive.
+
+Turned on with ``ESTATE_DEMO_FAKE_DATA=true``. It adds made-up clients,
+realtors and realtor requests (IDs start with ``demo-``, which Telegram never
+issues, so they cannot clash with real users and the bot never manages to
+message them), a week of conversation statistics, and marks some listings as
+taken. Turning the setting off removes the sample users on the next start;
+statistics and listings are in memory and start fresh anyway.
+"""
+from __future__ import annotations
+
+import hashlib
+
+from .accounts import Account, AccountStore
+
+PREFIX = "demo-"
+
+# id, language, name, phone, role, agency
+PEOPLE = [
+    ("demo-c1", "uz-latn", "Aziza Rahimova", "+998900000101", "client", ""),
+    ("demo-c2", "ru", "Дмитрий Ли", "+998900000102", "client", ""),
+    ("demo-c3", "uz-latn", "Jasur Toshmatov", "+998900000103", "client", ""),
+    ("demo-c4", "uz-cyrl", "Нилуфар Юсупова", "+998900000104", "client", ""),
+    ("demo-c5", "ru", "Анна Ким", "+998900000105", "client", ""),
+    ("demo-c6", "uz-latn", "Bekzod Ergashev", "+998900000106", "client", ""),
+    ("demo-c7", "uz-latn", "Malika Saidova", "+998900000107", "client", ""),
+    ("demo-c8", "ru", "Тимур Абдуллаев", "+998900000108", "client", ""),
+    ("demo-r1", "uz-latn", "Sardor Aliyev", "+998900000201", "realtor", "Toshkent Uylari"),
+    ("demo-r2", "ru", "Ольга Пак", "+998900000202", "realtor", "Ташкент Недвижимость"),
+    ("demo-r3", "uz-latn", "Otabek Nazarov", "+998900000203", "realtor", "Mustaqil rieltor"),
+    ("demo-p1", "uz-latn", "Dilnoza Karimova", "+998900000301", "pending", "Yunusobod Estate"),
+    ("demo-p2", "ru", "Рустам Хасанов", "+998900000302", "pending", "Частный риэлтор"),
+    ("demo-p3", "uz-cyrl", "Шахзода Мирзаева", "+998900000303", "pending", "Чилонзор Уй"),
+]
+# Listings shown as already rented, so the panels have both states.
+TAKEN = ("L-003", "L-012", "L-024", "L-037", "L-046", "L-058", "L-071", "L-083", "L-095", "L-108", "L-120")
+
+
+def seed_accounts(store: AccountStore, now: float) -> int:
+    """Add the sample users that are missing; returns how many were added."""
+    added = 0
+    for index, (user_id, lang, name, phone, role, agency) in enumerate(PEOPLE):
+        if store.get(user_id) is None:
+            store.save(Account(user_id, lang, name, phone, role, agency, "done", now - 86400 * 6 + index * 3600))
+            added += 1
+    return added
+
+
+def remove_accounts(store: AccountStore) -> int:
+    return store.delete_prefix(PREFIX)
+
+
+def seed_activity(stats, instance, instance_id: str, now: float) -> None:
+    """A week of sample conversations by the sample clients, and some taken listings."""
+    clients = [p[0] for p in PEOPLE if p[4] == "client"]
+    for n in range(34):
+        client = clients[(n * 5) % len(clients)]
+        started = now - (n * 4.7 % 7) * 86400 - (n * 37 % 600) * 60
+        session = hashlib.sha256(f"demo-session-{n}".encode()).hexdigest()
+        stats.begin(instance_id, "telegram", client, session, at=started)
+        stats.finish(instance_id, session, at=started + 120 + (n * 53 % 900), handed_over=n % 3 == 0)
+        if n % 9 == 0:
+            stats.close_deal(instance_id, session)
+    for listing_id in TAKEN:
+        if instance.kb.get(listing_id) is not None:
+            instance.kb.apply_control_message(f"{listing_id} taken")

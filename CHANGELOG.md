@@ -43,6 +43,13 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 - Each role has its own Mini App page: clients get the search form, realtors
   a panel with their listings, status switches, totals and a new-listing form,
   and admins a panel with realtor requests, realtors and totals (F-05, F-14, F-15).
+- Admins can open the client page and the realtor panel from the admin panel
+  ("Boshqalar ko'rinishi") and come back with "← Admin"; actions there really
+  run, with the admin's own rights. The admin panel also lists recent clients.
+- `ESTATE_DEMO_FAKE_DATA=true` fills the bot with sample clients, realtors,
+  realtor requests (IDs starting `demo-`, marked "namuna"), a week of
+  statistics and some taken listings, for demos before real users arrive.
+  Turning it off removes the sample users on the next start.
 
 ### Changed
 

@@ -122,6 +122,17 @@ Registrations are stored in `var/demo-accounts.sqlite3` (git-ignored) and
 survive restarts; listings and chats still start fresh. The file holds names
 and phone numbers, so keep it private and delete it to start over.
 
+From the admin panel, **Boshqalar ko'rinishi** opens the client page or the
+realtor panel exactly as those users see them; a banner and **← Admin** lead
+back. Actions there are real and run with the admin's rights.
+
+**Sample data.** Set `ESTATE_DEMO_FAKE_DATA=true` in `.env` to fill the panels
+before real users arrive: 8 clients, 3 realtors and 3 realtor requests (made-up
+names and +998 90 000 0x xx numbers, IDs starting `demo-`, marked "namuna"), a
+week of conversation statistics and 11 taken listings. Sample users can be
+approved or removed like real ones but are never messaged. Set it back to
+blank and restart to remove them; real registrations are kept.
+
 Each page gets its data from the button link's `#fragment`, which browsers never
 send to the host: a realtor's page carries listing summaries (no titles, owners
 or phones), an admin's page carries pending requests and realtors with their
