@@ -30,11 +30,27 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   (places already named in the chat first, then the closest district, rooms,
   budget and amenity fits), so prompts stay small as the stock grows. Realtors
   with 15 or fewer free listings see no change (F-02, F-03).
+- Telegram Mini App search form (`webapp/index.html`): clients pick a district,
+  rooms, budget and amenities with buttons in Uzbek (Latin or Cyrillic) or
+  Russian, and the bot answers in the chat with live matching listings. The
+  page shows no listings, so owner details never leave the bot. Turn it on by
+  hosting the page and setting `ESTATE_DEMO_WEBAPP_URL` (F-02, F-03, F-08).
 
 ### Changed
 
 - The AI prompt now says whether the listed places are the realtor's whole
   stock or only the best fits out of a larger number (F-02).
+- The bot no longer repeats itself: instead of sending the same question or
+  the same cards again, it sends a short example of what to write (F-03).
+
+### Fixed
+
+- "Мирзо Улуғбек" (Uzbek Cyrillic with ғ) is now recognised as a district (F-08).
+
+### Security
+
+- The demo bot token was removed from `.env.example`; it must also be revoked
+  in @BotFather because it remains in git history.
 
 ## [1.2.0] - 2026-12-04
 

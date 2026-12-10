@@ -17,6 +17,7 @@ CS363 Software Project Management, team **F1**. Requirement IDs refer to SRD v2.
 | Listing retrieval (RAG) for model-written replies | `retrieval`, `ai`, `agent` | F-02, F-03 |
 | Individual listing photos/videos, signed cross-platform file delivery | `connectors`, `media`, `service` | F-04 |
 | Uzbek Latin/Cyrillic and Russian controlled replies/cards | `language`, `replies` | F-08 |
+| Telegram Mini App search form | `miniapp`, `connectors`, `webapp/index.html` | F-02, F-03, F-08 |
 | Independent privacy/payment/availability checking and checked fallback | `checker`, `agent`, `service` | F-06, F-07, F-10, F-11, F-12 |
 | Optional local whisper.cpp voice transcription | `voice`, `service` | F-09 |
 | Authorised Telegram `/publish` command | `connectors`, `service` | F-13 |
@@ -95,6 +96,27 @@ If it says Python cannot check Telegram's security certificate, that `python3`
 (often the python.org installer) has no certificates installed. Use another
 Python, such as Homebrew's `python3.12 -m estate.polling`, or run
 `Install Certificates.command` from that Python's folder in Applications.
+
+### Mini App search form (optional)
+
+`webapp/index.html` is a Telegram Mini App: clients choose a district, rooms,
+budget and amenities with buttons instead of typing, in Uzbek (Latin or
+Cyrillic) or Russian, following their Telegram light or dark theme. Pressing
+**Qidirish** sends the choice to the chat, and the bot answers with live cards
+exactly as if the client had typed "Chilonzor, 2 xonali, 500$ gacha". The page
+shows no listings and gets nothing from the bot, so owner details and
+availability stay in the bot; the bot accepts only known districts and
+amenities and bounded numbers from it.
+
+1. Host `webapp/index.html` on any public HTTPS address (for example GitHub
+   Pages). It is a single static file.
+2. Set `ESTATE_DEMO_WEBAPP_URL` in `.env` to that address and restart the bot.
+3. Every reply in a private chat then carries a "🏠 Uy qidirish · Поиск
+   жилья" keyboard button that opens the form. (Only a keyboard button can
+   send data back, so the chat menu button is not used.)
+
+Open the file in a normal browser to preview it; outside Telegram it shows the
+data it would send.
 
 ## AI replies (optional)
 

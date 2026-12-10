@@ -272,7 +272,9 @@ class DemoFlowTest(unittest.TestCase):
         self.assertTrue(overview.startswith(f"E-state v{__version__} — changelog ("))
         for command in ("/added", "/changed", "/deprecated", "/removed", "/fixed", "/security"):
             self.assertIn(command + " — ", overview)
-        self.assertTrue(self.say("/fixed", sender=REALTOR)[0].startswith("Fixed — Bug fixes\n\nv1.0.0 ("))
+        fixed = self.say("/fixed", sender=REALTOR)[0]
+        self.assertTrue(fixed.startswith("Fixed — Bug fixes\n\nv"))
+        self.assertIn("v1.0.0 (", fixed)
         self.assertIn("v1.0.0 (", self.say("/security", sender=REALTOR)[0])
         self.assertNotIn("`", self.say("/added", sender=REALTOR)[0])
         menu = self.say("/start", sender=REALTOR)[0]

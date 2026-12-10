@@ -38,6 +38,7 @@ TOKEN_ENV = "ESTATE_DEMO_BOT_TOKEN"
 REALTOR_IDS_ENV = "ESTATE_DEMO_REALTOR_IDS"
 CONTACT_ENV = "ESTATE_DEMO_REALTOR_CONTACT"
 CHANNEL_ENV = "ESTATE_DEMO_CHANNEL"
+WEBAPP_ENV = "ESTATE_DEMO_WEBAPP_URL"
 DEFAULT_CONTACT = "@demo_realtor"
 # An instance must name a channel. Telegram never issues this ID, so with no
 # channel configured every channel post is ignored.
@@ -190,7 +191,12 @@ def main(argv: list[str] | None = None) -> int:
         responder = None
         ai_status = "off: ANTHROPIC_API_KEY is set but the anthropic package is missing (see README)"
 
-    connector = TelegramConnector(token, channel=channel)
+    webapp_url = os.environ.get(WEBAPP_ENV, "").strip()
+    try:
+        connector = TelegramConnector(token, channel=channel, webapp_url=webapp_url)
+    except ValueError:
+        print(f"{WEBAPP_ENV} must be a public https:// address (where webapp/index.html is hosted).")
+        return 1
     try:
         bot = connector.get_me()
     except ValueError:
@@ -222,6 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"E-state v{__version__} demo bot @{username} is running: https://t.me/{username}")
     print(f"{len(service.registry.get(INSTANCE_ID).kb.available())} free listings loaded. Handover contact: {contact}")
     print(f"AI replies: {ai_status}")
+    print(f"Mini App button: {webapp_url}" if webapp_url
+          else f"Mini App button: off (host webapp/index.html and set {WEBAPP_ENV} to turn it on)")
     if stripped:
         print(f"Photos for {', '.join(stripped)} are local file names, so those cards are sent as text.")
     if realtor_ids:

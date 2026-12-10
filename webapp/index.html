@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-state · Uy qidirish</title>
+<!-- Telegram Mini App bridge. The page shows no listings and receives no data from the bot:
+     it only sends the client's search choice back to the chat, where the bot answers from live listings. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f4f7);
+    --text: var(--tg-theme-text-color, #14181f);
+    --hint: var(--tg-theme-hint-color, #7a8494);
+    --accent: var(--tg-theme-button-color, #1f8a70);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --section: var(--tg-theme-section-bg-color, var(--bg));
+    --line: color-mix(in srgb, var(--hint) 22%, transparent);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.tg) {
+      --bg: #17191d; --bg2: #0f1013; --text: #eef0f3; --hint: #8b93a1; --section: #1d2026;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg2); color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 6px 4px 14px; }
+  .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-text);
+    display: grid; place-items: center; font-size: 21px; flex: none; }
+  h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--hint); font-size: 13px; margin: 2px 0 0; }
+  .langs { margin-left: auto; display: flex; background: var(--section); border-radius: 10px; padding: 3px; gap: 2px; }
+  .langs button { border: 0; background: none; color: var(--hint); font: 600 12px/1 inherit; padding: 7px 8px;
+    border-radius: 8px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--bg2); color: var(--text); }
+
+  section { background: var(--section); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: 0.04em;
+    margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 output { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 17px; font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .chip { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 11px;
+    padding: 10px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .chip:focus-visible, .seg button:focus-visible, .langs button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .seg button { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 11px;
+    padding: 12px 0; font: 700 17px/1 inherit; cursor: pointer; }
+  .seg button small { display: block; font-size: 11px; font-weight: 500; color: inherit; opacity: .75; margin-top: 4px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; height: 28px; }
+  .scale { display: flex; justify-content: space-between; color: var(--hint); font-size: 12px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .presets .chip { padding: 7px 11px; font-size: 13px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags .chip { padding: 8px 12px; font-size: 13.5px; }
+
+  .summary { background: var(--section); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 10px;
+    align-items: flex-start; color: var(--hint); font-size: 13.5px; }
+  .summary b { color: var(--text); font-weight: 600; }
+  .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
+
+  /* Shown only when the page is opened outside Telegram (for a quick look in a browser). */
+  .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: var(--bg); border-top: 1px solid var(--line); display: none; }
+  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 12px;
+    padding: 15px; font: 600 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  .fallback button:disabled { opacity: .45; cursor: default; }
+  .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
+    word-break: break-word; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark" aria-hidden="true">🏠</div>
+    <div>
+      <h1 data-t="title"></h1>
+      <p class="sub" data-t="subtitle"></p>
+    </div>
+    <div class="langs" role="group" aria-label="Til / Язык">
+      <button type="button" data-lang="uz-latn">UZ</button>
+      <button type="button" data-lang="uz-cyrl">ЎЗ</button>
+      <button type="button" data-lang="ru">RU</button>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-district">
+    <h2 id="h-district" data-t="district"></h2>
+    <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
+  </section>
+
+  <section aria-labelledby="h-rooms">
+    <h2 id="h-rooms" data-t="rooms"></h2>
+    <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
+  </section>
+
+  <section aria-labelledby="h-budget">
+    <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
+    <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
+    <div class="scale"><span>$150</span><span>$1500+</span></div>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section aria-labelledby="h-extras">
+    <h2 id="h-extras" data-t="extras"></h2>
+    <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
+  </section>
+
+  <div class="summary" aria-live="polite"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
+  <p class="note" data-t="note"></p>
+  <div class="preview" id="preview"></div>
+</main>
+
+<div class="fallback" id="fallback"><button type="button" id="fallback-btn"></button></div>
+
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTelegram = !!(tg && tg.initData);
+
+  // District keys must match estate.ingest.DISTRICTS; the bot rejects anything else.
+  const DISTRICTS = [
+    ["Chilonzor", "Чилонзор", "Чиланзар"], ["Yunusobod", "Юнусобод", "Юнусабад"],
+    ["Mirzo Ulug'bek", "Мирзо Улуғбек", "Мирзо-Улугбек"], ["Shayxontohur", "Шайхонтоҳур", "Шайхантахур"],
+    ["Yakkasaroy", "Яккасарой", "Яккасарай"], ["Mirobod", "Миробод", "Мирабад"],
+    ["Olmazor", "Олмазор", "Алмазар"], ["Yashnobod", "Яшнобод", "Яшнабад"],
+    ["Uchtepa", "Учтепа", "Учтепа"], ["Sergeli", "Сергели", "Сергели"],
+    ["Bektemir", "Бектемир", "Бектемир"], ["Yangihayot", "Янгиҳаёт", "Янгихаят"],
+  ];
+  // Amenity keys must match estate.replies._AMENITIES.
+  const EXTRAS = [
+    ["furnished", "🛋", "Mebelli", "Мебелли", "С мебелью"],
+    ["balcony", "🌿", "Balkon", "Балкон", "Балкон"],
+    ["wifi", "📶", "Wi-Fi", "Wi-Fi", "Wi-Fi"],
+    ["air conditioning", "❄️", "Konditsioner", "Кондиционер", "Кондиционер"],
+    ["washing machine", "🧺", "Kir yuvish mashinasi", "Кир ювиш машинаси", "Стиральная машина"],
+    ["parking", "🚗", "Avtoturargoh", "Автотураргоҳ", "Парковка"],
+    ["elevator", "🛗", "Lift", "Лифт", "Лифт"],
+  ];
+  const LANGS = ["uz-latn", "uz-cyrl", "ru"];
+  const T = {
+    title:    ["Uy qidirish", "Уй қидириш", "Поиск жилья"],
+    subtitle: ["Toshkentda ijaraga kvartira", "Тошкентда ижарага квартира", "Аренда квартир в Ташкенте"],
+    district: ["Tuman", "Туман", "Район"],
+    rooms:    ["Xonalar soni", "Хоналар сони", "Комнаты"],
+    roomWord: ["xona", "хона", "комн."],
+    budget:   ["Oylik byudjet", "Ойлик бюджет", "Бюджет в месяц"],
+    extras:   ["Qo'shimcha (ixtiyoriy)", "Қўшимча (ихтиёрий)", "Дополнительно (необязательно)"],
+    upTo:     ["gacha", "гача", "до"],
+    pick:     ["Tumanni tanlang", "Туманни танланг", "Выберите район"],
+    search:   ["Qidirish", "Қидириш", "Искать"],
+    note:     ["Natijalar chatga keladi: rieltorning hozir bo'sh joylari, eng mosi birinchi.",
+               "Натижалар чатга келади: риэлторнинг ҳозир бўш жойлари, энг мосси биринчи.",
+               "Результаты придут в чат: свободные сейчас квартиры риэлтора, самые подходящие первыми."],
+    browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot yuboradigan so'rov:",
+               "Бу саҳифа Telegram ичида ишлайди. Бот юборадиган сўров:",
+               "Эта страница работает внутри Telegram. Запрос, который получит бот:"],
+  };
+
+  const state = { lang: "uz-latn", district: null, rooms: 2, budget: 500, extras: new Set() };
+  const $ = (id) => document.getElementById(id);
+  const t = (key) => T[key][LANGS.indexOf(state.lang)];
+  const li = () => LANGS.indexOf(state.lang);
+  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+
+  // Starting language: the client's Telegram language (Russian → RU), else Uzbek Latin.
+  const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) ||
+               navigator.language || "";
+  if (/^ru|^be|^kk|^uk/i.test(code)) state.lang = "ru";
+
+  function pressed(container, match) {
+    for (const el of container.children) el.setAttribute("aria-pressed", String(match(el)));
+  }
+
+  function renderStatic() {
+    document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
+    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+    pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+
+    $("districts").replaceChildren(...DISTRICTS.map((names) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.key = names[0];
+      b.textContent = names[li()];
+      b.onclick = () => { state.district = names[0]; haptic(); update(); };
+      return b;
+    }));
+    $("rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.n = n;
+      b.innerHTML = `${n}${n === 4 ? "+" : ""}<small>${t("roomWord")}</small>`;
+      b.onclick = () => { state.rooms = n; haptic(); update(); };
+      return b;
+    }));
+    $("presets").replaceChildren(...[300, 400, 500, 700, 1000].map((v) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = `$${v}`;
+      b.onclick = () => { state.budget = v; $("budget").value = v; haptic(); update(); };
+      return b;
+    }));
+    $("extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.key = key;
+      b.textContent = `${icon} ${names[li()]}`;
+      b.onclick = () => { state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); update(); };
+      return b;
+    }));
+    update();
+  }
+
+  function budgetText() {
+    return state.lang === "ru" ? `${t("upTo")} $${state.budget}` : `$${state.budget} ${t("upTo")}`;
+  }
+
+  function payload() {
+    return { type: "search", lang: state.lang, district: state.district, rooms: state.rooms,
+             budget: state.budget, amenities: [...state.extras] };
+  }
+
+  function update() {
+    pressed($("districts"), (b) => b.dataset.key === state.district);
+    pressed($("rooms"), (b) => Number(b.dataset.n) === state.rooms);
+    pressed($("presets"), (b) => Number(b.dataset.v) === state.budget);
+    pressed($("extras"), (b) => state.extras.has(b.dataset.key));
+    $("budget-out").textContent = budgetText();
+
+    const d = DISTRICTS.find((n) => n[0] === state.district);
+    const extras = EXTRAS.filter((e) => state.extras.has(e[0])).map((e) => e[2 + li()].toLowerCase());
+    const rooms = `${state.rooms}${state.rooms === 4 ? "+" : ""} ${t("roomWord")}`;
+    $("summary").innerHTML = "";
+    const parts = [d ? d[li()] : t("pick"), rooms, budgetText(), ...extras];
+    parts.forEach((p, i) => {
+      const el = document.createElement(i === 0 && !d ? "span" : "b");
+      el.textContent = p;
+      $("summary").append(el, i < parts.length - 1 ? " · " : "");
+    });
+
+    const ready = !!state.district;
+    if (inTelegram) {
+      tg.MainButton.setParams({ text: ready ? t("search") : t("pick"), is_active: ready,
+        color: ready ? (tg.themeParams.button_color || "#1f8a70") : (tg.themeParams.hint_color || "#9aa3af") });
+      tg.MainButton.show();
+    } else {
+      $("fallback-btn").textContent = ready ? t("search") : t("pick");
+      $("fallback-btn").disabled = !ready;
+    }
+  }
+
+  function submit() {
+    if (!state.district) return;
+    const data = JSON.stringify(payload());
+    if (inTelegram) {
+      tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+      tg.sendData(data);  // Telegram delivers it to the bot as web_app_data and closes the app.
+    } else {
+      $("preview").style.display = "block";
+      $("preview").textContent = `${t("browser")}\n${data}`;
+    }
+  }
+
+  document.querySelectorAll(".langs button").forEach((b) => {
+    b.onclick = () => { state.lang = b.dataset.lang; haptic(); renderStatic(); };
+  });
+  $("budget").addEventListener("input", (e) => { state.budget = Number(e.target.value); update(); });
+  $("budget").addEventListener("change", haptic);
+
+  if (inTelegram) {
+    document.documentElement.classList.add("tg");
+    tg.ready();
+    tg.expand();
+    tg.MainButton.onClick(submit);
+  } else {
+    $("fallback").style.display = "block";
+    $("fallback-btn").onclick = submit;
+  }
+  renderStatic();
+})();
+</script>
+</body>
+</html>

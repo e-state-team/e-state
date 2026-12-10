@@ -33,6 +33,25 @@ NO_PAYMENT = {
     "en": "We never ask for any prepayment. Discuss payment only with the realtor in person.",
 }
 
+# Sent instead of asking for the same missing details again.
+REPEAT_ASK = {
+    "uz-latn": "Bitta xabarda yozing, masalan: Chilonzor, 2 xonali, 500$ gacha",
+    "uz-cyrl": "Битта хабарда ёзинг, масалан: Чилонзор, 2 хонали, 500$ гача",
+    "ru": "Напишите одним сообщением, например: Чиланзар, 2 комнаты, до 500$",
+    "en": "Write it in one message, for example: Chilonzor, 2 rooms, up to 500$",
+}
+# Sent instead of a reply the client already got in this conversation, so the bot never repeats itself.
+REPEAT = {
+    "uz-latn": ("Boshqa variantlar uchun tuman, xonalar soni yoki byudjetni qaytadan yozing. "
+                "Masalan: Chilonzor, 2 xonali, 500$ gacha. Joyni ko'rish uchun \"ko'rmoqchiman\" deb yozing."),
+    "uz-cyrl": ("Бошқа вариантлар учун туман, хоналар сони ёки бюджетни қайтадан ёзинг. "
+                "Масалан: Чилонзор, 2 хонали, 500$ гача. Жойни кўриш учун \"кўрмоқчиман\" деб ёзинг."),
+    "ru": ("Если нужен другой вариант, напишите другой район, количество комнат или бюджет "
+           "(например: Чиланзар, 2 комнаты, 500$). Чтобы посмотреть квартиру, напишите \"хочу посмотреть\"."),
+    "en": ("For other options, write another district, number of rooms or budget "
+           "(for example: Chilonzor, 2 rooms, 500$). To view a place, write \"I want to see it\"."),
+}
+
 # Answer to Telegram's automatic "/start": both languages, since we can't detect one yet.
 WELCOME = ("Assalomu alaykum! Ijaraga uy qidiryapsizmi? Tuman, xonalar soni va oylik byudjetingizni yozing.\n\n"
            "Здравствуйте! Ищете жильё? Напишите район, количество комнат и бюджет в месяц.")

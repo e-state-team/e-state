@@ -12,7 +12,7 @@ from .kb import Listing
 DISTRICTS = {
     "Chilonzor": ("chilonzor", "чиланзар", "чилонзор"),
     "Yunusobod": ("yunusobod", "юнусабад", "юнусобод"),
-    "Mirzo Ulug'bek": ("mirzo ulug'bek", "mirzo ulugbek", "мирзо улугбек", "мирзо-улугбек"),
+    "Mirzo Ulug'bek": ("mirzo ulug'bek", "mirzo ulugbek", "мирзо улугбек", "мирзо-улугбек", "мирзо улуғбек"),
     "Shayxontohur": ("shayxontohur", "шайхантахур", "шайхонтоҳур"),
     "Yakkasaroy": ("yakkasaroy", "яккасарай", "яккасарой"),
     "Mirobod": ("mirobod", "мирабад", "миробод"),
