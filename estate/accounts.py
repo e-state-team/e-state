@@ -39,6 +39,8 @@ _DISTRICT_ORDER = list(DISTRICTS)
 _MAX_FRAGMENT = 4000  # keeps the button URL within what Telegram clients open
 _PHONE = re.compile(r"\+?\d[\d\s()-]{7,18}\d")
 _LISTING_ID = re.compile(r"L-\d{1,20}")
+# Amenity bits in page rows, in the Mini App's EXTRAS order.
+AMENITY_BITS = ("furnished", "balcony", "wifi", "air conditioning", "washing machine", "parking", "elevator")
 
 T = {
     "choose_lang": ("Assalomu alaykum! Tilni tanlang.\nЗдравствуйте! Выберите язык.",) * 3,
@@ -262,6 +264,7 @@ class RoleDesk:
         if view == "client":
             data["alerts"] = [[a.id, a.district, a.rooms, a.budget, list(a.amenities)]
                               for a in self.market.alerts(user_id)]
+            data["requests"] = self._client_requests(user_id)
         if view in {"realtor", "admin"}:
             data["mine"] = sum(1 for owner in self.market.owners().values() if owner == user_id)
             data["leads"] = self._lead_rows(user_id, view)
@@ -279,7 +282,8 @@ class RoleDesk:
             data["clients"] = [[a.id, a.name, a.phone, a.lang] for a in self.store.with_role("client")][-12:]
             data["listings_free"], data["listings_total"] = free_count, total_count
         # Admins get the listing rows too, so they can open the realtor panel from their own page.
-        all_rows = self._listing_rows(user_id) if view in {"realtor", "admin"} else []
+        # Clients get the free listings (to browse on the page), realtors and admins all of them.
+        all_rows = self._listing_rows(user_id, only_free=view == "client")
         rows = all_rows
         fragment = f"es={_b64(data)}"
         if rows:
@@ -294,9 +298,10 @@ class RoleDesk:
             fragment += "&ls=" + "_".join(rows)
         return f"{self.webapp_url}#{fragment}"
 
-    def _listing_rows(self, viewer: str = "") -> list[str]:
-        """"070.1.320.2.50.0.1": id without "L-", free (1/0), rent, rooms, area, district index, and
-        who owns it: 1 the viewer, 2 another realtor, 0 nobody (shared stock).
+    def _listing_rows(self, viewer: str = "", only_free: bool = False) -> list[str]:
+        """"070.1.320.2.50.0.1.5": id without "L-", free (1/0), rent, rooms, area, district index,
+        who owns it (1 the viewer, 2 another realtor, 0 nobody: shared stock) and the amenities
+        as bits in AMENITY_BITS order.
 
         No titles or owner details. Oldest first and the viewer's own last, so trimming from the
         front keeps the viewer's listings and the newest.
@@ -304,13 +309,21 @@ class RoleDesk:
         owners = self.market.owners()
         rows = []
         for l in sorted(self.instance.kb.all(), key=lambda l: (owners.get(l.id) == viewer != "", len(l.id), l.id)):
-            if l.complete and _LISTING_ID.fullmatch(l.id):
+            if l.complete and _LISTING_ID.fullmatch(l.id) and (l.available or not only_free):
                 district = _DISTRICT_ORDER.index(l.district) if l.district in DISTRICTS else 99
                 owner = owners.get(l.id, "")
-                flag = 0 if not owner else 1 if owner == viewer else 2
+                flag = 0 if not owner or only_free else 1 if owner == viewer else 2
+                bits = sum(1 << i for i, a in enumerate(AMENITY_BITS) if a in l.amenities)
                 rows.append(f"{l.id[2:]}.{1 if l.available else 0}.{l.rent_usd}.{l.rooms}.{round(l.area_m2)}"
-                            f".{district}.{flag}")
+                            f".{district}.{flag}.{bits}")
         return rows
+
+    def _client_requests(self, client_id: str) -> list[list]:
+        """[id, listing, status, realtor name ("" while open), minutes ago], newest first."""
+        now = self.clock()
+        return [[l.id, l.listing_id, l.status, self.display_name(l.realtor_id) if l.realtor_id else "",
+                 max(0, int((now - l.created_at) // 60))]
+                for l in self.market.client_leads(client_id)[:10]]
 
     def _lead_rows(self, viewer: str, view: str) -> list[list]:
         """[id, listing, client name, phone ("" until it is the viewer's), status, open (1/0),
@@ -456,8 +469,11 @@ class RoleDesk:
             if kind in {"approve", "reject", "remove"} and isinstance(action.get("user"), str):
                 self._send(user_id, self.review(action["user"], kind, lang))
                 return True
-            if kind in {"status", "listing"}:
+            if kind in {"status", "listing", "edit"}:
                 return self._realtor_action(user_id, message)
+            if kind == "view":
+                self._send(user_id, mt("admin_no_view", lang))
+                return True
             return False  # a search from the admin goes to the service like any client's
         command, _, argument = text.strip().partition(" ")
         command = command.lower()
@@ -520,6 +536,8 @@ class RoleDesk:
             self._send(user_id, self._status(action.get("changes"), lang, user_id))
         elif action.get("type") == "listing":
             self._send(user_id, self._new_listing(action, lang, user_id))
+        elif action.get("type") == "edit":
+            self._send(user_id, self._edit_listing(action, lang, user_id))
         elif action.get("type") == "lead" and type(action.get("id")) is int and isinstance(action.get("action"), str):
             self._send(user_id, self.lead_action(user_id, action["id"], action["action"]))
         return True
@@ -563,6 +581,40 @@ class RoleDesk:
             self.market.set_owner(listing.id, user_id)  # admins add to the shared stock
         return tr("listing_added", lang) + "\n\n" + format_listing(listing, lang)
 
+    def _edit_listing(self, action: dict, lang: str, user_id: str) -> str:
+        """Change a listing's price, size, rooms, district, amenities, title or status from the panel."""
+        listing_id = action.get("id")
+        listing = self.instance.kb.get(listing_id) if isinstance(listing_id, str) and _LISTING_ID.fullmatch(listing_id) else None
+        if listing is None:
+            return tr("listing_bad", lang)
+        if not self.may_change(user_id, listing.id):
+            return mt("not_yours", lang, ids=listing.id)
+        district, rooms, area, rent = (action.get(k) for k in ("district", "rooms", "area", "rent"))
+        status = action.get("status")
+        amenities = action.get("amenities") if isinstance(action.get("amenities"), list) else None
+        if (district not in DISTRICTS or type(rooms) is not int or not 1 <= rooms <= 6
+                or type(area) is not int or not 10 <= area <= 1000
+                or type(rent) is not int or not 50 <= rent <= 20000 or status not in {"available", "taken"}
+                or amenities is None):
+            return tr("listing_bad", lang)
+        title = " ".join(str(action.get("title") or "").split())[:120] or listing.title
+        if title != listing.title and (not check(title, self.instance.kb, self.instance.realtor_contact).ok
+                                       or _PHONE.search(title)):
+            return tr("listing_unsafe", lang)
+        # Amenities the page cannot show (e.g. "gym") are kept as they were.
+        kept = [a for a in listing.amenities if a not in AMENITY_BITS]
+        chosen = [a for a in dict.fromkeys(amenities) if isinstance(a, str) and a in AMENITY_BITS]
+        updated = replace(listing, district=district, rooms=rooms, area_m2=float(area), rent_usd=rent,
+                          amenities=kept + chosen, title=title, status=status)
+        if updated == listing:
+            return tr("nothing", lang)
+        self.instance.kb.add(updated)
+        self.market.save_listing(updated)
+        self.market.save_status(updated.id, updated.status)
+        if updated.available:
+            self._send_matches([updated])  # a lower price may now fit someone's saved search
+        return mt("edited", lang, id=updated.id) + "\n\n" + format_listing(updated, lang)
+
     # Clients ---------------------------------------------------------------------
     def _client_action(self, user_id: str, message: dict, text: str) -> bool:
         """Saved searches; a search itself still goes on to the service for results."""
@@ -579,6 +631,16 @@ class RoleDesk:
                     if alert.matches(listing):
                         self.market.mark_sent(user_id, listing.id)
             return False
+        if action is not None and action.get("type") == "view" and isinstance(action.get("listing"), str):
+            listing = self.instance.kb.get(action["listing"]) if _LISTING_ID.fullmatch(action["listing"]) else None
+            if listing is None or not listing.available or not listing.complete:
+                self._send(user_id, mt("view_gone", lang))
+                return True
+            card = format_listing(listing, lang)
+            if check(card, self.instance.kb, self.instance.realtor_contact).ok:
+                self._send(user_id, card)
+            self.request_viewing(user_id, listing.id)
+            return True
         if action is not None and action.get("type") == "alert_del" and type(action.get("id")) is int:
             deleted = self.market.delete_alert(user_id, action["id"])
             self._send(user_id, mt("alert_deleted", lang) if deleted else tr("nothing", lang))
@@ -600,12 +662,15 @@ class RoleDesk:
 
     # Leads ---------------------------------------------------------------------
     def on_handover(self, client_id: str, history: list[dict], text: str) -> Lead | None:
-        """A client asked to see a place: route a lead to the listing's realtor, or to every realtor."""
+        """A client asked in the chat to see a place: make a lead for the place they mean."""
+        return self.request_viewing(client_id, self._lead_listing(history, text))
+
+    def request_viewing(self, client_id: str, listing_id: str) -> Lead | None:
+        """Route a lead to the listing's realtor, or to every realtor; tell the client where it went."""
         account = self.store.get(client_id)
         if account is None or account.step != "done" or self.role(client_id) not in {"client", "pending"}:
             return None
         lang = account.lang
-        listing_id = self._lead_listing(history, text)
         existing = self.market.active_lead(client_id, listing_id)
         if existing is not None:
             self._safe_send(client_id, mt("client_already", lang, id=existing.id))
@@ -755,8 +820,7 @@ class RoleDesk:
         """Listings added after a start, and status changes, come back after a restart."""
         kb = self.instance.kb
         for listing in self.market.saved_listings():
-            if kb.get(listing.id) is None:
-                kb.add(listing)
+            kb.add(listing)  # new listings, and edits a realtor made to loaded ones
         for listing_id, status in self.market.statuses().items():
             listing = kb.get(listing_id)
             if listing is not None and status in {"available", "taken"} and listing.status != status:

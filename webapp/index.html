@@ -84,6 +84,7 @@
   .summary { background: var(--surface); border: 1px dashed var(--accent); border-radius: 16px; padding: 12px 14px; display: flex;
     gap: 10px; color: var(--hint); font-size: 13.5px; }
   .summary b { color: var(--text); font-weight: 600; }
+  .sub-hint { color: var(--hint); font-size: 12px; font-weight: 500; }
   .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
 
   /* Panels */
@@ -172,6 +173,28 @@
   .status.new { background: var(--danger-soft); color: var(--danger); }
   .status.accepted, .status.called { background: var(--accent-soft); color: var(--accent); }
   .status.deal { background: var(--accent); color: var(--accent-text); }
+  .flat { border: 1px solid var(--line); background: var(--surface2); border-radius: 16px; padding: 14px; margin-top: 10px; }
+  .flat:first-child { margin-top: 0; }
+  .flat .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .flat .price { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+  .flat .price small { font-size: 13px; font-weight: 500; color: var(--hint); margin-left: 2px; }
+  .flat .ref { color: var(--hint); font-size: 12.5px; font-weight: 600; }
+  .flat .meta { color: var(--text); font-size: 14px; margin-top: 2px; }
+  .flat .amen { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
+  .flat .btn { width: 100%; margin-top: 12px; }
+  .btn:disabled { opacity: .7; cursor: default; }
+  .more-btn { width: 100%; margin-top: 10px; }
+  .row.tap { cursor: pointer; }
+  .row.tap .main::after { content: "›"; float: right; color: var(--hint); font-size: 18px; line-height: 1; margin-top: -26px; }
+  .backline { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .backline button { border: 0; background: var(--surface2); color: var(--text); border-radius: 10px; padding: 9px 12px;
+    font: 600 13px/1 inherit; cursor: pointer; }
+  .backline b { font-size: 17px; }
+  .seg.six { grid-template-columns: repeat(6, 1fr); }
+  .seg.two-way { grid-template-columns: 1fr 1fr; }
+  .seg.two-way button { font-size: 15px; padding: 13px 0; }
+  .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
     word-break: break-word; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -202,35 +225,52 @@
 
   <!-- Client: search form -->
   <div id="view-client" hidden>
-    <section aria-labelledby="h-district">
-      <h2 id="h-district" data-t="district"></h2>
-      <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
-    </section>
-    <section aria-labelledby="h-rooms">
-      <h2 id="h-rooms" data-t="rooms"></h2>
-      <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
-    </section>
-    <section aria-labelledby="h-budget">
-      <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
-      <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
-      <div class="scale"><span>$150</span><span>$1500+</span></div>
-      <div class="presets" id="presets"></div>
-    </section>
-    <section aria-labelledby="h-extras">
-      <h2 id="h-extras" data-t="extras"></h2>
-      <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
-    </section>
-    <section>
-      <button type="button" class="toggle" id="alert-toggle" role="switch" aria-checked="false">
-        <span><span data-t="alertLabel"></span><small data-t="alertSub"></small></span><i class="knob" aria-hidden="true"></i>
-      </button>
-      <div class="saved" id="saved" hidden>
-        <label class="lab" data-t="savedTitle"></label>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="ctab-search" aria-controls="c-search" data-t="ctabSearch"></button>
+      <button type="button" role="tab" id="ctab-mine" aria-controls="c-mine"></button>
+    </div>
+    <div id="c-search" role="tabpanel" aria-labelledby="ctab-search">
+      <section aria-labelledby="h-district">
+        <h2><span id="h-district" data-t="district"></span><small class="sub-hint" data-t="anyDistrict"></small></h2>
+        <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
+      </section>
+      <section aria-labelledby="h-rooms">
+        <h2 id="h-rooms" data-t="rooms"></h2>
+        <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
+      </section>
+      <section aria-labelledby="h-budget">
+        <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
+        <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
+        <div class="scale"><span>$150</span><span>$1500+</span></div>
+        <div class="presets" id="presets"></div>
+      </section>
+      <section aria-labelledby="h-extras">
+        <h2 id="h-extras" data-t="extras"></h2>
+        <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
+      </section>
+      <section id="c-results-box" aria-live="polite">
+        <h2><span data-t="matches"></span><output id="c-count"></output></h2>
+        <div id="c-results"></div>
+      </section>
+      <section>
+        <button type="button" class="toggle" id="alert-toggle" role="switch" aria-checked="false">
+          <span><span data-t="alertLabel"></span><small data-t="alertSub"></small></span><i class="knob" aria-hidden="true"></i>
+        </button>
+      </section>
+      <div class="summary"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
+      <p class="note" data-t="note"></p>
+    </div>
+    <div id="c-mine" role="tabpanel" aria-labelledby="ctab-mine" hidden>
+      <section>
+        <h2 data-t="myRequests"></h2>
+        <div id="c-requests"></div>
+      </section>
+      <section>
+        <h2 data-t="savedTitle"></h2>
         <div class="rows" id="saved-rows"></div>
-      </div>
-    </section>
-    <div class="summary" aria-live="polite"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
-    <p class="note" data-t="note"></p>
+      </section>
+      <p class="note" data-t="mineNote"></p>
+    </div>
   </div>
 
   <!-- Realtor: listings and a new-listing form -->
@@ -245,6 +285,7 @@
       <div id="r-lead-cards"></div>
       <p class="note" data-t="leadsNote"></p>
     </section>
+    <section id="r-edit" hidden></section>
     <section id="r-list" role="tabpanel" aria-labelledby="tab-list">
       <div class="toolbar"><input class="field" id="r-search" type="search" autocomplete="off"></div>
       <div class="filters" id="r-filters"></div>
@@ -347,11 +388,8 @@
     budget:   ["Oylik byudjet", "Ойлик бюджет", "Бюджет в месяц"],
     extras:   ["Qo'shimcha (ixtiyoriy)", "Қўшимча (ихтиёрий)", "Дополнительно (необязательно)"],
     upTo:     ["gacha", "гача", "до"],
-    pick:     ["Tumanni tanlang", "Туманни танланг", "Выберите район"],
-    search:   ["Qidirish", "Қидириш", "Искать"],
-    note:     ["Natijalar chatga keladi: rieltorning hozir bo'sh joylari, eng mosi birinchi.",
-               "Натижалар чатга келади: риэлторнинг ҳозир бўш жойлари, энг мосси биринчи.",
-               "Результаты придут в чат: свободные сейчас квартиры риэлтора, самые подходящие первыми."],
+    pick:     ["Chatga yuborish uchun tumanni tanlang", "Чатга юбориш учун туманни танланг", "Выберите район, чтобы отправить в чат"],
+    search:   ["Natijalarni chatga yuborish", "Натижаларни чатга юбориш", "Отправить результаты в чат"],
     // Realtor
     rTitle:   ["Rieltor paneli", "Риэлтор панели", "Панель риэлтора"],
     free:     ["Bo'sh", "Бўш", "Свободно"],
@@ -409,7 +447,7 @@
     alertSub: ["Mos joy chiqsa yoki bo'shasa, chatga yozaman", "Мос жой чиқса ёки бўшаса, чатга ёзаман",
                "Напишу в чат, когда появится или освободится подходящая"],
     savedTitle: ["Saqlangan qidiruvlar (3 tagacha)", "Сақланган қидирувлар (3 тагача)", "Сохранённые поиски (до 3)"],
-    searchSave: ["Qidirish va saqlash", "Қидириш ва сақлаш", "Искать и сохранить"],
+    searchSave: ["🔔 Qidiruvni saqlash", "🔔 Қидирувни сақлаш", "🔔 Сохранить поиск"],
     del:      ["O'chirish", "Ўчириш", "Удалить"],
     mine:     ["Mening", "Менинг", "Мои"],
     mineTile: ["Mening e'lonlarim", "Менинг эълонларим", "Мои объявления"],
@@ -447,6 +485,48 @@
     themeAuto: ["Mavzu: avtomatik", "Мавзу: автоматик", "Тема: авто"],
     themeLight: ["Mavzu: yorug'", "Мавзу: ёруғ", "Тема: светлая"],
     themeDark: ["Mavzu: qorong'i", "Мавзу: қоронғи", "Тема: тёмная"],
+    note:     ["\"Ko'rmoqchiman\" bosilsa, so'rov rieltorga boradi va u sizga qo'ng'iroq qiladi.",
+               "\"Кўрмоқчиман\" босилса, сўров риэлторга боради ва у сизга қўнғироқ қилади.",
+               "Нажмите «Хочу посмотреть» — заявка уйдёт риэлтору, и он вам позвонит."],
+    ctabSearch: ["🔎 Uylar", "🔎 Уйлар", "🔎 Квартиры"],
+    ctabMine: ["📋 So'rovlarim", "📋 Сўровларим", "📋 Мои заявки"],
+    anyDistrict: ["tanlanmasa — hammasi", "танланмаса — ҳаммаси", "не выбран — все"],
+    matches:  ["Mos uylar", "Мос уйлар", "Подходящие квартиры"],
+    noMatches:["Bu filtrlar bo'yicha bo'sh uy yo'q. Byudjetni oshiring yoki boshqa tumanni tanlang — yoki 🔔 ni yoqing, chiqishi bilan yozaman.",
+               "Бу филтрлар бўйича бўш уй йўқ. Бюджетни оширинг ёки бошқа туманни танланг — ёки 🔔 ни ёқинг, чиқиши билан ёзаман.",
+               "По этим фильтрам свободных квартир нет. Увеличьте бюджет или выберите другой район — или включите 🔔, напишу, как появится."],
+    perMonth: ["/oy", "/ой", "/мес"],
+    iWant:    ["👀 Ko'rmoqchiman", "👀 Кўрмоқчиман", "👀 Хочу посмотреть"],
+    requested:["✓ So'rov yuborilgan", "✓ Сўров юборилган", "✓ Заявка отправлена"],
+    showMore: ["Yana ko'rsatish ({n})", "Яна кўрсатиш ({n})", "Показать ещё ({n})"],
+    myRequests: ["Ko'rish so'rovlarim", "Кўриш сўровларим", "Мои заявки на просмотр"],
+    noMyRequests: ["Hali so'rov yo'q. \"Uylar\" bo'limida yoqqan uyda \"Ko'rmoqchiman\" ni bosing.",
+                   "Ҳали сўров йўқ. \"Уйлар\" бўлимида ёққан уйда \"Кўрмоқчиман\" ни босинг.",
+                   "Заявок пока нет. Во вкладке «Квартиры» нажмите «Хочу посмотреть» у понравившейся."],
+    noSaved:  ["Saqlangan qidiruv yo'q. \"Uylar\" bo'limida 🔔 ni yoqing.", "Сақланган қидирув йўқ. \"Уйлар\" бўлимида 🔔 ни ёқинг.",
+               "Сохранённых поисков нет. Включите 🔔 во вкладке «Квартиры»."],
+    mineNote: ["Holat bot xabar yuborgan paytdagidek. Yangilash uchun sahifani qayta oching.",
+               "Ҳолат бот хабар юборган пайтдагидек. Янгилаш учун саҳифани қайта очинг.",
+               "Статусы — на момент последнего сообщения бота. Откройте страницу заново, чтобы обновить."],
+    cst_new:  ["Yuborildi, rieltor kutilmoqda", "Юборилди, риэлтор кутилмоқда", "Отправлена, ждём риэлтора"],
+    cst_open: ["Yuborildi, bo'sh rieltor kutilmoqda", "Юборилди, бўш риэлтор кутилмоқда", "Отправлена, ищем свободного риэлтора"],
+    cst_accepted: ["Qabul qildi: {name}. Tez orada qo'ng'iroq qiladi", "Қабул қилди: {name}. Тез орада қўнғироқ қилади",
+                   "Принял: {name}. Скоро позвонит"],
+    cst_called: ["{name} siz bilan bog'landi", "{name} сиз билан боғланди", "{name} связался с вами"],
+    cst_deal: ["🤝 Kelishildi", "🤝 Келишилди", "🤝 Договорились"],
+    cst_lost: ["Yopildi", "Ёпилди", "Закрыта"],
+    edit:     ["Tahrirlash", "Таҳрирлаш", "Редактировать"],
+    backList: ["← E'lonlar", "← Эълонлар", "← Объявления"],
+    statusField: ["Holati", "Ҳолати", "Статус"],
+    titleEdit:["Yangi sarlavha (bo'sh qoldirsangiz o'zgarmaydi)", "Янги сарлавҳа (бўш қолдирсангиз ўзгармайди)",
+               "Новый заголовок (оставьте пустым, чтобы не менять)"],
+    listingLeads: ["Shu uy bo'yicha so'rovlar", "Шу уй бўйича сўровлар", "Заявки по этой квартире"],
+    noListingLeads: ["Hali so'rov yo'q", "Ҳали сўров йўқ", "Заявок пока нет"],
+    saveEdit: ["O'zgarishlarni saqlash", "Ўзгаришларни сақлаш", "Сохранить изменения"],
+    noEdit:   ["O'zgartiring va saqlang", "Ўзгартиринг ва сақланг", "Измените и сохраните"],
+    tapEdit:  ["E'lonni bosing: narx, maydon, qulayliklar va holatni o'zgartirasiz.",
+               "Эълонни босинг: нарх, майдон, қулайликлар ва ҳолатни ўзгартирасиз.",
+               "Нажмите на объявление, чтобы изменить цену, площадь, удобства и статус."],
     browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot oladigan ma'lumot:",
                "Бу саҳифа Telegram ичида ишлайди. Бот оладиган маълумот:",
                "Эта страница работает внутри Telegram. Бот получит:"],
@@ -468,7 +548,8 @@
   let view = home;
 
   const state = { lang: LANGS.includes(data.lang) ? data.lang : "uz-latn",
-                  district: null, rooms: 2, budget: 500, extras: new Set(), alert: false,
+                  district: null, rooms: 2, budget: 500, extras: new Set(), alert: false, ctab: "search", shown: 15,
+                  edit: null,
                   tab: "list", filter: "all", query: "", changes: new Map(),
                   n: { district: null, rooms: 2, extras: new Set() } };
   if (!data.lang) {
@@ -553,11 +634,13 @@
 
   function renderClient() {
     $("districts").replaceChildren(...DISTRICTS.map((names) => {
-      const b = button("chip", names[li()], () => { state.district = names[0]; haptic(); updateClient(); });
+      // Tapping the chosen district again clears it: then every district is shown.
+      const b = button("chip", names[li()], () => { state.district = state.district === names[0] ? null : names[0];
+        state.shown = 15; haptic(); updateClient(); });
       b.dataset.key = names[0]; return b;
     }));
     $("rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
-      const b = button("", "", () => { state.rooms = n; haptic(); updateClient(); });
+      const b = button("", "", () => { state.rooms = n; state.shown = 15; haptic(); updateClient(); });
       b.dataset.n = n; b.append(`${n}${n === 4 ? "+" : ""}`, el("small", "", t("roomWord")));
       return b;
     }));
@@ -570,8 +653,69 @@
         state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); updateClient(); });
       b.dataset.key = key; return b;
     }));
+    $("ctab-mine").replaceChildren(t("ctabMine"), ...(myRequests.length ? [el("span", "badge", String(myRequests.length))] : []));
+    for (const k of ["search", "mine"]) {
+      $(`ctab-${k}`).setAttribute("aria-selected", String(state.ctab === k));
+      $(`c-${k}`).hidden = state.ctab !== k;
+    }
+    $("c-results-box").hidden = !listings.length;
     renderSaved();
+    renderMine();
     updateClient();
+  }
+
+  // Free flats from the link, filtered as the client changes the form; cheapest first.
+  const amenBits = () => EXTRAS.reduce((bits, e, i) => (state.extras.has(e[0]) ? bits | (1 << i) : bits), 0);
+  function matching() {
+    const want = amenBits();
+    return listings.filter((r) => r[1] === 1 && (!state.district || (DISTRICTS[r[5]] && DISTRICTS[r[5]][0] === state.district))
+      && (r[3] === state.rooms || (state.rooms === 4 && r[3] >= 4)) && r[2] <= state.budget && (r[7] & want) === want)
+      .sort((a, b) => a[2] - b[2]);
+  }
+  const amenText = (bits) => EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => `${e[1]} ${e[2 + li()]}`).join(" · ");
+  const activeRequest = (id) => myRequests.some((q) => q[1] === id && ["new", "accepted", "called"].includes(q[2]));
+
+  function flatCard(r) {
+    const [id, , rent, rooms, area, d, , bits] = r;
+    const card = el("div", "flat");
+    const top = el("div", "top"), price = el("div", "price", `$${fmt(rent)}`);
+    price.append(el("small", "", t("perMonth")));
+    top.append(price, el("span", "ref", id));
+    card.append(top, el("div", "meta", `${dname(d)} · ${rooms} ${t("roomWord")} · ${area} m²`));
+    if (bits) card.append(el("div", "amen", amenText(bits)));
+    const done = activeRequest(id);
+    const b = button(done ? "btn ghost" : "btn ok", t(done ? "requested" : "iWant"), () => send({ type: "view", listing: id }));
+    b.disabled = done;
+    card.append(b);
+    return card;
+  }
+
+  function renderResults() {
+    const found = matching();
+    $("c-count").textContent = String(found.length);
+    const shown = found.slice(0, state.shown);
+    const nodes = shown.map(flatCard);
+    if (found.length > shown.length) {
+      nodes.push(button("btn ghost more-btn", t("showMore", { n: found.length - shown.length }),
+                        () => { state.shown += 15; haptic(); renderResults(); }));
+    }
+    $("c-results").replaceChildren(...(nodes.length ? nodes : [el("div", "empty", t("noMatches"))]));
+  }
+
+  // [id, listing, status, realtorName, minutesAgo]
+  const myRequests = Array.isArray(data.requests) ? data.requests : [];
+  function renderMine() {
+    $("c-requests").replaceChildren(...(myRequests.length ? myRequests.map(([id, listing, status, realtor, minutes]) => {
+      const card = el("div", "card req");
+      const row = listings.find((r) => r[0] === listing);
+      const who = el("div", "who");
+      who.append(el("span", "", listing || t("general")), el("span", "status " + status, t("st_" + status)));
+      card.append(who);
+      if (row) card.append(el("div", "meta", `${dname(row[5])} · ${row[3]} ${t("roomWord")} · ${row[4]} m² · $${fmt(row[2])}`));
+      const line = status === "new" ? t(realtor ? "cst_new" : "cst_open") : t("cst_" + status, { name: realtor });
+      card.append(el("div", "meta", `${line} · ${ago(minutes)}`));
+      return card;
+    }) : [el("div", "empty", t("noMyRequests"))]));
   }
 
   function updateClient() {
@@ -588,12 +732,14 @@
     const search = { type: "search", lang: state.lang, district: state.district,
                      rooms: state.rooms, budget: state.budget, amenities: [...state.extras] };
     if (state.alert) search.alert = true;
+    if (listings.length) renderResults();
+    if (state.ctab !== "search") { setMain(null); return; }
     setMain(d ? t(state.alert ? "searchSave" : "search") : t("pick"), !!d, () => send(search));
   }
 
   function renderSaved() {
-    const saved = Array.isArray(data.alerts) ? data.alerts : [];
-    $("saved").hidden = !saved.length || home !== "client";
+    const saved = Array.isArray(data.alerts) && home === "client" ? data.alerts : [];
+    if (!saved.length) { $("saved-rows").replaceChildren(el("div", "empty", t("noSaved"))); return; }
     $("saved-rows").replaceChildren(...saved.map(([id, district, rooms, budget, amenities]) => {
       const row = el("div", "row"), main = el("div", "main");
       const d = DISTRICTS.find((n) => n[0] === district);
@@ -606,11 +752,11 @@
   }
 
   // ---------------- Realtor ----------------
-  // "&ls=070.1.320.2.50.0.1_071..." → [id, free, rent, rooms, area, districtIndex, owner]
-  // owner: 1 the viewer's own, 2 another realtor's, 0 shared stock.
+  // "&ls=070.1.320.2.50.0.1.5_071..." → [id, free, rent, rooms, area, districtIndex, owner, amenityBits]
+  // owner: 1 the viewer's own, 2 another realtor's, 0 shared stock; bits follow EXTRAS.
   const listings = (((/(?:^|[#&?])ls=([0-9._]+)/.exec(location.hash) || [])[1]) || "").split("_").filter(Boolean)
-    .map((r) => r.split(".")).filter((r) => r.length === 6 || r.length === 7)
-    .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; if (row.length === 6) row.push(0); return row; });
+    .map((r) => r.split(".")).filter((r) => r.length >= 6 && r.length <= 8)
+    .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; while (row.length < 8) row.push(0); return row; });
   const canChange = (row) => row[6] !== 2 || !!data.can_all;
   const leads = Array.isArray(data.leads) ? data.leads : [];
   const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);
@@ -631,14 +777,17 @@
     $("tab-leads").replaceChildren(t("tabLeads"), ...(fresh ? [el("span", "badge", String(fresh))] : []));
     for (const k of ["list", "leads", "new"]) {
       $(`tab-${k}`).setAttribute("aria-selected", String(state.tab === k));
-      $(`r-${k}`).hidden = state.tab !== k;
+      $(`r-${k}`).hidden = state.tab !== k || (k === "list" && !!state.edit);
     }
+    $("r-edit").hidden = !(state.tab === "list" && state.edit);
+    if (state.tab === "list" && state.edit) renderEdit();
     $("r-search").placeholder = t("searchPh");
     const filters = [["all", t("all")], ...(data.mine ? [["mine", t("mine")]] : []), ["free", t("free")], ["taken", t("taken")]];
     $("r-filters").replaceChildren(...filters.map(([k, label]) => {
       const b = button("chip", label, () => { state.filter = k; haptic(); renderRealtor(); }); b.dataset.k = k; return b; }));
     pressed($("r-filters"), (b) => b.dataset.k === state.filter);
-    const notes = [data.more ? t("more", { n: data.more }) : "", listings.some((r) => !canChange(r)) ? t("lockedNote") : ""].filter(Boolean);
+    const notes = [t("tapEdit"), data.more ? t("more", { n: data.more }) : "",
+                   listings.some((r) => !canChange(r)) ? t("lockedNote") : ""].filter(Boolean);
     $("r-more").hidden = !notes.length;
     $("r-more").textContent = notes.join(" ");
     renderLeads();
@@ -670,6 +819,10 @@
       const main = el("div", "main");
       main.append(el("div", "id", r[6] === 1 ? `${r[0]} ★` : r[0]), el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · $${fmt(r[2])}`));
       const free = isFree(r);
+      if (canChange(r)) {
+        row.classList.add("tap");
+        main.onclick = () => openEdit(r);
+      }
       if (!canChange(r)) {
         const lock = el("span", "switch locked", `${free ? t("free") : t("taken")} 🔒`);
         lock.title = t("locked"); row.append(main, lock); return row;
@@ -683,6 +836,76 @@
       row.append(main, toggle);
       return row;
     }) : [el("div", "empty", t("nothingFound"))]));
+  }
+
+  // ---- Editing one listing
+  function openEdit(r) {
+    const [id, free, rent, rooms, area, d, owner, bits] = r;
+    const extras = new Set(EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => e[0]));
+    const base = { id, owner, district: DISTRICTS[d] ? DISTRICTS[d][0] : null, rooms, area, rent,
+                   status: free === 1 ? "available" : "taken", extras };
+    state.edit = { ...base, extras: new Set(extras), title: "", base };
+    haptic(); window.scrollTo(0, 0); renderRealtor(); syncBack();
+  }
+  function closeEdit() { state.edit = null; haptic(); renderRealtor(); syncBack(); }
+  // Telegram's back arrow: closes the listing editor, or takes an admin back to their panel.
+  function syncBack() {
+    if (!inTelegram || !tg.BackButton) return;
+    const show = (view === "realtor" && !!state.edit) || (home === "admin" && view !== "admin");
+    show ? tg.BackButton.show() : tg.BackButton.hide();
+  }
+  function editPayload() {
+    const e = state.edit, b = e.base;
+    const same = e.district === b.district && e.rooms === b.rooms && e.area === b.area && e.rent === b.rent
+      && e.status === b.status && !e.title.trim() && e.extras.size === b.extras.size && [...e.extras].every((x) => b.extras.has(x));
+    const ok = e.district && e.area >= 10 && e.area <= 1000 && e.rent >= 50 && e.rent <= 20000;
+    return same || !ok ? null : { type: "edit", id: e.id, district: e.district, rooms: e.rooms, area: e.area, rent: e.rent,
+      status: e.status, amenities: [...e.extras], title: e.title.trim() };
+  }
+  function renderEdit() {
+    const e = state.edit;
+    const box = $("r-edit");
+    const back = el("div", "backline");
+    back.append(button("", t("backList"), closeEdit), el("b", "", e.owner === 1 ? `${e.id} ★` : e.id));
+    const status = el("div", "seg two-way");
+    for (const [k, label] of [["available", t("free")], ["taken", t("taken")]]) {
+      const b = button(k === "taken" ? "taken" : "", label, () => { e.status = k; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.status === k)); status.append(b);
+    }
+    const districts = el("div", "grid");
+    for (const names of DISTRICTS) {
+      const b = button("chip", names[li()], () => { e.district = names[0]; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.district === names[0])); districts.append(b);
+    }
+    const rooms = el("div", "seg six");
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const b = button("", String(n), () => { e.rooms = n; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.rooms === n)); rooms.append(b);
+    }
+    const number = (label, key, min, max) => {
+      const wrap = el("div"), input = el("input", "field");
+      input.type = "number"; input.inputMode = "numeric"; input.min = min; input.max = max; input.value = e[key];
+      input.oninput = () => { e[key] = parseInt(input.value, 10) || 0; updateRealtorMain(); };
+      wrap.append(el("label", "lab", label), input); return wrap;
+    };
+    const sizes = el("div", "two");
+    sizes.append(number(t("rent"), "rent", 50, 20000), number(t("area"), "area", 10, 1000));
+    const extras = el("div", "tags");
+    for (const [key, icon, ...names] of EXTRAS) {
+      const b = button("chip", `${icon} ${names[li()]}`, () => { e.extras.has(key) ? e.extras.delete(key) : e.extras.add(key); haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.extras.has(key))); extras.append(b);
+    }
+    const title = el("input", "field"); title.type = "text"; title.maxLength = 120; title.placeholder = t("titleEdit"); title.value = e.title;
+    title.oninput = () => { e.title = title.value; updateRealtorMain(); };
+    const block = (head, ...children) => { const d = el("div"); d.style.marginTop = "16px"; d.append(el("label", "lab", head), ...children); return d; };
+    const own = leads.filter((l) => l[1] === e.id);
+    const leadBox = el("div");
+    leadBox.append(...(own.length ? own.map((l) => leadCard(l, !data.can_all)) : [el("div", "empty", t("noListingLeads"))]));
+    const first = el("div"); first.append(el("label", "lab", t("statusField")), status);
+    box.replaceChildren(back, first, sizes, block(t("rooms"), rooms), block(t("district"), districts),
+                        block(t("amenities"), extras), block(t("titleField"), title), block(t("listingLeads"), leadBox));
+    sizes.style.marginTop = "16px";
+    updateRealtorMain();
   }
 
   // Totals come from the bot (the link may carry only the newest listings); unsaved switches adjust them.
@@ -740,6 +963,11 @@
 
   function updateRealtorMain() {
     if (state.tab === "leads") { setMain(null); return; }
+    if (state.tab === "list" && state.edit) {
+      const payload = editPayload();
+      setMain(payload ? t("saveEdit") : t("noEdit"), !!payload, () => send(editPayload()));
+      return;
+    }
     if (state.tab === "list") {
       const n = state.changes.size;
       setMain(n ? t("save", { n }) : t("noChanges"), n > 0,
@@ -820,7 +1048,7 @@
     $("mark").textContent = mark; $("title").textContent = title; $("subtitle").textContent = sub;
     document.title = `E-state · ${title}`;
     for (const v of ["client", "realtor", "admin"]) $(`view-${v}`).hidden = v !== view;
-    if (inTelegram && tg.BackButton) previewing ? tg.BackButton.show() : tg.BackButton.hide();
+    syncBack();
     ({ client: renderClient, realtor: renderRealtor, admin: renderAdmin })[view]();
   }
 
@@ -831,10 +1059,12 @@
   $("see-client").onclick = () => go("client");
   $("see-realtor").onclick = () => go("realtor");
   $("banner-back").onclick = () => go("admin");
-  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => go("admin"));
-  $("tab-list").onclick = () => { state.tab = "list"; haptic(); renderRealtor(); };
+  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => (state.edit && view === "realtor" ? closeEdit() : go("admin")));
+  $("tab-list").onclick = () => { state.tab = "list"; state.edit = null; haptic(); renderRealtor(); };
   $("tab-new").onclick = () => { state.tab = "new"; haptic(); renderRealtor(); };
   $("tab-leads").onclick = () => { state.tab = "leads"; haptic(); renderRealtor(); };
+  $("ctab-search").onclick = () => { state.ctab = "search"; haptic(); renderClient(); };
+  $("ctab-mine").onclick = () => { state.ctab = "mine"; haptic(); window.scrollTo(0, 0); renderClient(); };
   $("alert-toggle").onclick = () => { state.alert = !state.alert; haptic(); updateClient(); };
   for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
 

@@ -70,9 +70,9 @@ class MarketTest(base.RoleTest):
         listing_id = self.add_listing(AGENT)
         url = self.desk.page_url(str(AGENT))
         rows = url.split("&ls=", 1)[1].split("_")
-        self.assertEqual(rows[-1], f"{listing_id[2:]}.1.450.2.55.0.1")
-        self.assertTrue(all(r.endswith(".0") for r in rows[:-1]))
-        self.assertTrue(self.desk.page_url(str(AGENT2)).split("&ls=", 1)[1].count(f"{listing_id[2:]}.1.450.2.55.0.2"))
+        self.assertEqual(rows[-1], f"{listing_id[2:]}.1.450.2.55.0.1.0")
+        self.assertTrue(all(r.split(".")[6] == "0" for r in rows[:-1]))
+        self.assertIn(f"{listing_id[2:]}.1.450.2.55.0.2.0", self.desk.page_url(str(AGENT2)))
         self.assertEqual(page_data(url)["mine"], 1)
 
     # Leads -----------------------------------------------------------------------
@@ -147,6 +147,72 @@ class MarketTest(base.RoleTest):
         admin = page_data(self.desk.page_url(str(ADMIN)))
         self.assertEqual(admin["leads"][0][7], "Aziz Karimov (Uy Plus)")
 
+    # Client page -------------------------------------------------------------------
+    def test_the_client_page_lists_free_listings_with_amenities(self):
+        url = self.desk.page_url(str(CLIENT))
+        rows = [r.split(".") for r in url.split("&ls=", 1)[1].split("_")]
+        free = {l.id for l in self.instance.kb.available()}
+        self.assertTrue(rows and all(f"L-{r[0]}" in free and r[1] == "1" and r[6] == "0" for r in rows))
+        l070 = next(r for r in rows if r[0] == "070")
+        self.assertEqual(int(l070[7]), 2)  # balcony is the second amenity bit
+
+    def test_a_client_asks_to_see_a_flat_from_the_page_and_sees_the_request(self):
+        listing_id = self.add_listing(AGENT)
+        replies = self.web_app(CLIENT, {"type": "view", "listing": listing_id})
+        self.assertTrue(replies[0].startswith(f"[{listing_id}]"))
+        self.assertIn(mt("client_sent_owner", "uz-latn", listing=listing_id, realtor="Aziz Karimov (Uy Plus)"), replies)
+        self.assertEqual(self.desk.market.lead(1).realtor_id, str(AGENT))
+        requests = page_data(self.desk.page_url(str(CLIENT)))["requests"]
+        self.assertEqual(requests[0][:4], [1, listing_id, "new", "Aziz Karimov (Uy Plus)"])
+        self.say(AGENT, f"{listing_id} band")
+        self.assertEqual(self.web_app(CLIENT, {"type": "view", "listing": listing_id}), [mt("view_gone", "uz-latn")])
+
+    def test_an_admin_previewing_the_client_page_cannot_request_a_viewing(self):
+        self.assertEqual(self.web_app(ADMIN, {"type": "view", "listing": "L-070"}), [mt("admin_no_view", "uz-latn")])
+        self.assertIsNone(self.desk.market.lead(1))
+
+    # Editing -----------------------------------------------------------------------
+    def edit(self, sender, listing_id, **changes):
+        listing = self.instance.kb.get(listing_id)
+        payload = {"type": "edit", "id": listing_id, "district": listing.district, "rooms": listing.rooms,
+                   "area": round(listing.area_m2), "rent": listing.rent_usd, "status": listing.status,
+                   "amenities": [a for a in listing.amenities], "title": ""}
+        payload.update(changes)
+        return self.web_app(sender, payload)
+
+    def test_the_owner_edits_a_listing_and_others_cannot(self):
+        listing_id = self.add_listing(AGENT)
+        reply = self.edit(AGENT, listing_id, rent=390, rooms=3, amenities=["balcony", "wifi"], title="Yorug' kvartira")
+        self.assertTrue(reply[0].startswith(mt("edited", "uz-latn", id=listing_id)))
+        listing = self.instance.kb.get(listing_id)
+        self.assertEqual((listing.rent_usd, listing.rooms, listing.amenities, listing.title),
+                         (390, 3, ["balcony", "wifi"], "Yorug' kvartira"))
+        self.assertIn(listing_id, self.edit(AGENT2, listing_id, rent=100)[0])
+        self.assertEqual(self.instance.kb.get(listing_id).rent_usd, 390)
+        self.assertEqual(self.edit(AGENT, listing_id, rent=10), [tr("listing_bad", "uz-latn")])
+        self.assertEqual(self.edit(AGENT, listing_id, title="Qo'ng'iroq qiling +998901234567"),
+                         [tr("listing_unsafe", "uz-latn")])
+        self.assertEqual(self.edit(AGENT, listing_id), [tr("nothing", "uz-latn")])
+        self.edit(AGENT, listing_id, status="taken")
+        self.assertFalse(self.instance.kb.get(listing_id).available)
+
+    def test_editing_keeps_amenities_the_page_does_not_show(self):
+        listing = next(l for l in self.instance.kb.all() if "gym" in l.amenities)
+        self.edit(AGENT, listing.id, amenities=["wifi"])
+        self.assertEqual(sorted(self.instance.kb.get(listing.id).amenities),
+                         sorted([a for a in listing.amenities if a in {"gym", "concierge", "park view", "renovated",
+                                                                         "school nearby"}] + ["wifi"]))
+
+    def test_a_lower_price_sends_the_listing_to_matching_saved_searches(self):
+        self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
+                              "budget": 300, "amenities": [], "alert": True})
+        listing_id = self.add_listing(AGENT, "Bektemir", 3, 900)
+        before = len(self.wire.sent())
+        self.edit(AGENT, listing_id, rent=280)
+        to_client = [b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(CLIENT)]
+        self.assertEqual(len(to_client), 1)
+        self.assertIn(f"[{listing_id}]", to_client[0])
+
     # Alerts ----------------------------------------------------------------------
     def test_a_saved_search_sends_new_matching_listings_once(self):
         replies = self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
@@ -212,6 +278,10 @@ class PersistenceTest(unittest.TestCase):
             kb = service.registry.get("demo").kb
             self.assertIsNotNone(kb.get(new_id))
             self.assertFalse(kb.get("L-070").available)
+            desk._edit_listing({"id": "L-071", "district": "Chilonzor", "rooms": 2, "area": 58, "rent": 333,
+                                "status": "available", "amenities": []}, "uz-latn", str(ADMIN))
+            service, desk = start()
+            self.assertEqual(service.registry.get("demo").kb.get("L-071").rent_usd, 333)
 
 
 if __name__ == "__main__":

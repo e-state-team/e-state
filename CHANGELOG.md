@@ -67,6 +67,16 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   once per listing; `/alerts` lists them with delete buttons.
 - Listings added after start and status changes are kept in
   `var/demo-accounts.sqlite3`, so they survive a restart.
+- The client page shows matching free flats right on the page as the client
+  changes the filters (district optional, cheapest first), each with a
+  "👀 Ko'rmoqchiman" button that sends the viewing request to the realtor.
+  A "📋 So'rovlarim" tab shows the client's requests (sent, accepted by which
+  realtor, done) and saved searches.
+- Realtors tap a listing in their panel to edit it: price, area, rooms,
+  district, amenities, title and status, and see the requests for that flat.
+  Only the owner (or an admin, or anyone for shared stock) can save; a lower
+  price is sent to clients whose saved search it now fits. Edits survive a
+  restart.
 
 ### Changed
 

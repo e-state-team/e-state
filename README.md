@@ -150,8 +150,16 @@ blank and restart to remove them; real registrations are kept.
   sends it (once per listing, up to 3 saved searches). `/alerts` lists and
   deletes them.
 
-Leads, saved searches, ownership, listings added after start and status changes
-are kept in `var/demo-accounts.sqlite3` next to the registrations.
+- *Client page.* Free flats that fit the filters are listed on the page itself,
+  cheapest first (no district chosen means every district). "👀 Ko'rmoqchiman"
+  sends the viewing request like the chat does. The **📋 So'rovlarim** tab shows
+  the client's requests with their status and their saved searches.
+- *Editing.* A realtor taps one of their listings (or a shared one) to change its
+  price, area, rooms, district, amenities, title or status and to see that flat's
+  requests.
+
+Leads, saved searches, ownership, listings added after start, edits and status
+changes are kept in `var/demo-accounts.sqlite3` next to the registrations.
 
 Each page gets its data from the button link's `#fragment`, which browsers never
 send to the host: a realtor's page carries listing summaries (no titles or owner

@@ -109,6 +109,13 @@ M = {
     "alert_hint": ("Ko'rmoqchi bo'lsangiz, yozing: {id} ni ko'rmoqchiman",
                    "Кўрмоқчи бўлсангиз, ёзинг: {id} ни кўрмоқчиман",
                    "Хотите посмотреть? Напишите: хочу посмотреть {id}"),
+    "view_gone": ("Bu joy endi bo'sh emas. Sahifani qayta oching: ro'yxat yangilanadi.",
+                  "Бу жой энди бўш эмас. Саҳифани қайта очинг: рўйхат янгиланади.",
+                  "Эта квартира уже занята. Откройте страницу заново: список обновится."),
+    "admin_no_view": ("Admin ko'rish so'rovini yubora olmaydi: bu tugma mijozlar uchun.",
+                      "Админ кўриш сўровини юбора олмайди: бу тугма мижозлар учун.",
+                      "Админ не может отправить заявку: эта кнопка для клиентов."),
+    "edited": ("{id} yangilandi:", "{id} янгиланди:", "{id} обновлено:"),
     "rooms": ("{n} xona", "{n} хона", "{n} комн."),
     "upto": ("{n}$ gacha", "{n}$ гача", "до {n}$"),
 }
@@ -243,6 +250,10 @@ class MarketStore:
             rows = self._rows("SELECT * FROM leads WHERE realtor_id = ? OR (realtor_id = '' AND status = 'new') "
                               "ORDER BY id DESC LIMIT ?", (realtor_id, limit))
         return [Lead(*row) for row in rows]
+
+    def client_leads(self, client_id: str) -> list[Lead]:
+        return [Lead(*row) for row in self._rows("SELECT * FROM leads WHERE client_id = ? ORDER BY id DESC",
+                                                 (client_id,))]
 
     def active_lead(self, client_id: str, listing_id: str) -> Lead | None:
         rows = self._rows("SELECT * FROM leads WHERE client_id = ? AND listing_id = ? AND status IN "
