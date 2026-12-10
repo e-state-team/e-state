@@ -49,9 +49,9 @@ class RenterAcceptanceCase(unittest.TestCase):
             details = card.splitlines()[1]
             self.assertIn(f"${listing.rent_usd}/", details)
             # Cyrillic cards show the district in their own script.
-            shown = details.split(" | ")[1]
+            shown = details.split(" · ")[1]
             self.assertIn(shown, (listing.district, *_DISTRICT_NAMES.get(listing.district, ())))
-            self.assertIn(f"| {listing.rooms} ", details)
+            self.assertIn(f"· {listing.rooms} ", details)
             self.assertEqual(re.findall(r"https?://\S+", card), [listing.post_url])
 
     def assert_card_language(self, reply, lang):
@@ -62,14 +62,14 @@ class RenterAcceptanceCase(unittest.TestCase):
         }[lang]
         for card in reply.split("\n\n"):
             lines = card.splitlines()
-            self.assertGreaterEqual(len(lines), 4)
+            self.assertGreaterEqual(len(lines), 3)
             # Source titles need not be translated. Only
             # the presentation controlled by the application is checked here.
-            self.assertIn(f"/{month} |", lines[1])
-            self.assertRegex(lines[1], rf"\| \d+ {re.escape(rooms)},")
-            self.assertTrue(lines[2].startswith(amenities), lines[2])
-            self.assertTrue(lines[3].startswith(photos), lines[3])
-            self.assertIn(f" | {post} ", lines[3])
+            self.assertIn(f"/{month} · ", lines[1])
+            self.assertRegex(lines[1], rf"· \d+ {re.escape(rooms)} · [\d.]+ m²$")
+            # Amenities, photos and the post link are shown only when the listing has them.
+            for line in lines[2:]:
+                self.assertTrue(line.startswith((amenities, photos, post)), line)
             presentation = "\n".join(lines[1:])
             for english in ("/month", "room(s)", "Amenities:", "Photos:", "Post:"):
                 self.assertNotIn(english, presentation)

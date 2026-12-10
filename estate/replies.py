@@ -197,12 +197,18 @@ def format_listing(l: Listing, lang: str = "en") -> str:
     index = {"uz-latn": 0, "uz-cyrl": 1, "ru": 2}.get(lang)
     translated = [(_AMENITIES[a][index] if index is not None and a in _AMENITIES else a)
                   for a in l.amenities]
-    amen = ", ".join(translated) if translated else "-"
-    video_count = f" | {videos}: {len(l.videos)}" if l.videos else ""
     district = (_DISTRICT_NAMES[l.district][index - 1]
                 if index in (1, 2) and l.district in _DISTRICT_NAMES else l.district)
-    return (f"[{l.id}] {title}\n${l.rent_usd}/{month} | {district} | {l.rooms} {rooms}, {l.area_m2:g} m2\n"
-            f"{amenities}: {amen}\n{photos}: {len(l.photos)}{video_count} | {post}: {l.post_url}")
+    lines = [f"[{l.id}] {title}", f"${l.rent_usd}/{month} · {district} · {l.rooms} {rooms} · {l.area_m2:g} m²"]
+    if translated:
+        lines.append(f"{amenities}: {', '.join(translated)}")
+    # Only what is there: no "Photos: 0" or an empty post link.
+    extra = [f"{photos}: {len(l.photos)}" for _ in [1] if l.photos]
+    extra += [f"{videos}: {len(l.videos)}" for _ in [1] if l.videos]
+    extra += [f"{post}: {l.post_url}" for _ in [1] if l.post_url]
+    if extra:
+        lines.append(" · ".join(extra))
+    return "\n".join(lines)
 
 
 _LIST_MORE = {"uz-latn": "… yana {n} ta (hammasi rieltor panelida)", "uz-cyrl": "… яна {n} та (ҳаммаси риэлтор панелида)",

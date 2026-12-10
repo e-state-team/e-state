@@ -167,7 +167,7 @@ class DemoFlowTest(unittest.TestCase):
         self.assertEqual(len(self.stripped), 6)
         replies = self.say("2 xonali Yunusobodda 600$ gacha")
         self.assertEqual([m for m, _ in self.wire.sent()], ["sendMessage", "sendMessage"])
-        self.assertIn("Rasmlar: 0", replies[0])
+        self.assertNotIn("Rasmlar", replies[0])  # no "photos: 0" line when the files were dropped
 
     def test_uzbek_search_then_taken_place_is_never_offered_again(self):
         replies = self.say("2 xonali Yunusobodda 600$ gacha")
@@ -190,7 +190,7 @@ class DemoFlowTest(unittest.TestCase):
         replies = self.say("3 комнаты, до 700$")
         self.assertEqual(len(replies), 1)
         self.assertTrue(replies[0].startswith("[L-002]"))
-        self.assertIn("$600/месяц | Чиланзар | 3 комн.", replies[0])
+        self.assertIn("$600/месяц · Чиланзар · 3 комн.", replies[0])
 
     def test_viewing_request_is_handed_to_the_realtor(self):
         self.say("2 xonali Yunusobodda 600$ gacha")
@@ -240,7 +240,7 @@ class DemoFlowTest(unittest.TestCase):
         replies = self.say("2 room, 600$")
         self.assertEqual([r.split("\n")[0] for r in replies],
                          ["[L-005] 2-комнатная у метро Минор", "[L-003] Юнусабад-4, 2-комнатная в новостройке"])
-        self.assertIn("/месяц | Юнусабад", replies[0])
+        self.assertIn("/месяц · Юнусабад", replies[0])
 
     def test_realtor_gets_a_menu_and_a_listing_overview_not_client_replies(self):
         menu = self.say("/start", sender=REALTOR)[0]

@@ -57,7 +57,7 @@ KINDS = [  # (amenities, Uzbek, Russian, price factor)
     ([], "arzon", "недорогая", 0.75),
 ]
 OWNERS = ["Dilshod", "Gulnora", "Otabek", "Kamola", "Bekzod", "Zilola", "Rustam", "Madina", "Sherzod",
-          "Dilnoza", "Javlon", "Sevara", "Ulug'bek", "Nigora", "Farrux", "Barno"]
+          "Dilnoza", "Javlon", "Sevara", "Nodirbek", "Nigora", "Farrux", "Barno"]
 
 
 def make(n: int, rng: random.Random) -> dict:

@@ -34,7 +34,7 @@ MAX_ALERTS = 3
 ACCEPT_MINUTES = 30  # an owner's lead not accepted by then goes to every realtor
 
 M = {
-    "lead_title": ("🔥 Mijoz so'rovi #{id}", "🔥 Мижоз сўрови #{id}", "🔥 Заявка клиента #{id}"),
+    "lead_title": ("Mijoz so'rovi #{id}", "Мижоз сўрови #{id}", "Заявка клиента #{id}"),
     "lead_open": ("Ushbu e'lonning egasi yo'q: birinchi qabul qilgan rieltor oladi.",
                   "Бу эълоннинг эгаси йўқ: биринчи қабул қилган риэлтор олади.",
                   "У объявления нет владельца: заявку получит первый, кто примет."),
@@ -50,32 +50,32 @@ M = {
                     "Телефон: появится после принятия"),
     "lead_realtor": ("Rieltor: {name}", "Риэлтор: {name}", "Риэлтор: {name}"),
     "lead_status": ("Holat: {status}", "Ҳолат: {status}", "Статус: {status}"),
-    "st_new": ("🆕 yangi", "🆕 янги", "🆕 новая"),
-    "st_accepted": ("✅ qabul qilindi", "✅ қабул қилинди", "✅ принята"),
-    "st_called": ("📞 qo'ng'iroq qilindi", "📞 қўнғироқ қилинди", "📞 был звонок"),
-    "st_deal": ("🤝 kelishildi", "🤝 келишилди", "🤝 сделка"),
-    "st_lost": ("✖ bo'lmadi", "✖ бўлмади", "✖ не состоялась"),
+    "st_new": ("yangi", "янги", "новая"),
+    "st_accepted": ("qabul qilindi", "қабул қилинди", "принята"),
+    "st_called": ("qo'ng'iroq qilindi", "қўнғироқ қилинди", "был звонок"),
+    "st_deal": ("kelishildi", "келишилди", "сделка"),
+    "st_lost": ("bo'lmadi", "бўлмади", "не состоялась"),
     "b_accept": ("✅ Qabul qilaman", "✅ Қабул қиламан", "✅ Принять"),
     "b_called": ("📞 Qo'ng'iroq qildim", "📞 Қўнғироқ қилдим", "📞 Позвонил"),
     "b_deal": ("🤝 Kelishildi", "🤝 Келишилди", "🤝 Сделка"),
     "b_lost": ("✖ Bo'lmadi", "✖ Бўлмади", "✖ Не вышло"),
-    "client_sent_owner": ("✅ So'rovingiz {listing} rieltoriga yuborildi: {realtor}. "
+    "client_sent_owner": ("So'rovingiz {listing} rieltoriga yuborildi: {realtor}. "
                           "Qabul qilishi bilan sizga xabar beraman.",
-                          "✅ Сўровингиз {listing} риэлторига юборилди: {realtor}. "
+                          "Сўровингиз {listing} риэлторига юборилди: {realtor}. "
                           "Қабул қилиши билан сизга хабар бераман.",
-                          "✅ Заявка отправлена риэлтору {listing}: {realtor}. "
+                          "Заявка отправлена риэлтору {listing}: {realtor}. "
                           "Сообщу, как только он её примет."),
-    "client_sent_open": ("✅ So'rovingiz rieltorlarga yuborildi. Birinchi qabul qilgan rieltor haqida xabar beraman.",
-                         "✅ Сўровингиз риэлторларга юборилди. Биринчи қабул қилган риэлтор ҳақида хабар бераман.",
-                         "✅ Заявка отправлена риэлторам. Сообщу, кто из них её примет."),
+    "client_sent_open": ("So'rovingiz rieltorlarga yuborildi. Birinchi qabul qilgan rieltor haqida xabar beraman.",
+                         "Сўровингиз риэлторларга юборилди. Биринчи қабул қилган риэлтор ҳақида хабар бераман.",
+                         "Заявка отправлена риэлторам. Сообщу, кто из них её примет."),
     "client_already": ("Bu e'lon bo'yicha so'rovingiz allaqachon rieltorda (#{id}).",
                        "Бу эълон бўйича сўровингиз аллақачон риэлторда (#{id}).",
                        "Ваша заявка по этому объявлению уже у риэлтора (#{id})."),
-    "client_accepted": ("👋 Rieltor {realtor} so'rovingizni qabul qildi{listing}. Tez orada {phone} raqamiga "
+    "client_accepted": ("Rieltor {realtor} so'rovingizni qabul qildi{listing}. Tez orada {phone} raqamiga "
                         "qo'ng'iroq qiladi.",
-                        "👋 Риэлтор {realtor} сўровингизни қабул қилди{listing}. Тез орада {phone} рақамига "
+                        "Риэлтор {realtor} сўровингизни қабул қилди{listing}. Тез орада {phone} рақамига "
                         "қўнғироқ қилади.",
-                        "👋 Риэлтор {realtor} принял вашу заявку{listing}. Скоро позвонит на номер {phone}."),
+                        "Риэлтор {realtor} принял вашу заявку{listing}. Скоро позвонит на номер {phone}."),
     "did_accept": ("#{id} sizniki. Mijozga qo'ng'iroq qiling: {phone}", "#{id} сизники. Мижозга қўнғироқ қилинг: {phone}",
                    "Заявка #{id} ваша. Позвоните клиенту: {phone}"),
     "did_status": ("#{id}: {status}", "#{id}: {status}", "#{id}: {status}"),
@@ -88,20 +88,20 @@ M = {
     "not_yours": ("{ids}: boshqa rieltorning e'loni, holatini faqat egasi yoki admin o'zgartiradi.",
                   "{ids}: бошқа риэлторнинг эълони, ҳолатини фақат эгаси ёки админ ўзгартиради.",
                   "{ids}: объявление другого риэлтора, статус меняет только владелец или админ."),
-    "alert_saved": ("🔔 Qidiruv saqlandi: {search}. Mos yangi e'lon chiqsa yoki joy bo'shasa, shu yerga yozaman. "
+    "alert_saved": ("Qidiruv saqlandi: {search}. Mos yangi e'lon chiqsa yoki joy bo'shasa, shu yerga yozaman. "
                     "Ro'yxat: /alerts",
-                    "🔔 Қидирув сақланди: {search}. Мос янги эълон чиқса ёки жой бўшаса, шу ерга ёзаман. "
+                    "Қидирув сақланди: {search}. Мос янги эълон чиқса ёки жой бўшаса, шу ерга ёзаман. "
                     "Рўйхат: /alerts",
-                    "🔔 Поиск сохранён: {search}. Когда появится подходящая квартира или освободится, напишу сюда. "
+                    "Поиск сохранён: {search}. Когда появится подходящая квартира или освободится, напишу сюда. "
                     "Список: /alerts"),
-    "alert_full": ("🔔 Ko'pi bilan {n} ta qidiruv saqlanadi: eng eskisi o'chirildi.",
-                   "🔔 Кўпи билан {n} та қидирув сақланади: энг эскиси ўчирилди.",
-                   "🔔 Можно хранить до {n} поисков: самый старый удалён."),
-    "alerts_list": ("🔔 Saqlangan qidiruvlar:", "🔔 Сақланган қидирувлар:", "🔔 Сохранённые поиски:"),
+    "alert_full": ("Ko'pi bilan {n} ta qidiruv saqlanadi: eng eskisi o'chirildi.",
+                   "Кўпи билан {n} та қидирув сақланади: энг эскиси ўчирилди.",
+                   "Можно хранить до {n} поисков: самый старый удалён."),
+    "alerts_list": ("Saqlangan qidiruvlar:", "Сақланган қидирувлар:", "Сохранённые поиски:"),
     "alerts_none": ("Saqlangan qidiruv yo'q. \"🏠 Uy qidirish\" sahifasida \"🔔\" ni yoqing.",
                     "Сақланган қидирув йўқ. \"🏠 Уй қидириш\" саҳифасида \"🔔\" ни ёқинг.",
                     "Сохранённых поисков нет. Включите «🔔» на странице «🏠 Поиск жилья»."),
-    "alert_deleted": ("🔕 Qidiruv o'chirildi.", "🔕 Қидирув ўчирилди.", "🔕 Поиск удалён."),
+    "alert_deleted": ("Qidiruv o'chirildi.", "Қидирув ўчирилди.", "Поиск удалён."),
     "b_delete": ("🗑 {n}-ni o'chirish", "🗑 {n}-ни ўчириш", "🗑 Удалить {n}"),
     "alert_match": ("🔔 Saqlangan qidiruvingizga mos e'lon ({search}):",
                     "🔔 Сақланган қидирувингизга мос эълон ({search}):",
@@ -116,12 +116,12 @@ M = {
                       "Админ кўриш сўровини юбора олмайди: бу тугма мижозлар учун.",
                       "Админ не может отправить заявку: эта кнопка для клиентов."),
     "edited": ("{id} yangilandi:", "{id} янгиланди:", "{id} обновлено:"),
-    "lead_offer": ("💰 To'lamoqchi: ${offer}/oy{diff}", "💰 Тўламоқчи: ${offer}/ой{diff}", "💰 Готов платить: ${offer}/мес{diff}"),
-    "lead_budget": ("💰 Byudjeti: ${offer}/oy gacha", "💰 Бюджети: ${offer}/ой гача", "💰 Бюджет: до ${offer}/мес"),
+    "lead_offer": ("Taklif: ${offer}/oy{diff}", "Таклиф: ${offer}/ой{diff}", "Предложение: ${offer}/мес{diff}"),
+    "lead_budget": ("Byudjeti: ${offer}/oy gacha", "Бюджети: ${offer}/ой гача", "Бюджет: до ${offer}/мес"),
     "diff_listed": (" (e'londa ${rent}, {pct})", " (эълонда ${rent}, {pct})", " (в объявлении ${rent}, {pct})"),
-    "lead_move_in": ("📅 Ko'chib kirish: {value}", "📅 Кўчиб кириш: {value}", "📅 Заезд: {value}"),
-    "lead_term": ("⏳ Muddat: {value}", "⏳ Муддат: {value}", "⏳ Срок: {value}"),
-    "lead_note": ("💬 «{note}»", "💬 «{note}»", "💬 «{note}»"),
+    "lead_move_in": ("Ko'chib kirish: {value}", "Кўчиб кириш: {value}", "Заезд: {value}"),
+    "lead_term": ("Muddat: {value}", "Муддат: {value}", "Срок: {value}"),
+    "lead_note": ("Izoh: «{note}»", "Изоҳ: «{note}»", "Комментарий: «{note}»"),
     "mi_asap": ("imkon qadar tez", "имкон қадар тез", "как можно скорее"),
     "mi_month": ("shu oy", "шу ой", "в этом месяце"),
     "mi_next_month": ("keyingi oy", "кейинги ой", "в следующем месяце"),
@@ -131,11 +131,11 @@ M = {
     "tm_12": ("1 yil", "1 йил", "1 год"),
     "tm_long": ("1 yildan ko'p", "1 йилдан кўп", "больше года"),
     "client_offer": ("Rieltorga aytildi: {details}.", "Риэлторга айтилди: {details}.", "Риэлтору передано: {details}."),
-    "client_updated": ("✏️ So'rov #{id} yangilandi: {details}. Rieltorga xabar berdim.",
-                       "✏️ Сўров #{id} янгиланди: {details}. Риэлторга хабар бердим.",
-                       "✏️ Заявка #{id} обновлена: {details}. Риэлтору сообщил."),
-    "realtor_updated": ("✏️ Mijoz so'rov #{id} ni o'zgartirdi:", "✏️ Мижоз сўров #{id} ни ўзгартирди:",
-                        "✏️ Клиент изменил заявку #{id}:"),
+    "client_updated": ("So'rov #{id} yangilandi: {details}. Rieltorga xabar berdim.",
+                       "Сўров #{id} янгиланди: {details}. Риэлторга хабар бердим.",
+                       "Заявка #{id} обновлена: {details}. Риэлтору сообщил."),
+    "realtor_updated": ("Mijoz so'rov #{id} ni o'zgartirdi:", "Мижоз сўров #{id} ни ўзгартирди:",
+                        "Клиент изменил заявку #{id}:"),
     "rooms": ("{n} xona", "{n} хона", "{n} комн."),
     "upto": ("{n}$ gacha", "{n}$ гача", "до {n}$"),
 }

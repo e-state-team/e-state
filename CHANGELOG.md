@@ -94,6 +94,14 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   button in the header: ◐ automatic (follows Telegram or the phone), ☀️ light
   or 🌙 dark, remembered on the device; Telegram's header, background and
   bottom button follow the chosen theme.
+- A calmer, more native look for the Mini App: a plain top bar and large page
+  title instead of the gradient banner, Telegram-like greys, one muted green
+  for actions and prices, selections in dark ink, segmented tabs, flats and
+  requests as clean lists, and no emoji icons on labels, tiles or amenities.
+- Bot messages read more naturally: no emoji at the start of every line, lead
+  details as plain "Taklif / Ko'chib kirish / Muddat / Izoh" lines, and listing
+  cards show photos and the post link only when the listing has them (no more
+  "Rasmlar: 0 | E'lon:"); "·" separates the details.
 - Mini App links carry the listings packed (`&lz=`, about 11 characters a
   flat instead of about 22), so about 300 flats fit on a page. The page still
   reads the older `&ls=` form from buttons sent before.

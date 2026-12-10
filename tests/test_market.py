@@ -174,8 +174,8 @@ class MarketTest(base.RoleTest):
                                         "term": "12", "note": "Ikki kishimiz, uy hayvoni yo'q"})
         self.assertIn("$450/oy, shu oy, 1 yil, «Ikki kishimiz, uy hayvoni yo'q»", replies[-1])
         card = next(b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT))
-        for line in ("💰 To'lamoqchi: $450/oy (e'londa $500, -10%)", "📅 Ko'chib kirish: shu oy",
-                     "⏳ Muddat: 1 yil", "💬 «Ikki kishimiz, uy hayvoni yo'q»"):
+        for line in ("Taklif: $450/oy (e'londa $500, -10%)", "Ko'chib kirish: shu oy",
+                     "Muddat: 1 yil", "Izoh: «Ikki kishimiz, uy hayvoni yo'q»"):
             self.assertIn(line, card)
         lead_row = page_data(self.desk.page_url(str(AGENT)))["leads"][0]
         self.assertEqual(lead_row[8:], [450, 0, "month", "12", "Ikki kishimiz, uy hayvoni yo'q"])
@@ -186,7 +186,7 @@ class MarketTest(base.RoleTest):
         self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 400})
         before = len(self.wire.sent())
         replies = self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 470})
-        self.assertTrue(replies[-1].startswith("✏️"))
+        self.assertTrue(replies[-1].startswith("So'rov #1 yangilandi"))
         self.assertEqual(self.desk.market.lead(1).offer, 470)
         self.assertIsNone(self.desk.market.lead(2))
         told = [b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT)]
@@ -199,7 +199,7 @@ class MarketTest(base.RoleTest):
         lead = self.desk.market.lead(1)
         self.assertEqual((lead.offer, lead.budget), (400, 1))
         card = next(b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT))
-        self.assertIn("💰 Byudjeti: $400/oy gacha", card)
+        self.assertIn("Byudjeti: $400/oy gacha", card)
 
     def test_out_of_range_offer_details_are_dropped(self):
         listing_id = self.add_listing(AGENT)
@@ -258,7 +258,7 @@ class MarketTest(base.RoleTest):
     def test_a_saved_search_sends_new_matching_listings_once(self):
         replies = self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
                                         "budget": 2000, "amenities": [], "alert": True})
-        self.assertTrue(replies[0].startswith("🔔"))
+        self.assertTrue(replies[0].startswith("Qidiruv saqlandi"))
         self.assertGreater(len(replies), 1)  # the search results still come
         self.assertEqual(len(self.desk.market.alerts(str(CLIENT))), 1)
         before = len(self.wire.sent())
@@ -312,6 +312,21 @@ class PackRowsTest(unittest.TestCase):
         from estate.accounts import pack_rows
         rows = [(f"{n:03d}", 1, 450, 2, 55, n % 12, 0, 21) for n in range(1, 301)]
         self.assertLess(len(pack_rows(rows)), 3400)
+
+
+class DemoListingsTest(unittest.TestCase):
+    def test_every_sample_card_passes_the_checker(self):
+        # A made-up owner name that is also a place name (e.g. "Ulug'bek" in "Mirzo Ulug'bek")
+        # would make the checker block every card that names the place.
+        from estate.checker import check
+        from estate.kb import KnowledgeBase
+        from estate.replies import format_listing
+        kb = KnowledgeBase.from_json("x", Path(__file__).resolve().parent.parent / "data" / "listings_demo.json")
+        self.assertEqual(len(kb.all()), 300)
+        for listing in kb.available():
+            for lang in ("uz-latn", "uz-cyrl", "ru"):
+                verdict = check(format_listing(listing, lang), kb)
+                self.assertTrue(verdict.ok, (listing.id, lang, verdict.reasons))
 
 
 class PersistenceTest(unittest.TestCase):
