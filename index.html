@@ -9,160 +9,192 @@
      host). Actions go back to the chat with sendData, and the bot checks the sender's role again. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  /* Two palettes; data-theme on <html> picks one (light, dark, or the device / Telegram setting). */
   :root {
-    --bg: var(--tg-theme-bg-color, #ffffff);
-    --bg2: var(--tg-theme-secondary-bg-color, #f2f4f7);
-    --text: var(--tg-theme-text-color, #14181f);
-    --hint: var(--tg-theme-hint-color, #7a8494);
-    --accent: var(--tg-theme-button-color, #1f8a70);
-    --accent-text: var(--tg-theme-button-text-color, #ffffff);
-    --section: var(--tg-theme-section-bg-color, var(--bg));
-    --danger: var(--tg-theme-destructive-text-color, #d64545);
-    --line: color-mix(in srgb, var(--hint) 22%, transparent);
-    --radius: 14px;
+    color-scheme: light;
+    --bg: #f3f5f7; --surface: #ffffff; --surface2: #eef1f4; --text: #101828; --hint: #667085;
+    --line: rgba(16, 24, 40, .09); --accent: #0e9f6e; --accent2: #0b7f8f; --accent-text: #ffffff;
+    --accent-soft: rgba(14, 159, 110, .12); --danger: #e5484d; --danger-soft: rgba(229, 72, 77, .12);
+    --warn: #d97706; --warn-soft: rgba(217, 119, 6, .13);
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .06);
+    --radius: 18px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not(.tg) { --bg: #17191d; --bg2: #0f1013; --text: #eef0f3; --hint: #8b93a1; --section: #1d2026; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0f14; --surface: #141a21; --surface2: #1c242d; --text: #e8edf2; --hint: #8b97a6;
+    --line: rgba(255, 255, 255, .08); --accent: #2bc48a; --accent2: #2aa7b8; --accent-text: #05130d;
+    --accent-soft: rgba(43, 196, 138, .14); --danger: #ff6b6f; --danger-soft: rgba(255, 107, 111, .14);
+    --warn: #f5a524; --warn-soft: rgba(245, 165, 36, .14);
+    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(0, 0, 0, .35);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg2); color: var(--text);
-    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    transition: background-color .25s, color .25s; }
+  main { max-width: 560px; margin: 0 auto; padding: 0 14px 120px; }
   [hidden] { display: none !important; }
-
-  header { display: flex; align-items: center; gap: 12px; padding: 6px 4px 14px; }
-  .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-text);
-    display: grid; place-items: center; font-size: 21px; flex: none; }
-  h1 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--hint); font-size: 13px; margin: 2px 0 0; }
-  .langs { margin-left: auto; display: flex; background: var(--section); border-radius: 10px; padding: 3px; gap: 2px; }
-  .langs button { border: 0; background: none; color: var(--hint); font: 600 12px/1 inherit; padding: 7px 8px;
-    border-radius: 8px; cursor: pointer; }
-  .langs button[aria-pressed="true"] { background: var(--bg2); color: var(--text); }
-
-  section { background: var(--section); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
-  h2 { font-size: 13px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: 0.04em;
-    margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  h2 output { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 17px; font-weight: 700; }
-
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .chip { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 11px;
-    padding: 10px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
-    transition: background .15s, border-color .15s, color .15s; }
-  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button { font-family: inherit; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* Header: brand card with the panel's name, language and theme switches */
+  header { position: relative; margin: 14px 0 14px; padding: 18px 16px 16px; border-radius: 22px; overflow: hidden;
+    color: #fff; background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); box-shadow: var(--shadow); }
+  :root[data-theme="dark"] header { background: linear-gradient(135deg, #12785a 0%, #145f73 100%); }
+  header::after { content: ""; position: absolute; right: -40px; top: -60px; width: 190px; height: 190px; border-radius: 50%;
+    background: rgba(255, 255, 255, .12); pointer-events: none; }
+  .head-top { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
+  .head-main { display: flex; align-items: center; gap: 12px; margin-top: 16px; position: relative; z-index: 1; }
+  .mark { width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, .2); display: grid; place-items: center;
+    font-size: 24px; flex: none; backdrop-filter: blur(6px); }
+  h1 { font-size: 21px; margin: 0; letter-spacing: -0.02em; line-height: 1.2; }
+  .sub { color: rgba(255, 255, 255, .82); font-size: 13px; margin: 2px 0 0; }
+  .brand { font-weight: 700; font-size: 13px; letter-spacing: .02em; opacity: .9; margin-right: auto; }
+  .langs { display: flex; background: rgba(0, 0, 0, .16); border-radius: 11px; padding: 3px; gap: 2px; }
+  .langs button { border: 0; background: none; color: rgba(255, 255, 255, .78); font: 600 12px/1 inherit; padding: 7px 8px;
+    border-radius: 8px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: #fff; color: #0b3d2e; }
+  .theme { border: 0; width: 34px; height: 30px; border-radius: 10px; background: rgba(0, 0, 0, .16); color: #fff;
+    font-size: 15px; cursor: pointer; display: grid; place-items: center; }
+
+  section { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  h2 { font-size: 15px; font-weight: 650; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; letter-spacing: -0.01em; }
+  h2 output { color: var(--accent); font-size: 17px; font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 12px;
+    padding: 11px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s, transform .1s; }
+  .chip:active, .seg button:active, .btn:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
   .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .seg button { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 11px;
-    padding: 12px 0; font: 700 17px/1 inherit; cursor: pointer; }
-  .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: .75; margin-top: 4px; }
+  .seg button { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 14px;
+    padding: 12px 0; font: 700 18px/1 inherit; cursor: pointer; transition: background .15s, color .15s; }
+  .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: .7; margin-top: 4px; }
   .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 
-  input[type=range] { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; height: 28px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 2px; height: 28px; }
   .scale { display: flex; justify-content: space-between; color: var(--hint); font-size: 12px; }
-  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .presets .chip { padding: 7px 11px; font-size: 13px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .presets .chip { padding: 7px 12px; font-size: 13px; border-radius: 999px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tags .chip { padding: 8px 12px; font-size: 13.5px; }
+  .tags .chip { padding: 8px 12px; font-size: 13.5px; border-radius: 999px; }
 
-  .summary { background: var(--section); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 10px;
-    color: var(--hint); font-size: 13.5px; }
+  .summary { background: var(--surface); border: 1px dashed var(--accent); border-radius: 16px; padding: 12px 14px; display: flex;
+    gap: 10px; color: var(--hint); font-size: 13.5px; }
   .summary b { color: var(--text); font-weight: 600; }
   .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
 
   /* Panels */
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .tile { background: var(--section); border-radius: 12px; padding: 11px 12px; }
-  .tile b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .tile span { color: var(--hint); font-size: 12px; }
-  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--section); border-radius: 12px;
-    padding: 4px; gap: 4px; margin-bottom: 12px; }
-  .tabs button { border: 0; background: none; color: var(--hint); font: 600 14px/1 inherit; padding: 10px; border-radius: 9px; cursor: pointer; }
+  .tile { background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); position: relative; }
+  .tile i { font-style: normal; font-size: 15px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--accent-soft); margin-bottom: 8px; }
+  .tile.warn i { background: var(--warn-soft); }
+  .tile.danger i { background: var(--danger-soft); }
+  .tile b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile span { color: var(--hint); font-size: 12px; line-height: 1.25; display: block; margin-top: 2px; }
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-radius: 14px;
+    padding: 4px; gap: 4px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .tabs button { border: 0; background: none; color: var(--hint); font: 600 13.5px/1 inherit; padding: 11px 6px; border-radius: 10px;
+    cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
   .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
   .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
-  .field { width: 100%; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); border-radius: 11px;
-    padding: 11px 12px; font: 15px/1.2 inherit; }
+  .field { width: 100%; border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 12px;
+    padding: 12px 13px; font: 15px/1.2 inherit; transition: border-color .15s; }
+  .field:focus { border-color: var(--accent); outline: none; }
   .field::placeholder { color: var(--hint); }
-  .filters { display: flex; gap: 6px; margin-bottom: 8px; }
-  .filters .chip { padding: 7px 12px; font-size: 13px; }
+  .filters { display: flex; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+  .filters .chip { padding: 7px 13px; font-size: 13px; border-radius: 999px; flex: none; }
   .rows { display: flex; flex-direction: column; }
-  .row { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
   .row:first-child { border-top: 0; }
   .row .main { flex: 1; min-width: 0; }
-  .row .id { font-weight: 700; font-size: 14px; }
+  .row .id { font-weight: 700; font-size: 14.5px; }
   .row .meta { color: var(--hint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row.changed .id::after { content: " •"; color: var(--accent); }
-  .switch { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font: 600 12.5px/1 inherit; cursor: pointer;
-    min-width: 72px; }
-  .switch.free { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-  .switch.taken { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-  .empty { color: var(--hint); text-align: center; padding: 18px 6px; font-size: 14px; }
+  .switch { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; font: 600 12.5px/1 inherit; cursor: pointer; min-width: 76px; }
+  .switch.free { background: var(--accent-soft); color: var(--accent); }
+  .switch.taken { background: var(--danger-soft); color: var(--danger); }
+  .switch.locked { background: var(--surface2); color: var(--hint); cursor: default; text-align: center; }
+  .empty { color: var(--hint); text-align: center; padding: 22px 8px; font-size: 14px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   label.lab { display: block; color: var(--hint); font-size: 12.5px; margin: 0 0 6px 2px; }
 
-  .card { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; }
-  .card:first-of-type { margin-top: 0; }
+  .card { border: 1px solid var(--line); background: var(--surface2); border-radius: 14px; padding: 13px; margin-top: 8px; }
+  .card:first-child { margin-top: 0; }
   .card .who { font-weight: 700; }
-  .card .meta { color: var(--hint); font-size: 13px; margin-top: 2px; }
-  .card .meta a { color: var(--accent); text-decoration: none; }
-  .actions { display: flex; gap: 8px; margin-top: 10px; }
-  .btn { flex: 1; border: 0; border-radius: 10px; padding: 10px; font: 600 14px/1 inherit; cursor: pointer; }
+  .card .meta { color: var(--hint); font-size: 13px; margin-top: 3px; }
+  .card .meta a, .people .row .meta a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+  .btn { flex: 1; border: 0; border-radius: 11px; padding: 11px 10px; font: 600 14px/1 inherit; cursor: pointer; transition: transform .1s; }
   .btn.ok { background: var(--accent); color: var(--accent-text); }
-  .btn.no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-  .btn.ghost { background: var(--bg2); color: var(--text); }
+  .btn.no { background: var(--danger-soft); color: var(--danger); }
+  .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 
-  .banner { display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--accent) 14%, var(--section));
-    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
+  .banner { display: flex; align-items: center; gap: 10px; background: var(--warn-soft); color: var(--text);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 14px; padding: 10px 12px;
+    margin-bottom: 12px; font-size: 13.5px; }
   .banner span { flex: 1; }
-  .banner button { border: 0; border-radius: 9px; padding: 8px 11px; font: 600 13px/1 inherit; cursor: pointer;
-    background: var(--accent); color: var(--accent-text); white-space: nowrap; }
+  .banner button { border: 0; border-radius: 10px; padding: 8px 11px; font: 600 13px/1 inherit; cursor: pointer;
+    background: var(--warn); color: #fff; white-space: nowrap; }
   .views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .views button { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 12px; padding: 14px 12px;
+  .views button { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 14px; padding: 14px 12px;
     font: 600 14px/1.25 inherit; text-align: left; cursor: pointer; }
   .views button small { display: block; color: var(--hint); font-weight: 400; font-size: 12px; margin-top: 3px; }
-  .people .row .meta a { color: var(--accent); text-decoration: none; }
-  .tagline { font-size: 11.5px; color: var(--hint); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; flex: none; }
+  .tagline { font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 7px; flex: none; }
   .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
-    background: var(--bg); border-top: 1px solid var(--line); display: none; }
-  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 12px;
-    padding: 15px; font: 600 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
-  .fallback button:disabled { opacity: .45; cursor: default; }
-  .switch.locked { background: var(--bg2); color: var(--hint); cursor: default; }
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: none; }
+  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 14px;
+    padding: 16px; font: 650 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer;
+    box-shadow: 0 6px 18px var(--accent-soft); }
+  .fallback button:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .toggle { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--text);
-    text-align: left; font: 500 14.5px/1.3 inherit; padding: 2px 0; cursor: pointer; }
+    text-align: left; font: 600 14.5px/1.3 inherit; padding: 2px 0; cursor: pointer; }
   .toggle span { flex: 1; }
   .toggle small { display: block; color: var(--hint); font-size: 12.5px; font-weight: 400; margin-top: 2px; }
-  .knob { flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; transition: background .15s; }
-  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
-  .toggle[aria-checked="true"] .knob { background: var(--accent); }
-  .toggle[aria-checked="true"] .knob::after { transform: translateX(18px); }
-  .saved { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .knob { flex: none; width: 48px; height: 29px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line);
+    position: relative; transition: background .2s; }
+  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+  .toggle[aria-checked="true"] .knob { background: var(--accent); border-color: var(--accent); }
+  .toggle[aria-checked="true"] .knob::after { transform: translateX(19px); }
+  .saved { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
   .saved .row { padding: 8px 2px; }
-  .mini { flex: none; border: 0; background: var(--bg2); color: var(--danger); border-radius: 9px; padding: 7px 10px;
+  .mini { flex: none; border: 0; background: var(--danger-soft); color: var(--danger); border-radius: 9px; padding: 7px 10px;
     font: 600 12.5px/1 inherit; cursor: pointer; }
-  .badge { display: inline-block; min-width: 18px; padding: 2px 6px; border-radius: 999px; font-size: 11.5px; line-height: 14px;
-    background: var(--danger); color: #fff; margin-left: 4px; vertical-align: 1px; }
-  .status { font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 7px; background: var(--bg2); color: var(--hint); }
-  .status.new { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-  .status.accepted, .status.called { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .badge { display: inline-block; min-width: 18px; padding: 2px 6px; border-radius: 999px; font-size: 11px; line-height: 14px;
+    background: var(--danger); color: #fff; margin-left: 5px; vertical-align: 1px; }
+  .status { font-size: 11.5px; font-weight: 650; border-radius: 7px; padding: 3px 8px; background: var(--surface); color: var(--hint);
+    white-space: nowrap; }
+  .status.new { background: var(--danger-soft); color: var(--danger); }
+  .status.accepted, .status.called { background: var(--accent-soft); color: var(--accent); }
+  .status.deal { background: var(--accent); color: var(--accent-text); }
   .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
     word-break: break-word; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="mark" id="mark" aria-hidden="true">🏠</div>
-    <div>
-      <h1 id="title"></h1>
-      <p class="sub" id="subtitle"></p>
+    <div class="head-top">
+      <span class="brand">E-state</span>
+      <div class="langs" role="group" aria-label="Til / Язык">
+        <button type="button" data-lang="uz-latn">UZ</button>
+        <button type="button" data-lang="uz-cyrl">ЎЗ</button>
+        <button type="button" data-lang="ru">RU</button>
+      </div>
+      <button type="button" class="theme" id="theme"></button>
     </div>
-    <div class="langs" role="group" aria-label="Til / Язык">
-      <button type="button" data-lang="uz-latn">UZ</button>
-      <button type="button" data-lang="uz-cyrl">ЎЗ</button>
-      <button type="button" data-lang="ru">RU</button>
+    <div class="head-main">
+      <div class="mark" id="mark" aria-hidden="true">🏠</div>
+      <div>
+        <h1 id="title"></h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
     </div>
   </header>
 
@@ -412,6 +444,9 @@
     a_lost:   ["✖ Bo'lmadi", "✖ Бўлмади", "✖ Не вышло"],
     recentLeads: ["Mijoz so'rovlari", "Мижоз сўровлари", "Заявки клиентов"],
     realtorOf: ["Rieltor: {name}", "Риэлтор: {name}", "Риэлтор: {name}"],
+    themeAuto: ["Mavzu: avtomatik", "Мавзу: автоматик", "Тема: авто"],
+    themeLight: ["Mavzu: yorug'", "Мавзу: ёруғ", "Тема: светлая"],
+    themeDark: ["Mavzu: qorong'i", "Мавзу: қоронғи", "Тема: тёмная"],
     browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot oladigan ma'lumot:",
                "Бу саҳифа Telegram ичида ишлайди. Бот оладиган маълумот:",
                "Эта страница работает внутри Telegram. Бот получит:"],
@@ -451,6 +486,34 @@
   const dname = (i) => (DISTRICTS[i] ? DISTRICTS[i][li()] : "—");
   const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
 
+  // ---- Theme: auto (Telegram's or the device's), light or dark; remembered on this device.
+  const THEMES = ["auto", "light", "dark"];
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+  let theme = THEMES.includes(store.get("es-theme")) ? store.get("es-theme") : "auto";
+  const systemDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const resolved = () => (theme !== "auto" ? theme
+    : inTelegram && tg.colorScheme ? tg.colorScheme : systemDark && systemDark.matches ? "dark" : "light");
+  function applyTheme() {
+    const mode = resolved();
+    document.documentElement.dataset.theme = mode;
+    const btn = $("theme");
+    btn.textContent = theme === "auto" ? "◐" : mode === "dark" ? "🌙" : "☀️";
+    btn.title = btn.ariaLabel = t(theme === "auto" ? "themeAuto" : mode === "dark" ? "themeDark" : "themeLight");
+    if (inTelegram) {
+      const css = getComputedStyle(document.documentElement);
+      const bg = css.getPropertyValue("--bg").trim();
+      try { tg.setBackgroundColor && tg.setBackgroundColor(bg); tg.setHeaderColor && tg.setHeaderColor(bg); } catch (e) { /* old clients */ }
+      if (tg.setBottomBarColor) { try { tg.setBottomBarColor(bg); } catch (e) { /* old clients */ } }
+    }
+    if (mainState) setMain(...mainState);
+  }
+  function cycleTheme() {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    store.set("es-theme", theme); haptic(); applyTheme();
+  }
+  let mainState = null;
+
   function send(payload) {
     const json = JSON.stringify(payload);
     if (inTelegram) {
@@ -465,14 +528,17 @@
   // Bottom action button: Telegram's MainButton inside Telegram, a plain button in a browser.
   let mainAction = null;
   function setMain(text, active, action) {
+    mainState = [text, active, action];
     mainAction = active ? action : null;
     if (!text) {
       if (inTelegram) tg.MainButton.hide(); else $("fallback").style.display = "none";
       return;
     }
     if (inTelegram) {
+      const css = getComputedStyle(document.documentElement);
       tg.MainButton.setParams({ text, is_active: active,
-        color: active ? (tg.themeParams.button_color || "#1f8a70") : (tg.themeParams.hint_color || "#9aa3af") });
+        color: active ? css.getPropertyValue("--accent").trim() : css.getPropertyValue("--surface2").trim(),
+        text_color: active ? css.getPropertyValue("--accent-text").trim() : css.getPropertyValue("--hint").trim() });
       tg.MainButton.show();
     } else {
       $("fallback").style.display = "block";
@@ -550,16 +616,18 @@
   const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);
 
   function tiles(container, items) {
-    container.replaceChildren(...items.map(([value, label]) => { const d = el("div", "tile"); d.append(el("b", "", value), el("span", "", label)); return d; }));
+    container.replaceChildren(...items.map(([value, label, icon, tone]) => {
+      const d = el("div", "tile" + (tone ? " " + tone : ""));
+      d.append(el("i", "", icon || "•"), el("b", "", value), el("span", "", label)); return d; }));
   }
 
   function renderRealtor() {
     const { free, total } = counts();
     const lc = data.lead_counts || {};
     const fresh = leads.filter((l) => l[4] === "new").length;
-    tiles($("r-tiles"), [[fmt(free), t("free")], [fmt(total - free), t("taken")], [fmt(data.mine), t("mineTile")],
-                         [fmt(fresh), t("newLeads")], [fmt((lc.accepted || 0) + (lc.called || 0)), t("activeLeads")],
-                         [fmt(lc.deal), t("deals")]]);
+    tiles($("r-tiles"), [[fmt(free), t("free"), "🏠"], [fmt(total - free), t("taken"), "🔑", "danger"],
+                         [fmt(data.mine), t("mineTile"), "⭐", "warn"], [fmt(fresh), t("newLeads"), "🔥", "danger"],
+                         [fmt((lc.accepted || 0) + (lc.called || 0)), t("activeLeads"), "📞"], [fmt(lc.deal), t("deals"), "🤝"]]);
     $("tab-leads").replaceChildren(t("tabLeads"), ...(fresh ? [el("span", "badge", String(fresh))] : []));
     for (const k of ["list", "leads", "new"]) {
       $(`tab-${k}`).setAttribute("aria-selected", String(state.tab === k));
@@ -631,7 +699,7 @@
   function renderTilesOnly() {
     const { free, total } = counts();
     const first = $("r-tiles").children;
-    if (first.length) { first[0].firstChild.textContent = fmt(free); first[1].firstChild.textContent = fmt(total - free); }
+    if (first.length) { first[0].querySelector("b").textContent = fmt(free); first[1].querySelector("b").textContent = fmt(total - free); }
   }
 
   function newListing() {
@@ -700,9 +768,10 @@
     const c = data.counts || {}, s = data.stats || {};
     const pending = Array.isArray(data.pending) ? data.pending : [];
     const realtors = Array.isArray(data.realtors) ? data.realtors : [];
-    tiles($("a-tiles"), [[fmt(c.client), t("users")], [fmt(c.realtor), t("realtors")], [fmt(c.pending), t("requests")],
-                         [`${fmt(data.listings_free)}/${fmt(data.listings_total)}`, t("listings")], [fmt(s.today), t("today")],
-                         [fmt(leads.filter((l) => l[4] === "new").length), t("newLeads")]]);
+    tiles($("a-tiles"), [[fmt(c.client), t("users"), "👥"], [fmt(c.realtor), t("realtors"), "💼"],
+                         [fmt(c.pending), t("requests"), "📝", "warn"],
+                         [`${fmt(data.listings_free)}/${fmt(data.listings_total)}`, t("listings"), "🏠"], [fmt(s.today), t("today"), "📈"],
+                         [fmt(leads.filter((l) => l[4] === "new").length), t("newLeads"), "🔥", "danger"]]);
     $("a-lead-count").textContent = leads.length || "";
     $("a-leads").replaceChildren(...(leads.length ? leads.slice(0, 6).map((l) => leadCard(l, false)) : [el("div", "empty", t("noLeads"))]));
     $("a-pending-count").textContent = pending.length || "";
@@ -738,6 +807,7 @@
     document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
     pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+    applyTheme();
     const previewing = home === "admin" && view !== "admin";
     $("banner").hidden = !previewing;
     $("banner-text").textContent = t("previewing");
@@ -768,7 +838,10 @@
   $("alert-toggle").onclick = () => { state.alert = !state.alert; haptic(); updateClient(); };
   for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
 
+  $("theme").onclick = cycleTheme;
+  if (systemDark && systemDark.addEventListener) systemDark.addEventListener("change", () => theme === "auto" && applyTheme());
   if (inTelegram) {
+    tg.onEvent && tg.onEvent("themeChanged", () => theme === "auto" && applyTheme());
     document.documentElement.classList.add("tg");
     tg.ready();
     tg.expand();
