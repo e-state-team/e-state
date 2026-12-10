@@ -116,6 +116,26 @@ M = {
                       "Админ кўриш сўровини юбора олмайди: бу тугма мижозлар учун.",
                       "Админ не может отправить заявку: эта кнопка для клиентов."),
     "edited": ("{id} yangilandi:", "{id} янгиланди:", "{id} обновлено:"),
+    "lead_offer": ("💰 To'lamoqchi: ${offer}/oy{diff}", "💰 Тўламоқчи: ${offer}/ой{diff}", "💰 Готов платить: ${offer}/мес{diff}"),
+    "lead_budget": ("💰 Byudjeti: ${offer}/oy gacha", "💰 Бюджети: ${offer}/ой гача", "💰 Бюджет: до ${offer}/мес"),
+    "diff_listed": (" (e'londa ${rent}, {pct})", " (эълонда ${rent}, {pct})", " (в объявлении ${rent}, {pct})"),
+    "lead_move_in": ("📅 Ko'chib kirish: {value}", "📅 Кўчиб кириш: {value}", "📅 Заезд: {value}"),
+    "lead_term": ("⏳ Muddat: {value}", "⏳ Муддат: {value}", "⏳ Срок: {value}"),
+    "lead_note": ("💬 «{note}»", "💬 «{note}»", "💬 «{note}»"),
+    "mi_asap": ("imkon qadar tez", "имкон қадар тез", "как можно скорее"),
+    "mi_month": ("shu oy", "шу ой", "в этом месяце"),
+    "mi_next_month": ("keyingi oy", "кейинги ой", "в следующем месяце"),
+    "mi_flexible": ("kelishamiz", "келишамиз", "договоримся"),
+    "tm_3": ("3 oygacha", "3 ойгача", "до 3 месяцев"),
+    "tm_6": ("6 oy", "6 ой", "6 месяцев"),
+    "tm_12": ("1 yil", "1 йил", "1 год"),
+    "tm_long": ("1 yildan ko'p", "1 йилдан кўп", "больше года"),
+    "client_offer": ("Rieltorga aytildi: {details}.", "Риэлторга айтилди: {details}.", "Риэлтору передано: {details}."),
+    "client_updated": ("✏️ So'rov #{id} yangilandi: {details}. Rieltorga xabar berdim.",
+                       "✏️ Сўров #{id} янгиланди: {details}. Риэлторга хабар бердим.",
+                       "✏️ Заявка #{id} обновлена: {details}. Риэлтору сообщил."),
+    "realtor_updated": ("✏️ Mijoz so'rov #{id} ni o'zgartirdi:", "✏️ Мижоз сўров #{id} ни ўзгартирди:",
+                        "✏️ Клиент изменил заявку #{id}:"),
     "rooms": ("{n} xona", "{n} хона", "{n} комн."),
     "upto": ("{n}$ gacha", "{n}$ гача", "до {n}$"),
 }
@@ -148,6 +168,31 @@ class Lead:
     created_at: float
     updated_at: float
     reopened: int = 0
+    offer: int = 0        # $ a month the client wants to pay (0 = not said)
+    move_in: str = ""     # one of MOVE_IN
+    term: str = ""        # one of TERMS
+    note: str = ""        # the client's own words to the realtor
+    budget: int = 0       # 1 when ``offer`` is the budget the client named in the chat, not an offer
+
+
+MOVE_IN = ("asap", "month", "next_month", "flexible")
+TERMS = ("3", "6", "12", "long")
+
+
+def parse_details(value: dict) -> dict:
+    """The optional offer fields of a viewing request; anything out of range is dropped."""
+    details = {}
+    offer = value.get("offer")
+    if type(offer) is int and 50 <= offer <= 20000:
+        details["offer"] = offer
+    if value.get("move_in") in MOVE_IN:
+        details["move_in"] = value["move_in"]
+    if value.get("term") in TERMS:
+        details["term"] = value["term"]
+    note = " ".join(str(value.get("note") or "").split())[:200]
+    if note:
+        details["note"] = note
+    return details
 
 
 @dataclass(frozen=True)
@@ -205,6 +250,13 @@ class MarketStore:
                 CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, data TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS listing_status (id TEXT PRIMARY KEY, status TEXT NOT NULL);
             """)
+            # Offer columns came later: add them to files made before.
+            have = {row[1] for row in self._db.execute("PRAGMA table_info(leads)")}
+            for column, kind in (("offer", "INTEGER NOT NULL DEFAULT 0"), ("move_in", "TEXT NOT NULL DEFAULT ''"),
+                                 ("term", "TEXT NOT NULL DEFAULT ''"), ("note", "TEXT NOT NULL DEFAULT ''"),
+                                 ("budget", "INTEGER NOT NULL DEFAULT 0")):
+                if column not in have:
+                    self._db.execute(f"ALTER TABLE leads ADD COLUMN {column} {kind}")
 
     def _rows(self, sql: str, args: tuple = ()) -> list[tuple]:
         with self._lock:
@@ -233,30 +285,42 @@ class MarketStore:
         return self._write("DELETE FROM owners WHERE realtor_id = ?", (realtor_id,)).rowcount
 
     # Leads -------------------------------------------------------------------
-    def add_lead(self, client_id: str, listing_id: str, realtor_id: str, now: float) -> Lead:
-        cursor = self._write("INSERT INTO leads (client_id, listing_id, realtor_id, status, created_at, updated_at)"
-                             " VALUES (?, ?, ?, 'new', ?, ?)", (client_id, listing_id, realtor_id, now, now))
+    _LEAD_COLUMNS = "id, client_id, listing_id, realtor_id, status, created_at, updated_at, reopened, offer, move_in, term, note, budget"
+
+    def add_lead(self, client_id: str, listing_id: str, realtor_id: str, now: float, details: dict | None = None) -> Lead:
+        d = details or {}
+        cursor = self._write("INSERT INTO leads (client_id, listing_id, realtor_id, status, created_at, updated_at, "
+                             "offer, move_in, term, note, budget) VALUES (?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?)",
+                             (client_id, listing_id, realtor_id, now, now, d.get("offer", 0), d.get("move_in", ""),
+                              d.get("term", ""), d.get("note", ""), 1 if d.get("budget") else 0))
         return self.lead(cursor.lastrowid)
 
+    def set_details(self, lead_id: int, details: dict, now: float) -> None:
+        if "offer" in details:
+            details = {**details, "budget": 1 if details.get("budget") else 0}
+        for key in ("offer", "move_in", "term", "note", "budget"):
+            if key in details:
+                self._write(f"UPDATE leads SET {key} = ?, updated_at = ? WHERE id = ?", (details[key], now, lead_id))
+
     def lead(self, lead_id: int) -> Lead | None:
-        rows = self._rows("SELECT * FROM leads WHERE id = ?", (lead_id,))
+        rows = self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads WHERE id = ?", (lead_id,))
         return Lead(*rows[0]) if rows else None
 
     def leads(self, realtor_id: str | None = None, limit: int = 200) -> list[Lead]:
         """Newest first; ``realtor_id`` also includes open leads, None lists everyone's."""
         if realtor_id is None:
-            rows = self._rows("SELECT * FROM leads ORDER BY id DESC LIMIT ?", (limit,))
+            rows = self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads ORDER BY id DESC LIMIT ?", (limit,))
         else:
-            rows = self._rows("SELECT * FROM leads WHERE realtor_id = ? OR (realtor_id = '' AND status = 'new') "
+            rows = self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads WHERE realtor_id = ? OR (realtor_id = '' AND status = 'new') "
                               "ORDER BY id DESC LIMIT ?", (realtor_id, limit))
         return [Lead(*row) for row in rows]
 
     def client_leads(self, client_id: str) -> list[Lead]:
-        return [Lead(*row) for row in self._rows("SELECT * FROM leads WHERE client_id = ? ORDER BY id DESC",
+        return [Lead(*row) for row in self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads WHERE client_id = ? ORDER BY id DESC",
                                                  (client_id,))]
 
     def active_lead(self, client_id: str, listing_id: str) -> Lead | None:
-        rows = self._rows("SELECT * FROM leads WHERE client_id = ? AND listing_id = ? AND status IN "
+        rows = self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads WHERE client_id = ? AND listing_id = ? AND status IN "
                           "('new', 'accepted', 'called') ORDER BY id DESC LIMIT 1", (client_id, listing_id))
         return Lead(*rows[0]) if rows else None
 
@@ -287,7 +351,7 @@ class MarketStore:
         return counts
 
     def stale_leads(self, before: float) -> list[Lead]:
-        rows = self._rows("SELECT * FROM leads WHERE status = 'new' AND realtor_id != '' AND reopened = 0 "
+        rows = self._rows(f"SELECT {self._LEAD_COLUMNS} FROM leads WHERE status = 'new' AND realtor_id != '' AND reopened = 0 "
                           "AND created_at < ?", (before,))
         return [Lead(*row) for row in rows]
 
@@ -358,3 +422,38 @@ class MarketStore:
             self._db.execute("DELETE FROM leads WHERE client_id LIKE ? OR realtor_id LIKE ?", (like, like))
             self._db.execute("DELETE FROM alerts WHERE client_id LIKE ?", (like,))
             self._db.execute("DELETE FROM alert_sent WHERE client_id LIKE ?", (like,))
+
+
+def details_lines(lead: Lead, listing: Listing | None, lang: str) -> list[str]:
+    """The offer lines of a lead card, in the reader's language."""
+    lines = []
+    if lead.offer:
+        if lead.budget:
+            lines.append(mt("lead_budget", lang, offer=lead.offer))
+        else:
+            diff = ""
+            if listing is not None and listing.rent_usd and listing.rent_usd != lead.offer:
+                pct = round((lead.offer - listing.rent_usd) * 100 / listing.rent_usd)
+                diff = mt("diff_listed", lang, rent=listing.rent_usd, pct=f"{pct:+d}%")
+            lines.append(mt("lead_offer", lang, offer=lead.offer, diff=diff))
+    if lead.move_in:
+        lines.append(mt("lead_move_in", lang, value=mt("mi_" + lead.move_in, lang)))
+    if lead.term:
+        lines.append(mt("lead_term", lang, value=mt("tm_" + lead.term, lang)))
+    if lead.note:
+        lines.append(mt("lead_note", lang, note=lead.note))
+    return lines
+
+
+def details_summary(details: dict, lang: str) -> str:
+    """"$450/oy, shu oy, 6 oy" for the client's confirmation."""
+    parts = []
+    if details.get("offer"):
+        parts.append(f"${details['offer']}" + {"uz-latn": "/oy", "uz-cyrl": "/ой", "ru": "/мес"}.get(lang, "/oy"))
+    if details.get("move_in"):
+        parts.append(mt("mi_" + details["move_in"], lang))
+    if details.get("term"):
+        parts.append(mt("tm_" + details["term"], lang))
+    if details.get("note"):
+        parts.append(f"«{details['note']}»")
+    return ", ".join(parts)

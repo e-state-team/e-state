@@ -72,6 +72,12 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   "👀 Ko'rmoqchiman" button that sends the viewing request to the realtor.
   A "📋 So'rovlarim" tab shows the client's requests (sent, accepted by which
   realtor, done) and saved searches.
+- A viewing request from the page asks how much the client wants to pay a month
+  (with the listed price and −5%/−10% shortcuts), when they move in, for how long
+  and a note. The realtor's lead card shows the offer against the listed price
+  (e.g. "$450/oy (e'londa $500, -10%)"); a request made in the chat carries the
+  budget the client named. Sending again for the same flat updates the request
+  and tells the realtor.
 - Realtors tap a listing in their panel to edit it: price, area, rooms,
   district, amenities, title and status, and see the requests for that flat.
   Only the owner (or an admin, or anyone for shared stock) can save; a lower

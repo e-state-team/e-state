@@ -167,6 +167,47 @@ class MarketTest(base.RoleTest):
         self.say(AGENT, f"{listing_id} band")
         self.assertEqual(self.web_app(CLIENT, {"type": "view", "listing": listing_id}), [mt("view_gone", "uz-latn")])
 
+    def test_a_client_offers_a_price_and_terms_and_the_realtor_sees_them(self):
+        listing_id = self.add_listing(AGENT, rent=500)
+        before = len(self.wire.sent())
+        replies = self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 450, "move_in": "month",
+                                        "term": "12", "note": "Ikki kishimiz, uy hayvoni yo'q"})
+        self.assertIn("$450/oy, shu oy, 1 yil, «Ikki kishimiz, uy hayvoni yo'q»", replies[-1])
+        card = next(b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT))
+        for line in ("💰 To'lamoqchi: $450/oy (e'londa $500, -10%)", "📅 Ko'chib kirish: shu oy",
+                     "⏳ Muddat: 1 yil", "💬 «Ikki kishimiz, uy hayvoni yo'q»"):
+            self.assertIn(line, card)
+        lead_row = page_data(self.desk.page_url(str(AGENT)))["leads"][0]
+        self.assertEqual(lead_row[8:], [450, 0, "month", "12", "Ikki kishimiz, uy hayvoni yo'q"])
+        self.assertEqual(page_data(self.desk.page_url(str(CLIENT)))["requests"][0][5:], [450, "month", "12"])
+
+    def test_changing_the_offer_updates_the_request_and_tells_the_realtor(self):
+        listing_id = self.add_listing(AGENT, rent=500)
+        self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 400})
+        before = len(self.wire.sent())
+        replies = self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 470})
+        self.assertTrue(replies[-1].startswith("✏️"))
+        self.assertEqual(self.desk.market.lead(1).offer, 470)
+        self.assertIsNone(self.desk.market.lead(2))
+        told = [b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT)]
+        self.assertTrue(told and "$470/oy" in told[0])
+
+    def test_a_chat_request_carries_the_budget_the_client_named(self):
+        self.say(CLIENT, "Chilonzor 2 xonali 400$ gacha")
+        before = len(self.wire.sent())
+        self.say(CLIENT, "L-070 ni ko'rmoqchiman")
+        lead = self.desk.market.lead(1)
+        self.assertEqual((lead.offer, lead.budget), (400, 1))
+        card = next(b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT))
+        self.assertIn("💰 Byudjeti: $400/oy gacha", card)
+
+    def test_out_of_range_offer_details_are_dropped(self):
+        listing_id = self.add_listing(AGENT)
+        self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 5, "move_in": "tomorrow",
+                              "term": 99, "note": "   "})
+        lead = self.desk.market.lead(1)
+        self.assertEqual((lead.offer, lead.move_in, lead.term, lead.note), (0, "", "", ""))
+
     def test_an_admin_previewing_the_client_page_cannot_request_a_viewing(self):
         self.assertEqual(self.web_app(ADMIN, {"type": "view", "listing": "L-070"}), [mt("admin_no_view", "uz-latn")])
         self.assertIsNone(self.desk.market.lead(1))
@@ -258,6 +299,20 @@ for _name in list(vars(base.RoleTest)):
 
 
 class PersistenceTest(unittest.TestCase):
+    def test_an_older_leads_table_gets_the_offer_columns(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "old.sqlite3"
+            db = sqlite3.connect(path)
+            db.execute("CREATE TABLE leads (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT NOT NULL, "
+                       "listing_id TEXT NOT NULL, realtor_id TEXT NOT NULL, status TEXT NOT NULL, created_at REAL NOT NULL, "
+                       "updated_at REAL NOT NULL, reopened INTEGER NOT NULL DEFAULT 0)")
+            db.execute("INSERT INTO leads (client_id, listing_id, realtor_id, status, created_at, updated_at) "
+                       "VALUES ('1', 'L-001', '', 'new', 1, 1)")
+            db.commit(); db.close()
+            lead = MarketStore(path).lead(1)
+            self.assertEqual((lead.listing_id, lead.offer, lead.note, lead.budget), ("L-001", 0, "", 0))
+
     def test_new_listings_and_status_changes_survive_a_restart(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "accounts.sqlite3"

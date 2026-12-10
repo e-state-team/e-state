@@ -154,6 +154,10 @@ blank and restart to remove them; real registrations are kept.
   cheapest first (no district chosen means every district). "👀 Ko'rmoqchiman"
   sends the viewing request like the chat does. The **📋 So'rovlarim** tab shows
   the client's requests with their status and their saved searches.
+- *Offer.* Before sending, the client says how much they want to pay a month,
+  when they move in, for how long and a note; the realtor sees it on the lead
+  with the difference from the listed price. Chat requests carry the budget the
+  client named.
 - *Editing.* A realtor taps one of their listings (or a shared one) to change its
   price, area, rooms, district, amenities, title or status and to see that flat's
   requests.

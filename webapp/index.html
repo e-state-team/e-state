@@ -195,6 +195,30 @@
   .seg.two-way button { font-size: 15px; padding: 13px 0; }
   .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
   .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 20; display: flex; align-items: flex-end;
+    justify-content: center; animation: fade .2s; }
+  .sheet { background: var(--surface); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 22px 22px 0 0;
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); animation: rise .22s ease-out; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px auto 12px; }
+  .sheet .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .sheet .head h3 { margin: 0; font-size: 18px; }
+  .sheet .head .meta { color: var(--hint); font-size: 13px; margin-top: 2px; }
+  .sheet .x { border: 0; background: var(--surface2); color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex: none; }
+  .sheet .q { font-weight: 650; font-size: 14.5px; margin: 18px 0 8px; }
+  .offer { display: flex; align-items: center; gap: 8px; }
+  .offer button { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2);
+    color: var(--text); font: 700 20px/1 inherit; cursor: pointer; }
+  .offer .field { text-align: center; font-size: 22px; font-weight: 750; }
+  .offer-note { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
+  .offer-note b { color: var(--accent); }
+  .offer-note b.down { color: var(--warn); }
+  textarea.field { resize: none; min-height: 70px; font-size: 14.5px; line-height: 1.35; }
+  .deal-line { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .deal-line span { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; }
+  .deal-line span.money { color: var(--accent); font-weight: 650; border-color: var(--accent-soft); background: var(--accent-soft); }
+  .deal-note { font-size: 13px; color: var(--text); font-style: italic; margin-top: 6px; }
+  @keyframes rise { from { transform: translateY(40px); opacity: .4; } }
+  @keyframes fade { from { opacity: 0; } }
   .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
     word-break: break-word; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -350,6 +374,8 @@
 
   <div class="preview" id="preview" hidden></div>
 </main>
+
+<div class="sheet-back" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet-body"></div></div>
 
 <div class="fallback" id="fallback"><button type="button" id="fallback-btn"></button></div>
 
@@ -516,6 +542,35 @@
     cst_deal: ["🤝 Kelishildi", "🤝 Келишилди", "🤝 Договорились"],
     cst_lost: ["Yopildi", "Ёпилди", "Закрыта"],
     edit:     ["Tahrirlash", "Таҳрирлаш", "Редактировать"],
+    changeOffer: ["✏️ So'rovni o'zgartirish", "✏️ Сўровни ўзгартириш", "✏️ Изменить заявку"],
+    reqTitle: ["Ko'rishga so'rov", "Кўришга сўров", "Заявка на просмотр"],
+    howMuch:  ["Oyiga qancha to'lamoqchisiz?", "Ойига қанча тўламоқчисиз?", "Сколько готовы платить в месяц?"],
+    listed:   ["E'londagi narx", "Эълондаги нарх", "Цена в объявлении"],
+    offerSame:["E'londagi narx — rieltor bunga rozi.", "Эълондаги нарх — риэлтор бунга рози.", "Цена из объявления — риэлтор на неё согласен."],
+    offerDown:["E'londan <b class=\"down\">{pct}</b> past — rieltor bilan kelishasiz.", "Эълондан <b class=\"down\">{pct}</b> паст — риэлтор билан келишасиз.",
+               "На <b class=\"down\">{pct}</b> ниже объявления — обсудите с риэлтором."],
+    offerUp:  ["E'londan <b>{pct}</b> yuqori — tezroq qabul qilinadi.", "Эълондан <b>{pct}</b> юқори — тезроқ қабул қилинади.",
+               "На <b>{pct}</b> выше объявления — примут быстрее."],
+    whenMove: ["Qachon ko'chib kirmoqchisiz?", "Қачон кўчиб кирмоқчисиз?", "Когда хотите заехать?"],
+    howLong:  ["Qancha muddatga?", "Қанча муддатга?", "На какой срок?"],
+    noteQ:    ["Rieltorga izoh (ixtiyoriy)", "Риэлторга изоҳ (ихтиёрий)", "Комментарий риэлтору (необязательно)"],
+    notePh:   ["Masalan: oila, 3 kishimiz, uy hayvoni yo'q", "Масалан: оила, 3 кишимиз, уй ҳайвони йўқ",
+               "Например: семья, нас трое, без животных"],
+    sendReq:  ["So'rovni yuborish", "Сўровни юбориш", "Отправить заявку"],
+    updateReq:["So'rovni yangilash", "Сўровни янгилаш", "Обновить заявку"],
+    reqHint:  ["Rieltor so'rovingizni ko'radi va qo'ng'iroq qiladi. Narx — taklif: yakuniy narxni u bilan kelishasiz.",
+               "Риэлтор сўровингизни кўради ва қўнғироқ қилади. Нарх — таклиф: якуний нархни у билан келишасиз.",
+               "Риэлтор увидит заявку и позвонит. Цена — это предложение: окончательную вы обсудите с ним."],
+    mi_asap:  ["Imkon qadar tez", "Имкон қадар тез", "Как можно скорее"],
+    mi_month: ["Shu oy", "Шу ой", "В этом месяце"],
+    mi_next_month: ["Keyingi oy", "Кейинги ой", "В следующем месяце"],
+    mi_flexible: ["Kelishamiz", "Келишамиз", "Договоримся"],
+    tm_3:     ["3 oygacha", "3 ойгача", "До 3 мес."],
+    tm_6:     ["6 oy", "6 ой", "6 мес."],
+    tm_12:    ["1 yil", "1 йил", "1 год"],
+    tm_long:  ["1 yildan ko'p", "1 йилдан кўп", "Больше года"],
+    yourOffer:["Taklifingiz", "Таклифингиз", "Ваше предложение"],
+    budgetUpTo: ["byudjet ${n} gacha", "бюджет ${n} гача", "бюджет до ${n}"],
     backList: ["← E'lonlar", "← Эълонлар", "← Объявления"],
     statusField: ["Holati", "Ҳолати", "Статус"],
     titleEdit:["Yangi sarlavha (bo'sh qoldirsangiz o'zgarmaydi)", "Янги сарлавҳа (бўш қолдирсангиз ўзгармайди)",
@@ -549,7 +604,7 @@
 
   const state = { lang: LANGS.includes(data.lang) ? data.lang : "uz-latn",
                   district: null, rooms: 2, budget: 500, extras: new Set(), alert: false, ctab: "search", shown: 15,
-                  edit: null,
+                  edit: null, req: null,
                   tab: "list", filter: "all", query: "", changes: new Map(),
                   n: { district: null, rooms: 2, extras: new Set() } };
   if (!data.lang) {
@@ -673,7 +728,69 @@
       .sort((a, b) => a[2] - b[2]);
   }
   const amenText = (bits) => EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => `${e[1]} ${e[2 + li()]}`).join(" · ");
-  const activeRequest = (id) => myRequests.some((q) => q[1] === id && ["new", "accepted", "called"].includes(q[2]));
+  const activeRequest = (id) => myRequests.find((q) => q[1] === id && ["new", "accepted", "called"].includes(q[2]));
+
+  // ---- Viewing request sheet: what the client offers to pay, when, for how long, and a note.
+  function openRequest(r) {
+    const q = activeRequest(r[0]);
+    state.req = { row: r, offer: (q && q[5]) || r[2], move_in: (q && q[6]) || "", term: (q && q[7]) || "", note: "", update: !!q };
+    haptic(); renderRequest(); $("sheet").hidden = false; document.body.style.overflow = "hidden"; syncBack();
+  }
+  function closeRequest() {
+    state.req = null; $("sheet").hidden = true; document.body.style.overflow = ""; syncBack(); updateClient();
+  }
+  function requestPayload() {
+    const q = state.req;
+    if (!q || !(q.offer >= 50 && q.offer <= 20000)) return null;
+    const p = { type: "view", listing: q.row[0], offer: q.offer };
+    if (q.move_in) p.move_in = q.move_in;
+    if (q.term) p.term = q.term;
+    if (q.note.trim()) p.note = q.note.trim().slice(0, 200);
+    return p;
+  }
+  function renderRequest() {
+    const q = state.req, r = q.row, rent = r[2];
+    const head = el("div", "head"), info = el("div");
+    info.append(el("h3", "", `${t("reqTitle")} · ${r[0]}`),
+                el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · ${t("listed")}: $${fmt(rent)}`));
+    head.append(info, button("x", "✕", closeRequest));
+    const amount = el("input", "field"); amount.type = "number"; amount.inputMode = "numeric"; amount.value = q.offer;
+    amount.min = 50; amount.max = 20000;
+    const note = el("div", "offer-note");
+    const explain = () => {
+      const pct = rent ? Math.round((q.offer - rent) * 100 / rent) : 0;
+      note.innerHTML = pct === 0 ? t("offerSame") : t(pct < 0 ? "offerDown" : "offerUp", { pct: `${Math.abs(pct)}%` });
+    };
+    const step = (d) => button("", d > 0 ? "+" : "−", () => { q.offer = Math.max(50, (q.offer || rent) + d); amount.value = q.offer; haptic(); explain(); updateRequestMain(); });
+    amount.oninput = () => { q.offer = parseInt(amount.value, 10) || 0; explain(); updateRequestMain(); };
+    const offer = el("div", "offer"); offer.append(step(-10), amount, step(10));
+    const presets = el("div", "presets");
+    for (const [label, value] of [[`${t("listed")} $${rent}`, rent], [`−5% · $${Math.round(rent * .95)}`, Math.round(rent * .95)],
+                                  [`−10% · $${Math.round(rent * .9)}`, Math.round(rent * .9)]]) {
+      const b = button("chip", label, () => { q.offer = value; haptic(); renderRequest(); });
+      b.setAttribute("aria-pressed", String(q.offer === value)); presets.append(b);
+    }
+    const choice = (keys, prefix, field) => {
+      const box = el("div", "tags");
+      for (const k of keys) {
+        const b = button("chip", t(prefix + k), () => { q[field] = q[field] === k ? "" : k; haptic(); renderRequest(); });
+        b.setAttribute("aria-pressed", String(q[field] === k)); box.append(b);
+      }
+      return box;
+    };
+    const text = el("textarea", "field"); text.maxLength = 200; text.placeholder = t("notePh"); text.value = q.note; text.rows = 3;
+    text.oninput = () => { q.note = text.value; };
+    $("sheet-body").replaceChildren(el("div", "grab"), head, el("div", "q", t("howMuch")), offer, note, presets,
+      el("div", "q", t("whenMove")), choice(["asap", "month", "next_month", "flexible"], "mi_", "move_in"),
+      el("div", "q", t("howLong")), choice(["3", "6", "12", "long"], "tm_", "term"),
+      el("div", "q", t("noteQ")), text, el("p", "note", t("reqHint")));
+    explain();
+    updateRequestMain();
+  }
+  function updateRequestMain() {
+    const p = requestPayload();
+    setMain(t(state.req.update ? "updateReq" : "sendReq"), !!p, () => send(requestPayload()));
+  }
 
   function flatCard(r) {
     const [id, , rent, rooms, area, d, , bits] = r;
@@ -684,9 +801,8 @@
     card.append(top, el("div", "meta", `${dname(d)} · ${rooms} ${t("roomWord")} · ${area} m²`));
     if (bits) card.append(el("div", "amen", amenText(bits)));
     const done = activeRequest(id);
-    const b = button(done ? "btn ghost" : "btn ok", t(done ? "requested" : "iWant"), () => send({ type: "view", listing: id }));
-    b.disabled = done;
-    card.append(b);
+    if (done) card.append(el("div", "amen", t("requested")));
+    card.append(button(done ? "btn ghost" : "btn ok", t(done ? "changeOffer" : "iWant"), () => openRequest(r)));
     return card;
   }
 
@@ -714,6 +830,9 @@
       if (row) card.append(el("div", "meta", `${dname(row[5])} · ${row[3]} ${t("roomWord")} · ${row[4]} m² · $${fmt(row[2])}`));
       const line = status === "new" ? t(realtor ? "cst_new" : "cst_open") : t("cst_" + status, { name: realtor });
       card.append(el("div", "meta", `${line} · ${ago(minutes)}`));
+      const [, , , , , offer, moveIn, term] = myRequests.find((q) => q[0] === id) || [];
+      const bits = [offer ? `${t("yourOffer")}: $${fmt(offer)}` : "", moveIn ? t("mi_" + moveIn) : "", term ? t("tm_" + term) : ""].filter(Boolean);
+      if (bits.length) { const d = el("div", "deal-line"); d.append(...bits.map((b, i) => el("span", i === 0 && offer ? "money" : "", b))); card.append(d); }
       return card;
     }) : [el("div", "empty", t("noMyRequests"))]));
   }
@@ -733,6 +852,7 @@
                      rooms: state.rooms, budget: state.budget, amenities: [...state.extras] };
     if (state.alert) search.alert = true;
     if (listings.length) renderResults();
+    if (state.req) { updateRequestMain(); return; }
     if (state.ctab !== "search") { setMain(null); return; }
     setMain(d ? t(state.alert ? "searchSave" : "search") : t("pick"), !!d, () => send(search));
   }
@@ -851,7 +971,7 @@
   // Telegram's back arrow: closes the listing editor, or takes an admin back to their panel.
   function syncBack() {
     if (!inTelegram || !tg.BackButton) return;
-    const show = (view === "realtor" && !!state.edit) || (home === "admin" && view !== "admin");
+    const show = !!state.req || (view === "realtor" && !!state.edit) || (home === "admin" && view !== "admin");
     show ? tg.BackButton.show() : tg.BackButton.hide();
   }
   function editPayload() {
@@ -945,6 +1065,18 @@
     meta.append(`${client} · `, tel, ` · ${ago(minutes)}${open ? " · " + t("openLead") : ""}`);
     card.append(top, meta);
     if (realtor) card.append(el("div", "meta", t("realtorOf", { name: realtor })));
+    const [, , , , , , , , offer, isBudget, moveIn, term, note] = l;
+    const deal = [];
+    if (offer) {
+      const row = listings.find((r) => r[0] === listing);
+      const pct = row && row[2] && !isBudget ? Math.round((offer - row[2]) * 100 / row[2]) : 0;
+      deal.push(["money", isBudget ? `💰 ${t("budgetUpTo", { n: fmt(offer) })}`
+                                   : `💰 $${fmt(offer)}${t("perMonth")}${pct ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`]);
+    }
+    if (moveIn) deal.push(["", `📅 ${t("mi_" + moveIn)}`]);
+    if (term) deal.push(["", `⏳ ${t("tm_" + term)}`]);
+    if (deal.length) { const d = el("div", "deal-line"); d.append(...deal.map(([c, x]) => el("span", c, x))); card.append(d); }
+    if (note) card.append(el("div", "deal-note", `«${note}»`));
     const acts = !withActions ? [] : status === "new" ? ["accept"] : status === "accepted" ? ["called", "deal", "lost"]
       : status === "called" ? ["deal", "lost"] : [];
     if (acts.length) {
@@ -1059,7 +1191,7 @@
   $("see-client").onclick = () => go("client");
   $("see-realtor").onclick = () => go("realtor");
   $("banner-back").onclick = () => go("admin");
-  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => (state.edit && view === "realtor" ? closeEdit() : go("admin")));
+  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => (state.req ? closeRequest() : state.edit && view === "realtor" ? closeEdit() : go("admin")));
   $("tab-list").onclick = () => { state.tab = "list"; state.edit = null; haptic(); renderRealtor(); };
   $("tab-new").onclick = () => { state.tab = "new"; haptic(); renderRealtor(); };
   $("tab-leads").onclick = () => { state.tab = "leads"; haptic(); renderRealtor(); };
@@ -1069,6 +1201,7 @@
   for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
 
   $("theme").onclick = cycleTheme;
+  $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeRequest(); });
   if (systemDark && systemDark.addEventListener) systemDark.addEventListener("change", () => theme === "auto" && applyTheme());
   if (inTelegram) {
     tg.onEvent && tg.onEvent("themeChanged", () => theme === "auto" && applyTheme());

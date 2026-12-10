@@ -30,7 +30,8 @@ from .checker import check
 from .connectors import ConnectorError
 from .ingest import DISTRICTS
 from .kb import Listing
-from .market import ACCEPT_MINUTES, ACTIVE, Lead, MarketStore, listing_line, mt, parse_alert
+from .market import (ACCEPT_MINUTES, ACTIVE, Lead, MarketStore, details_lines, details_summary, listing_line, mt,
+                     parse_alert, parse_details)
 from .replies import _AMENITIES, _DISTRICT_NAMES, format_listing
 
 LANGS = ("uz-latn", "uz-cyrl", "ru")
@@ -319,15 +320,16 @@ class RoleDesk:
         return rows
 
     def _client_requests(self, client_id: str) -> list[list]:
-        """[id, listing, status, realtor name ("" while open), minutes ago], newest first."""
+        """[id, listing, status, realtor name ("" while open), minutes ago, offer $, move-in, term], newest first."""
         now = self.clock()
         return [[l.id, l.listing_id, l.status, self.display_name(l.realtor_id) if l.realtor_id else "",
-                 max(0, int((now - l.created_at) // 60))]
+                 max(0, int((now - l.created_at) // 60)), 0 if l.budget else l.offer, l.move_in, l.term]
                 for l in self.market.client_leads(client_id)[:10]]
 
     def _lead_rows(self, viewer: str, view: str) -> list[list]:
         """[id, listing, client name, phone ("" until it is the viewer's), status, open (1/0),
-        minutes ago, realtor name (admin only)]: unfinished first, then the latest finished."""
+        minutes ago, realtor name (admin only, else ""), offer $, offer is a chat budget (1/0), move-in,
+        term, note]: unfinished first, then the latest finished."""
         leads = self.market.leads(None if view == "admin" else viewer, limit=60)
         leads = [l for l in leads if l.status in ACTIVE] + [l for l in leads if l.status not in ACTIVE]
         rows = []
@@ -338,8 +340,8 @@ class RoleDesk:
             row = [lead.id, lead.listing_id, client.name if client else "—",
                    (client.phone if client and mine and lead.realtor_id else ""), lead.status,
                    0 if lead.realtor_id else 1, max(0, int((now - lead.created_at) // 60))]
-            if view == "admin":
-                row.append(self.display_name(lead.realtor_id) if lead.realtor_id else "")
+            row.append(self.display_name(lead.realtor_id) if lead.realtor_id and view == "admin" else "")
+            row += [lead.offer, lead.budget, lead.move_in, lead.term, lead.note[:80]]
             rows.append(row)
         return rows
 
@@ -639,7 +641,7 @@ class RoleDesk:
             card = format_listing(listing, lang)
             if check(card, self.instance.kb, self.instance.realtor_contact).ok:
                 self._send(user_id, card)
-            self.request_viewing(user_id, listing.id)
+            self.request_viewing(user_id, listing.id, parse_details(action))
             return True
         if action is not None and action.get("type") == "alert_del" and type(action.get("id")) is int:
             deleted = self.market.delete_alert(user_id, action["id"])
@@ -662,30 +664,52 @@ class RoleDesk:
 
     # Leads ---------------------------------------------------------------------
     def on_handover(self, client_id: str, history: list[dict], text: str) -> Lead | None:
-        """A client asked in the chat to see a place: make a lead for the place they mean."""
-        return self.request_viewing(client_id, self._lead_listing(history, text))
+        """A client asked in the chat to see a place: make a lead, with the budget they named, if any."""
+        from .service import EstateService
+        budget = EstateService._criteria(history, text).budget_usd
+        details = {"offer": budget, "budget": True} if isinstance(budget, int) and 50 <= budget <= 20000 else {}
+        listing_id = self._lead_listing(history, text)
+        if self.market.active_lead(client_id, listing_id) is not None:
+            details = {}  # asking again in the chat does not overwrite what they set on the page
+        return self.request_viewing(client_id, listing_id, details)
 
-    def request_viewing(self, client_id: str, listing_id: str) -> Lead | None:
-        """Route a lead to the listing's realtor, or to every realtor; tell the client where it went."""
+    def request_viewing(self, client_id: str, listing_id: str, details: dict | None = None) -> Lead | None:
+        """Route a lead to the listing's realtor, or to every realtor; tell the client where it went.
+
+        ``details`` is what the client wants: the $ a month they offer, when they move in, for how
+        long and a note. Asking again for the same place updates those and tells the realtor.
+        """
+        details = details or {}
         account = self.store.get(client_id)
         if account is None or account.step != "done" or self.role(client_id) not in {"client", "pending"}:
             return None
         lang = account.lang
         existing = self.market.active_lead(client_id, listing_id)
         if existing is not None:
-            self._safe_send(client_id, mt("client_already", lang, id=existing.id))
-            return existing
+            if not details:
+                self._safe_send(client_id, mt("client_already", lang, id=existing.id))
+                return existing
+            self.market.set_details(existing.id, details, self.clock())
+            lead = self.market.lead(existing.id)
+            self._safe_send(client_id, mt("client_updated", lang, id=lead.id, details=details_summary(details, lang)))
+            if lead.realtor_id:
+                rlang = self.lang(lead.realtor_id)
+                self._safe_send(lead.realtor_id, mt("realtor_updated", rlang, id=lead.id) + "\n\n"
+                                + self.lead_text(lead, lead.realtor_id), self.lead_markup(lead, lead.realtor_id))
+            return lead
         owner = self.market.owner(listing_id) if listing_id else ""
         if owner and self.role(owner) != "realtor":
             owner = ""
-        lead = self.market.add_lead(client_id, listing_id, owner, self.clock())
+        lead = self.market.add_lead(client_id, listing_id, owner, self.clock(), details)
+        said = ("\n" + mt("client_offer", lang, details=details_summary(details, lang))
+                if details and not details.get("budget") else "")
         if owner:
             self._notify_lead(owner, lead)
             self._safe_send(client_id, mt("client_sent_owner", lang, listing=listing_id,
-                                          realtor=self.display_name(owner)))
+                                          realtor=self.display_name(owner)) + said)
         else:
             self._broadcast_lead(lead)
-            self._safe_send(client_id, mt("client_sent_open", lang))
+            self._safe_send(client_id, mt("client_sent_open", lang) + said)
         return lead
 
     def _lead_listing(self, history: list[dict], text: str) -> str:
@@ -718,6 +742,7 @@ class RoleDesk:
             lines.append(mt("lead_phone", lang, phone=client.phone if client else "—"))
         else:
             lines.append(mt("lead_hidden", lang))
+        lines += details_lines(lead, listing, lang)
         if lead.realtor_id and lead.realtor_id != viewer:
             lines.append(mt("lead_realtor", lang, name=self.display_name(lead.realtor_id)))
         lines.append(mt("lead_status", lang, status=mt("st_" + lead.status, lang)))
