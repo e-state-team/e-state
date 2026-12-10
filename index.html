@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>E-state · Uy qidirish</title>
-<!-- Telegram Mini App bridge. The page shows no listings and receives no data from the bot:
-     it only sends the client's search choice back to the chat, where the bot answers from live listings. -->
+<title>E-state</title>
+<!-- Telegram Mini App for the E-state bot. One page, three views: client search, realtor panel and
+     admin panel. The bot puts the view and its data in the button link's #fragment (never sent to the
+     host). Actions go back to the chat with sendData, and the bot checks the sender's role again. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -16,18 +17,18 @@
     --accent: var(--tg-theme-button-color, #1f8a70);
     --accent-text: var(--tg-theme-button-text-color, #ffffff);
     --section: var(--tg-theme-section-bg-color, var(--bg));
+    --danger: var(--tg-theme-destructive-text-color, #d64545);
     --line: color-mix(in srgb, var(--hint) 22%, transparent);
     --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not(.tg) {
-      --bg: #17191d; --bg2: #0f1013; --text: #eef0f3; --hint: #8b93a1; --section: #1d2026;
-    }
+    :root:not(.tg) { --bg: #17191d; --bg2: #0f1013; --text: #eef0f3; --hint: #8b93a1; --section: #1d2026; }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg2); color: var(--text);
     font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
   main { max-width: 560px; margin: 0 auto; padding: 14px 14px 110px; }
+  [hidden] { display: none !important; }
 
   header { display: flex; align-items: center; gap: 12px; padding: 6px 4px 14px; }
   .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-text);
@@ -41,7 +42,7 @@
 
   section { background: var(--section); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
   h2 { font-size: 13px; font-weight: 600; color: var(--hint); text-transform: uppercase; letter-spacing: 0.04em;
-    margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; }
+    margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   h2 output { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 17px; font-weight: 700; }
 
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -49,45 +50,83 @@
     padding: 10px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
     transition: background .15s, border-color .15s, color .15s; }
   .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-  .chip:focus-visible, .seg button:focus-visible, .langs button:focus-visible, input:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .seg button { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 11px;
     padding: 12px 0; font: 700 17px/1 inherit; cursor: pointer; }
-  .seg button small { display: block; font-size: 11px; font-weight: 500; color: inherit; opacity: .75; margin-top: 4px; }
+  .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: .75; margin-top: 4px; }
   .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 
   input[type=range] { width: 100%; accent-color: var(--accent); margin: 6px 0 2px; height: 28px; }
   .scale { display: flex; justify-content: space-between; color: var(--hint); font-size: 12px; }
   .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
   .presets .chip { padding: 7px 11px; font-size: 13px; }
-
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .tags .chip { padding: 8px 12px; font-size: 13.5px; }
 
   .summary { background: var(--section); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 10px;
-    align-items: flex-start; color: var(--hint); font-size: 13.5px; }
+    color: var(--hint); font-size: 13.5px; }
   .summary b { color: var(--text); font-weight: 600; }
   .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
 
-  /* Shown only when the page is opened outside Telegram (for a quick look in a browser). */
+  /* Panels */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tile { background: var(--section); border-radius: 12px; padding: 11px 12px; }
+  .tile b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--hint); font-size: 12px; }
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--section); border-radius: 12px;
+    padding: 4px; gap: 4px; margin-bottom: 12px; }
+  .tabs button { border: 0; background: none; color: var(--hint); font: 600 14px/1 inherit; padding: 10px; border-radius: 9px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .field { width: 100%; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); border-radius: 11px;
+    padding: 11px 12px; font: 15px/1.2 inherit; }
+  .field::placeholder { color: var(--hint); }
+  .filters { display: flex; gap: 6px; margin-bottom: 8px; }
+  .filters .chip { padding: 7px 12px; font-size: 13px; }
+  .rows { display: flex; flex-direction: column; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .main { flex: 1; min-width: 0; }
+  .row .id { font-weight: 700; font-size: 14px; }
+  .row .meta { color: var(--hint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.changed .id::after { content: " •"; color: var(--accent); }
+  .switch { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font: 600 12.5px/1 inherit; cursor: pointer;
+    min-width: 72px; }
+  .switch.free { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .switch.taken { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .empty { color: var(--hint); text-align: center; padding: 18px 6px; font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label.lab { display: block; color: var(--hint); font-size: 12.5px; margin: 0 0 6px 2px; }
+
+  .card { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; }
+  .card:first-of-type { margin-top: 0; }
+  .card .who { font-weight: 700; }
+  .card .meta { color: var(--hint); font-size: 13px; margin-top: 2px; }
+  .card .meta a { color: var(--accent); text-decoration: none; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; border: 0; border-radius: 10px; padding: 10px; font: 600 14px/1 inherit; cursor: pointer; }
+  .btn.ok { background: var(--accent); color: var(--accent-text); }
+  .btn.no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+  .btn.ghost { background: var(--bg2); color: var(--text); }
+
   .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     background: var(--bg); border-top: 1px solid var(--line); display: none; }
   .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 12px;
     padding: 15px; font: 600 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
   .fallback button:disabled { opacity: .45; cursor: default; }
   .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
-    word-break: break-word; display: none; }
+    word-break: break-word; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="mark" aria-hidden="true">🏠</div>
+    <div class="mark" id="mark" aria-hidden="true">🏠</div>
     <div>
-      <h1 data-t="title"></h1>
-      <p class="sub" data-t="subtitle"></p>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
     </div>
     <div class="langs" role="group" aria-label="Til / Язык">
       <button type="button" data-lang="uz-latn">UZ</button>
@@ -96,31 +135,85 @@
     </div>
   </header>
 
-  <section aria-labelledby="h-district">
-    <h2 id="h-district" data-t="district"></h2>
-    <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
-  </section>
+  <!-- Client: search form -->
+  <div id="view-client" hidden>
+    <section aria-labelledby="h-district">
+      <h2 id="h-district" data-t="district"></h2>
+      <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
+    </section>
+    <section aria-labelledby="h-rooms">
+      <h2 id="h-rooms" data-t="rooms"></h2>
+      <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
+    </section>
+    <section aria-labelledby="h-budget">
+      <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
+      <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
+      <div class="scale"><span>$150</span><span>$1500+</span></div>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section aria-labelledby="h-extras">
+      <h2 id="h-extras" data-t="extras"></h2>
+      <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
+    </section>
+    <div class="summary" aria-live="polite"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
+    <p class="note" data-t="note"></p>
+  </div>
 
-  <section aria-labelledby="h-rooms">
-    <h2 id="h-rooms" data-t="rooms"></h2>
-    <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
-  </section>
+  <!-- Realtor: listings and a new-listing form -->
+  <div id="view-realtor" hidden>
+    <div class="tiles" id="r-tiles"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-list" aria-controls="r-list" data-t="tabListings"></button>
+      <button type="button" role="tab" id="tab-new" aria-controls="r-new" data-t="tabNew"></button>
+    </div>
+    <section id="r-list" role="tabpanel" aria-labelledby="tab-list">
+      <div class="toolbar"><input class="field" id="r-search" type="search" autocomplete="off"></div>
+      <div class="filters" id="r-filters"></div>
+      <div class="rows" id="r-rows"></div>
+      <p class="note" id="r-more" hidden></p>
+    </section>
+    <div id="r-new" role="tabpanel" aria-labelledby="tab-new" hidden>
+      <section>
+        <h2 data-t="district"></h2>
+        <div class="grid" id="n-districts" role="group"></div>
+      </section>
+      <section>
+        <h2 data-t="rooms"></h2>
+        <div class="seg" id="n-rooms" role="group"></div>
+      </section>
+      <section>
+        <div class="two">
+          <div><label class="lab" for="n-area" data-t="area"></label>
+            <input class="field" id="n-area" type="number" inputmode="numeric" min="10" max="1000" placeholder="55"></div>
+          <div><label class="lab" for="n-rent" data-t="rent"></label>
+            <input class="field" id="n-rent" type="number" inputmode="numeric" min="50" max="20000" placeholder="500"></div>
+        </div>
+        <div style="margin-top:10px"><label class="lab" for="n-title" data-t="titleField"></label>
+          <input class="field" id="n-title" type="text" maxlength="120"></div>
+      </section>
+      <section>
+        <h2 data-t="amenities"></h2>
+        <div class="tags" id="n-extras" role="group"></div>
+      </section>
+      <p class="note" data-t="newNote"></p>
+    </div>
+  </div>
 
-  <section aria-labelledby="h-budget">
-    <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
-    <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
-    <div class="scale"><span>$150</span><span>$1500+</span></div>
-    <div class="presets" id="presets"></div>
-  </section>
+  <!-- Admin: requests, realtors and totals -->
+  <div id="view-admin" hidden>
+    <div class="tiles" id="a-tiles"></div>
+    <section>
+      <h2><span data-t="requests"></span><output id="a-pending-count"></output></h2>
+      <div id="a-pending"></div>
+    </section>
+    <section>
+      <h2><span data-t="realtors"></span><output id="a-realtor-count"></output></h2>
+      <div id="a-realtors"></div>
+    </section>
+    <p class="note" data-t="adminNote"></p>
+  </div>
 
-  <section aria-labelledby="h-extras">
-    <h2 id="h-extras" data-t="extras"></h2>
-    <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
-  </section>
-
-  <div class="summary" aria-live="polite"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
-  <p class="note" data-t="note"></p>
-  <div class="preview" id="preview"></div>
+  <div class="preview" id="preview" hidden></div>
 </main>
 
 <div class="fallback" id="fallback"><button type="button" id="fallback-btn"></button></div>
@@ -130,16 +223,16 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.initData);
 
-  // District keys must match estate.ingest.DISTRICTS; the bot rejects anything else.
+  // Keys must match estate.ingest.DISTRICTS (same order as the bot's district index).
   const DISTRICTS = [
     ["Chilonzor", "Чилонзор", "Чиланзар"], ["Yunusobod", "Юнусобод", "Юнусабад"],
     ["Mirzo Ulug'bek", "Мирзо Улуғбек", "Мирзо-Улугбек"], ["Shayxontohur", "Шайхонтоҳур", "Шайхантахур"],
     ["Yakkasaroy", "Яккасарой", "Яккасарай"], ["Mirobod", "Миробод", "Мирабад"],
-    ["Olmazor", "Олмазор", "Алмазар"], ["Yashnobod", "Яшнобод", "Яшнабад"],
-    ["Uchtepa", "Учтепа", "Учтепа"], ["Sergeli", "Сергели", "Сергели"],
+    ["Sergeli", "Сергели", "Сергели"], ["Olmazor", "Олмазор", "Алмазар"],
+    ["Uchtepa", "Учтепа", "Учтепа"], ["Yashnobod", "Яшнобод", "Яшнабад"],
     ["Bektemir", "Бектемир", "Бектемир"], ["Yangihayot", "Янгиҳаёт", "Янгихаят"],
   ];
-  // Amenity keys must match estate.replies._AMENITIES.
+  // Keys must match estate.replies._AMENITIES.
   const EXTRAS = [
     ["furnished", "🛋", "Mebelli", "Мебелли", "С мебелью"],
     ["balcony", "🌿", "Balkon", "Балкон", "Балкон"],
@@ -153,6 +246,7 @@
   const T = {
     title:    ["Uy qidirish", "Уй қидириш", "Поиск жилья"],
     subtitle: ["Toshkentda ijaraga kvartira", "Тошкентда ижарага квартира", "Аренда квартир в Ташкенте"],
+    hello:    ["Salom, {name}!", "Салом, {name}!", "Здравствуйте, {name}!"],
     district: ["Tuman", "Туман", "Район"],
     rooms:    ["Xonalar soni", "Хоналар сони", "Комнаты"],
     roomWord: ["xona", "хона", "комн."],
@@ -164,127 +258,313 @@
     note:     ["Natijalar chatga keladi: rieltorning hozir bo'sh joylari, eng mosi birinchi.",
                "Натижалар чатга келади: риэлторнинг ҳозир бўш жойлари, энг мосси биринчи.",
                "Результаты придут в чат: свободные сейчас квартиры риэлтора, самые подходящие первыми."],
-    browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot yuboradigan so'rov:",
-               "Бу саҳифа Telegram ичида ишлайди. Бот юборадиган сўров:",
-               "Эта страница работает внутри Telegram. Запрос, который получит бот:"],
+    // Realtor
+    rTitle:   ["Rieltor paneli", "Риэлтор панели", "Панель риэлтора"],
+    free:     ["Bo'sh", "Бўш", "Свободно"],
+    taken:    ["Band", "Банд", "Занято"],
+    all:      ["Hammasi", "Ҳаммаси", "Все"],
+    clients:  ["Mijozlar", "Мижозлар", "Клиенты"],
+    today:    ["Bugun", "Бугун", "Сегодня"],
+    viewings: ["Ko'rish so'rovi", "Кўриш сўрови", "Запросы показа"],
+    tabListings: ["E'lonlar", "Эълонлар", "Объявления"],
+    tabNew:   ["+ Yangi e'lon", "+ Янги эълон", "+ Новое"],
+    searchPh: ["ID yoki tuman, masalan L-070", "ID ёки туман, масалан L-070", "ID или район, например L-070"],
+    nothingFound: ["Hech narsa topilmadi", "Ҳеч нарса топилмади", "Ничего не найдено"],
+    save:     ["Saqlash ({n})", "Сақлаш ({n})", "Сохранить ({n})"],
+    noChanges:["Holatni o'zgartirish uchun bosing", "Ҳолатни ўзгартириш учун босинг", "Нажмите, чтобы сменить статус"],
+    more:     ["Yana {n} ta e'lon bor: chatda /list deb yozing.", "Яна {n} та эълон бор: чатда /list деб ёзинг.",
+               "Ещё {n} объявлений: напишите /list в чате."],
+    area:     ["Maydon, m²", "Майдон, м²", "Площадь, м²"],
+    rent:     ["Narx, $/oy", "Нарх, $/ой", "Цена, $/мес"],
+    titleField: ["Sarlavha (ixtiyoriy)", "Сарлавҳа (ихтиёрий)", "Заголовок (необязательно)"],
+    amenities:["Qulayliklar", "Қулайликлар", "Удобства"],
+    addListing: ["E'lonni qo'shish", "Эълонни қўшиш", "Добавить объявление"],
+    fillForm: ["Tuman, maydon va narxni kiriting", "Туман, майдон ва нархни киритинг", "Укажите район, площадь и цену"],
+    newNote:  ["E'lon darhol mijozlarga ko'rinadi. Telefon raqamini yozmang: mijozlar sizga bot orqali chiqadi.",
+               "Эълон дарҳол мижозларга кўринади. Телефон рақамини ёзманг: мижозлар сизга бот орқали чиқади.",
+               "Объявление сразу увидят клиенты. Не пишите телефон: клиенты выйдут на вас через бота."],
+    // Admin
+    aTitle:   ["Admin paneli", "Админ панели", "Панель администратора"],
+    requests: ["Rieltor so'rovlari", "Риэлтор сўровлари", "Заявки риэлторов"],
+    realtors: ["Rieltorlar", "Риэлторлар", "Риэлторы"],
+    users:    ["Mijozlar", "Мижозлар", "Клиенты"],
+    listings: ["Bo'sh e'lonlar", "Бўш эълонлар", "Свободных"],
+    approve:  ["✓ Tasdiqlash", "✓ Тасдиқлаш", "✓ Одобрить"],
+    reject:   ["Rad etish", "Рад этиш", "Отклонить"],
+    remove:   ["Rieltorlikdan olish", "Риэлторликдан олиш", "Снять права"],
+    confirmRemove: ["{name} endi rieltor bo'lmaydi. Davom etasizmi?", "{name} энди риэлтор бўлмайди. Давом этасизми?",
+                    "{name} больше не будет риэлтором. Продолжить?"],
+    noRequests: ["Yangi so'rovlar yo'q", "Янги сўровлар йўқ", "Новых заявок нет"],
+    noRealtors: ["Hali rieltorlar yo'q", "Ҳали риэлторлар йўқ", "Риэлторов пока нет"],
+    agency:   ["Agentlik", "Агентлик", "Агентство"],
+    adminNote:["Har bir amal chatga yuboriladi va bot uni yana tekshiradi. Ma'lumotlar botning oxirgi xabaridagi holatda.",
+               "Ҳар бир амал чатга юборилади ва бот уни яна текширади. Маълумотлар ботнинг охирги хабаридаги ҳолатда.",
+               "Каждое действие уходит в чат, и бот проверяет его ещё раз. Данные — на момент последнего сообщения бота."],
+    browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot oladigan ma'lumot:",
+               "Бу саҳифа Telegram ичида ишлайди. Бот оладиган маълумот:",
+               "Эта страница работает внутри Telegram. Бот получит:"],
   };
 
-  const state = { lang: "uz-latn", district: null, rooms: 2, budget: 500, extras: new Set() };
-  const $ = (id) => document.getElementById(id);
-  const t = (key) => T[key][LANGS.indexOf(state.lang)];
-  const li = () => LANGS.indexOf(state.lang);
-  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+  // ---- Data from the bot (#es=<base64url JSON>), read wherever Telegram puts its own parameters.
+  function readData() {
+    const m = /(?:^|[#&?])es=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return {};
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
+      const value = JSON.parse(new TextDecoder().decode(bytes));
+      return value && typeof value === "object" ? value : {};
+    } catch (e) { return {}; }
+  }
+  const data = readData();
+  const view = ["client", "realtor", "admin"].includes(data.v) ? data.v : "client";
 
-  // Starting language: the client's Telegram language (Russian → RU), else Uzbek Latin.
-  const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) ||
-               navigator.language || "";
-  if (/^ru|^be|^kk|^uk/i.test(code)) state.lang = "ru";
-
-  function pressed(container, match) {
-    for (const el of container.children) el.setAttribute("aria-pressed", String(match(el)));
+  const state = { lang: LANGS.includes(data.lang) ? data.lang : "uz-latn",
+                  district: null, rooms: 2, budget: 500, extras: new Set(),
+                  tab: "list", filter: "all", query: "", changes: new Map(),
+                  n: { district: null, rooms: 2, extras: new Set() } };
+  if (!data.lang) {
+    const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "";
+    if (/^(ru|be|kk|uk)/i.test(code)) state.lang = "ru";
   }
 
-  function renderStatic() {
-    document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
-    document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
-    pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+  const $ = (id) => document.getElementById(id);
+  const li = () => LANGS.indexOf(state.lang);
+  const t = (key, vals) => T[key][li()].replace(/\{(\w+)\}/g, (_, k) => (vals && k in vals ? vals[k] : ""));
+  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const button = (cls, text, onclick) => { const b = el("button", cls, text); b.type = "button"; b.onclick = onclick; return b; };
+  const pressed = (container, match) => { for (const e of container.children) e.setAttribute("aria-pressed", String(match(e))); };
+  const dname = (i) => (DISTRICTS[i] ? DISTRICTS[i][li()] : "—");
+  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
 
+  function send(payload) {
+    const json = JSON.stringify(payload);
+    if (inTelegram) {
+      tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+      tg.sendData(json);  // delivered to the bot as web_app_data; Telegram closes the app
+    } else {
+      $("preview").hidden = false;
+      $("preview").textContent = `${t("browser")}\n${json}`;
+    }
+  }
+
+  // Bottom action button: Telegram's MainButton inside Telegram, a plain button in a browser.
+  let mainAction = null;
+  function setMain(text, active, action) {
+    mainAction = active ? action : null;
+    if (!text) {
+      if (inTelegram) tg.MainButton.hide(); else $("fallback").style.display = "none";
+      return;
+    }
+    if (inTelegram) {
+      tg.MainButton.setParams({ text, is_active: active,
+        color: active ? (tg.themeParams.button_color || "#1f8a70") : (tg.themeParams.hint_color || "#9aa3af") });
+      tg.MainButton.show();
+    } else {
+      $("fallback").style.display = "block";
+      $("fallback-btn").textContent = text;
+      $("fallback-btn").disabled = !active;
+    }
+  }
+  const runMain = () => mainAction && mainAction();
+
+  // ---------------- Client ----------------
+  const budgetText = () => (state.lang === "ru" ? `${t("upTo")} $${state.budget}` : `$${state.budget} ${t("upTo")}`);
+
+  function renderClient() {
     $("districts").replaceChildren(...DISTRICTS.map((names) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.dataset.key = names[0];
-      b.textContent = names[li()];
-      b.onclick = () => { state.district = names[0]; haptic(); update(); };
-      return b;
+      const b = button("chip", names[li()], () => { state.district = names[0]; haptic(); updateClient(); });
+      b.dataset.key = names[0]; return b;
     }));
     $("rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.dataset.n = n;
-      b.innerHTML = `${n}${n === 4 ? "+" : ""}<small>${t("roomWord")}</small>`;
-      b.onclick = () => { state.rooms = n; haptic(); update(); };
+      const b = button("", "", () => { state.rooms = n; haptic(); updateClient(); });
+      b.dataset.n = n; b.append(`${n}${n === 4 ? "+" : ""}`, el("small", "", t("roomWord")));
       return b;
     }));
     $("presets").replaceChildren(...[300, 400, 500, 700, 1000].map((v) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.dataset.v = v; b.textContent = `$${v}`;
-      b.onclick = () => { state.budget = v; $("budget").value = v; haptic(); update(); };
-      return b;
+      const b = button("chip", `$${v}`, () => { state.budget = v; $("budget").value = v; haptic(); updateClient(); });
+      b.dataset.v = v; return b;
     }));
     $("extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.dataset.key = key;
-      b.textContent = `${icon} ${names[li()]}`;
-      b.onclick = () => { state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); update(); };
-      return b;
+      const b = button("chip", `${icon} ${names[li()]}`, () => {
+        state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); updateClient(); });
+      b.dataset.key = key; return b;
     }));
-    update();
+    updateClient();
   }
 
-  function budgetText() {
-    return state.lang === "ru" ? `${t("upTo")} $${state.budget}` : `$${state.budget} ${t("upTo")}`;
-  }
-
-  function payload() {
-    return { type: "search", lang: state.lang, district: state.district, rooms: state.rooms,
-             budget: state.budget, amenities: [...state.extras] };
-  }
-
-  function update() {
+  function updateClient() {
     pressed($("districts"), (b) => b.dataset.key === state.district);
     pressed($("rooms"), (b) => Number(b.dataset.n) === state.rooms);
     pressed($("presets"), (b) => Number(b.dataset.v) === state.budget);
     pressed($("extras"), (b) => state.extras.has(b.dataset.key));
     $("budget-out").textContent = budgetText();
-
     const d = DISTRICTS.find((n) => n[0] === state.district);
     const extras = EXTRAS.filter((e) => state.extras.has(e[0])).map((e) => e[2 + li()].toLowerCase());
-    const rooms = `${state.rooms}${state.rooms === 4 ? "+" : ""} ${t("roomWord")}`;
-    $("summary").innerHTML = "";
-    const parts = [d ? d[li()] : t("pick"), rooms, budgetText(), ...extras];
-    parts.forEach((p, i) => {
-      const el = document.createElement(i === 0 && !d ? "span" : "b");
-      el.textContent = p;
-      $("summary").append(el, i < parts.length - 1 ? " · " : "");
-    });
+    const parts = [d ? d[li()] : t("pick"), `${state.rooms}${state.rooms === 4 ? "+" : ""} ${t("roomWord")}`, budgetText(), ...extras];
+    $("summary").replaceChildren(...parts.flatMap((p, i) => [el(i === 0 && !d ? "span" : "b", "", p), i < parts.length - 1 ? " · " : ""]));
+    setMain(d ? t("search") : t("pick"), !!d, () => send({ type: "search", lang: state.lang, district: state.district,
+      rooms: state.rooms, budget: state.budget, amenities: [...state.extras] }));
+  }
 
-    const ready = !!state.district;
-    if (inTelegram) {
-      tg.MainButton.setParams({ text: ready ? t("search") : t("pick"), is_active: ready,
-        color: ready ? (tg.themeParams.button_color || "#1f8a70") : (tg.themeParams.hint_color || "#9aa3af") });
-      tg.MainButton.show();
+  // ---------------- Realtor ----------------
+  // "&ls=070.1.320.2.50.0_071..." → [id, free, rent, rooms, area, districtIndex]
+  const listings = (((/(?:^|[#&?])ls=([0-9._]+)/.exec(location.hash) || [])[1]) || "").split("_").filter(Boolean)
+    .map((r) => r.split(".")).filter((r) => r.length === 6)
+    .map(([id, ...rest]) => [`L-${id}`, ...rest.map(Number)]);
+  const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);
+
+  function tiles(container, items) {
+    container.replaceChildren(...items.map(([value, label]) => { const d = el("div", "tile"); d.append(el("b", "", value), el("span", "", label)); return d; }));
+  }
+
+  function renderRealtor() {
+    const free = listings.filter((r) => r[1] === 1).length;
+    const s = data.stats || {};
+    tiles($("r-tiles"), [[fmt(free), t("free")], [fmt(listings.length - free), t("taken")], [fmt(s.today), t("today")],
+                         [fmt(s.clients), t("clients")], [fmt(s.requests), t("viewings")], [fmt(listings.length), t("all")]]);
+    $("tab-list").setAttribute("aria-selected", String(state.tab === "list"));
+    $("tab-new").setAttribute("aria-selected", String(state.tab === "new"));
+    $("r-list").hidden = state.tab !== "list";
+    $("r-new").hidden = state.tab !== "new";
+    $("r-search").placeholder = t("searchPh");
+    $("r-filters").replaceChildren(...[["all", t("all")], ["free", t("free")], ["taken", t("taken")]].map(([k, label]) => {
+      const b = button("chip", label, () => { state.filter = k; haptic(); renderRealtor(); }); b.dataset.k = k; return b; }));
+    pressed($("r-filters"), (b) => b.dataset.k === state.filter);
+    $("r-more").hidden = !data.more;
+    $("r-more").textContent = data.more ? t("more", { n: data.more }) : "";
+
+    $("n-districts").replaceChildren(...DISTRICTS.map((names) => {
+      const b = button("chip", names[li()], () => { state.n.district = names[0]; haptic(); renderRealtor(); });
+      b.dataset.key = names[0]; return b; }));
+    pressed($("n-districts"), (b) => b.dataset.key === state.n.district);
+    $("n-rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
+      const b = button("", "", () => { state.n.rooms = n; haptic(); renderRealtor(); });
+      b.dataset.n = n; b.append(String(n), el("small", "", t("roomWord"))); return b; }));
+    pressed($("n-rooms"), (b) => Number(b.dataset.n) === state.n.rooms);
+    $("n-extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
+      const b = button("chip", `${icon} ${names[li()]}`, () => {
+        state.n.extras.has(key) ? state.n.extras.delete(key) : state.n.extras.add(key); haptic(); renderRealtor(); });
+      b.dataset.key = key; return b; }));
+    pressed($("n-extras"), (b) => state.n.extras.has(b.dataset.key));
+    renderRows();
+    updateRealtorMain();
+  }
+
+  function renderRows() {
+    const q = state.query.trim().toLowerCase();
+    const rows = listings.filter((r) => (state.filter === "all" || (state.filter === "free") === isFree(r))
+      && (!q || r[0].toLowerCase().includes(q) || DISTRICTS[r[5]] && DISTRICTS[r[5]].some((n) => n.toLowerCase().includes(q))));
+    const shown = rows.slice(-200).reverse();  // newest first
+    $("r-rows").replaceChildren(...(shown.length ? shown.map((r) => {
+      const row = el("div", "row" + (state.changes.has(r[0]) ? " changed" : ""));
+      const main = el("div", "main");
+      main.append(el("div", "id", r[0]), el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · $${fmt(r[2])}`));
+      const free = isFree(r);
+      const toggle = button("switch " + (free ? "free" : "taken"), free ? t("free") : t("taken"), () => {
+        const next = isFree(r) ? "taken" : "available";
+        if ((next === "available") === (r[1] === 1)) state.changes.delete(r[0]); else state.changes.set(r[0], next);
+        haptic(); renderRows(); updateRealtorMain(); renderTilesOnly();
+      });
+      toggle.setAttribute("aria-label", `${r[0]}: ${free ? t("free") : t("taken")}`);
+      row.append(main, toggle);
+      return row;
+    }) : [el("div", "empty", t("nothingFound"))]));
+  }
+
+  function renderTilesOnly() {
+    const free = listings.filter(isFree).length;
+    const first = $("r-tiles").children;
+    if (first.length) { first[0].firstChild.textContent = fmt(free); first[1].firstChild.textContent = fmt(listings.length - free); }
+  }
+
+  function newListing() {
+    const area = parseInt($("n-area").value, 10), rent = parseInt($("n-rent").value, 10);
+    const ok = state.n.district && area >= 10 && area <= 1000 && rent >= 50 && rent <= 20000;
+    return ok ? { type: "listing", district: state.n.district, rooms: state.n.rooms, area, rent,
+                  title: $("n-title").value.trim(), amenities: [...state.n.extras] } : null;
+  }
+
+  function updateRealtorMain() {
+    if (state.tab === "list") {
+      const n = state.changes.size;
+      setMain(n ? t("save", { n }) : t("noChanges"), n > 0,
+              () => send({ type: "status", changes: [...state.changes.entries()] }));
     } else {
-      $("fallback-btn").textContent = ready ? t("search") : t("pick");
-      $("fallback-btn").disabled = !ready;
+      const payload = newListing();
+      setMain(payload ? t("addListing") : t("fillForm"), !!payload, () => send(newListing()));
     }
   }
 
-  function submit() {
-    if (!state.district) return;
-    const data = JSON.stringify(payload());
-    if (inTelegram) {
-      tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
-      tg.sendData(data);  // Telegram delivers it to the bot as web_app_data and closes the app.
-    } else {
-      $("preview").style.display = "block";
-      $("preview").textContent = `${t("browser")}\n${data}`;
-    }
+  // ---------------- Admin ----------------
+  function personCard(p, actions) {
+    const [id, name, phone, agency] = p;
+    const card = el("div", "card");
+    const meta = el("div", "meta");
+    const tel = el("a", "", phone || "—"); if (phone) tel.href = `tel:${phone}`;
+    meta.append(tel, ` · ${t("agency")}: ${agency || "—"} · ID ${id}`);
+    card.append(el("div", "who", name || "—"), meta);
+    const row = el("div", "actions"); row.append(...actions); card.append(row);
+    return card;
   }
 
-  document.querySelectorAll(".langs button").forEach((b) => {
-    b.onclick = () => { state.lang = b.dataset.lang; haptic(); renderStatic(); };
-  });
-  $("budget").addEventListener("input", (e) => { state.budget = Number(e.target.value); update(); });
-  $("budget").addEventListener("change", haptic);
+  function renderAdmin() {
+    const c = data.counts || {}, s = data.stats || {};
+    const pending = Array.isArray(data.pending) ? data.pending : [];
+    const realtors = Array.isArray(data.realtors) ? data.realtors : [];
+    tiles($("a-tiles"), [[fmt(c.client), t("users")], [fmt(c.realtor), t("realtors")], [fmt(c.pending), t("requests")],
+                         [`${fmt(data.listings_free)}/${fmt(data.listings_total)}`, t("listings")], [fmt(s.today), t("today")],
+                         [fmt(s.requests), t("viewings")]]);
+    $("a-pending-count").textContent = pending.length || "";
+    $("a-realtor-count").textContent = realtors.length || "";
+    $("a-pending").replaceChildren(...(pending.length ? pending.map((p) => personCard(p, [
+      button("btn ok", t("approve"), () => send({ type: "approve", user: p[0] })),
+      button("btn no", t("reject"), () => send({ type: "reject", user: p[0] })),
+    ])) : [el("div", "empty", t("noRequests"))]));
+    $("a-realtors").replaceChildren(...(realtors.length ? realtors.map((p) => personCard(p, [
+      button("btn ghost", t("remove"), () => {
+        const go = () => send({ type: "remove", user: p[0] });
+        const question = t("confirmRemove", { name: p[1] });
+        if (inTelegram && tg.showConfirm) tg.showConfirm(question, (yes) => yes && go());
+        else if (window.confirm(question)) go();
+      }),
+    ])) : [el("div", "empty", t("noRealtors"))]));
+    setMain(null);
+  }
+
+  // ---------------- Shell ----------------
+  function render() {
+    document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
+    document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+    pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+    const name = typeof data.name === "string" ? data.name : "";
+    const heads = { client: ["🏠", t("title"), name ? t("hello", { name }) : t("subtitle")],
+                    realtor: ["💼", t("rTitle"), [name, data.agency].filter(Boolean).join(" · ")],
+                    admin: ["🛡", t("aTitle"), name] };
+    const [mark, title, sub] = heads[view];
+    $("mark").textContent = mark; $("title").textContent = title; $("subtitle").textContent = sub;
+    document.title = `E-state · ${title}`;
+    for (const v of ["client", "realtor", "admin"]) $(`view-${v}`).hidden = v !== view;
+    ({ client: renderClient, realtor: renderRealtor, admin: renderAdmin })[view]();
+  }
+
+  document.querySelectorAll(".langs button").forEach((b) => { b.onclick = () => { state.lang = b.dataset.lang; haptic(); render(); }; });
+  $("budget").addEventListener("input", (e) => { state.budget = Number(e.target.value); updateClient(); });
+  $("r-search").addEventListener("input", (e) => { state.query = e.target.value; renderRows(); });
+  $("tab-list").onclick = () => { state.tab = "list"; haptic(); renderRealtor(); };
+  $("tab-new").onclick = () => { state.tab = "new"; haptic(); renderRealtor(); };
+  for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
 
   if (inTelegram) {
     document.documentElement.classList.add("tg");
     tg.ready();
     tg.expand();
-    tg.MainButton.onClick(submit);
+    tg.MainButton.onClick(runMain);
   } else {
-    $("fallback").style.display = "block";
-    $("fallback-btn").onclick = submit;
+    $("fallback-btn").onclick = runMain;
   }
-  renderStatic();
+  render();
 })();
 </script>
 </body>
