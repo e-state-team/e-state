@@ -94,6 +94,44 @@ def make(n: int, rng: random.Random) -> dict:
     }
 
 
+ABOUT = [
+    "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor.",
+    "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor.",
+    "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner.",
+    "Uy issiq, isitish markaziy. Qishda ham qulay.",
+    "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz.",
+    "Maktab va bog'cha yaqin, oilalar uchun qulay hudud.",
+    "Avtoturargoh hovlida, kechasi qo'riqlanadi.",
+    "Квартира светлая, окна на юг. Рядом остановка и парк.",
+    "Тихий двор, вежливые соседи. Хозяин живёт в другом районе.",
+    "",
+]
+
+
+def details_for(listing: dict) -> dict:
+    """Floor, building, renovation and terms for a sample flat (its own seed, so listings stay the same)."""
+    rng = random.Random(f"details-{listing['id']}")
+    floors = rng.choice([4, 5, 9, 9, 12, 16])
+    floor = rng.randint(1, floors)
+    title = listing["title"]
+    if "/" in title and "qavat" in title:  # the generated titles already name "4/16 qavat"
+        try:
+            floor, floors = (int(x) for x in title.split(" qavat")[0].rsplit(" ", 1)[1].split("/"))
+        except ValueError:
+            pass
+    amenities = set(listing["amenities"])
+    repair = ("euro" if {"renovated", "air conditioning"} & amenities or "concierge" in amenities
+              else rng.choice(["good", "good", "basic"]))
+    details = {"floor": floor, "floors": floors, "building": "new" if floors >= 9 else rng.choice(["old", "old", "new"]),
+               "repair": repair, "deposit": rng.choice([0, 1, 1, 1, 2]),
+               "utilities": rng.choice(["extra", "extra", "included"]), "min_term": rng.choice(["3", "6", "6", "12", "12"]),
+               "tenants": rng.choice(["any", "any", "family", "family", "students"]), "pets": rng.choice(["no", "no", "yes"])}
+    about = rng.choice(ABOUT)
+    if about:
+        details["about"] = about
+    return details
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--extra", type=int, default=150, help="how many flats to add (default 150)")
@@ -102,8 +140,11 @@ def main() -> None:
     rng = random.Random(2026)
     start = len(base) + 1
     extra = [make(n, rng) for n in range(start, start + args.extra)]
-    OUT.write_text(json.dumps(base + extra, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    free = sum(1 for l in base + extra if l["status"] == "available")
+    listings = base + extra
+    for listing in listings:
+        listing["details"] = details_for(listing)
+    OUT.write_text(json.dumps(listings, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    free = sum(1 for l in listings if l["status"] == "available")
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(base) + len(extra)} listings ({free} free), {len(extra)} new.")
 
 

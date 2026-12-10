@@ -232,6 +232,41 @@ class MarketTest(base.RoleTest):
         self.clock.now += ACCEPT_MINUTES * 60
         self.assertEqual(page_data(self.desk.page_url(str(ADMIN)))["attention"][0], 1)
 
+    def test_a_realtor_adds_floor_terms_and_a_description_and_clients_see_them(self):
+        replies = self.web_app(AGENT, {"type": "listing", "district": "Chilonzor", "rooms": 2, "area": 55, "rent": 450,
+                                       "title": "", "amenities": ["balcony"], "floor": 4, "floors": 9, "building": "new",
+                                       "repair": "euro", "deposit": 1, "utilities": "extra", "min_term": "6",
+                                       "tenants": "family", "pets": "no", "about": "Metroga 5 daqiqa, oynalar janubga."})
+        card = replies[-1]
+        for line in ("Uy: 4/9 qavat, yangi bino, evro ta'mir",
+                     "Shartlar: garov 1 oy, kommunal alohida, kamida 6 oy, oilaga, uy hayvonisiz",
+                     "Izoh: Metroga 5 daqiqa, oynalar janubga."):
+            self.assertIn(line, card)
+        listing = max(self.instance.kb.all(), key=lambda l: int(l.id[2:]))
+        self.assertEqual(listing.details["floor"], 4)
+        data = page_data(self.desk.page_url(str(AGENT)))
+        self.assertEqual(data["det"], f"{int(listing.id[2:]):04d}040911223121")
+        self.assertNotIn("det", page_data(self.desk.page_url(str(AGENT2))))
+
+    def test_editing_only_the_deposit_keeps_the_other_details(self):
+        self.web_app(AGENT, {"type": "listing", "district": "Chilonzor", "rooms": 2, "area": 55, "rent": 450,
+                             "title": "", "amenities": [], "floor": 4, "floors": 9, "about": "Tinch hovli."})
+        listing = max(self.instance.kb.all(), key=lambda l: int(l.id[2:]))
+        self.edit(AGENT, listing.id, deposit=2)
+        self.assertEqual(self.instance.kb.get(listing.id).details,
+                         {"floor": 4, "floors": 9, "about": "Tinch hovli.", "deposit": 2})
+        self.edit(AGENT, listing.id, about="-")
+        self.assertNotIn("about", self.instance.kb.get(listing.id).details)
+
+    def test_details_out_of_range_or_a_phone_in_the_description_are_refused(self):
+        before = len(self.instance.kb.all())
+        bad = {"type": "listing", "district": "Chilonzor", "rooms": 2, "area": 55, "rent": 450, "title": "", "amenities": []}
+        self.web_app(AGENT, {**bad, "floor": 10, "floors": 9})
+        self.web_app(AGENT, {**bad, "repair": "gold"})
+        self.web_app(AGENT, {**bad, "about": "Qo'ng'iroq qiling: +998 90 123 45 67"})
+        self.web_app(AGENT, {**bad, "about": "x" * 301})
+        self.assertEqual(len(self.instance.kb.all()), before)
+
     def test_an_admin_previewing_the_client_page_cannot_request_a_viewing(self):
         self.assertEqual(self.web_app(ADMIN, {"type": "view", "listing": "L-070"}), [mt("admin_no_view", "uz-latn")])
         self.assertIsNone(self.desk.market.lead(1))

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from .kb import KnowledgeBase, Listing
+from .details import card_lines
 from .language import normalize_text
 from .matcher import Criteria, recommend
 
@@ -202,6 +203,7 @@ def format_listing(l: Listing, lang: str = "en") -> str:
     lines = [f"[{l.id}] {title}", f"${l.rent_usd}/{month} · {district} · {l.rooms} {rooms} · {l.area_m2:g} m²"]
     if translated:
         lines.append(f"{amenities}: {', '.join(translated)}")
+    lines += card_lines(l.details if isinstance(l.details, dict) else {}, lang)
     # Only what is there: no "Photos: 0" or an empty post link.
     extra = [f"{photos}: {len(l.photos)}" for _ in [1] if l.photos]
     extra += [f"{videos}: {len(l.videos)}" for _ in [1] if l.videos]

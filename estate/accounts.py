@@ -30,6 +30,7 @@ from .checker import check
 from .connectors import ConnectorError
 from .ingest import DISTRICTS
 from .kb import Listing
+from .details import compact as compact_details, parse as parse_details_of
 from .market import (ACCEPT_MINUTES, ACTIVE, Lead, MarketStore, details_lines, details_summary, listing_line, mt,
                      parse_alert, parse_details)
 from .replies import _AMENITIES, _DISTRICT_NAMES, format_listing
@@ -327,6 +328,13 @@ class RoleDesk:
         if view in {"realtor", "admin"}:
             data["mine"] = sum(1 for owner in self.market.owners().values() if owner == user_id)
             data["leads"] = self._lead_rows(user_id, view)
+            # Details of the viewer's own flats, so the editor starts from them: 4-digit id + 12 digits
+            # each (details.compact). Others' flats open with details unset; unchanged ones are kept.
+            owners = self.market.owners()
+            det = "".join(f"{int(l.id[2:]):04d}{compact_details(l.details)}" for l in self.instance.kb.all()
+                          if l.details and owners.get(l.id) == user_id and re.fullmatch(r"L-\d{1,4}", l.id))
+            if det:
+                data["det"] = det
             data["lead_counts"] = self.market.lead_counts(None if view == "admin" else user_id)
         if view == "realtor":
             data["agency"] = account.agency if account else ""
@@ -678,13 +686,25 @@ class RoleDesk:
                      f"{rooms}-комнатная квартира, {_DISTRICT_NAMES[district][1]}")
         if not check(title, self.instance.kb, self.instance.realtor_contact).ok or _PHONE.search(title):
             return tr("listing_unsafe", lang)
+        details = parse_details_of(action)
+        if details is None:
+            return tr("listing_bad", lang)
+        if not self._safe_about(details):
+            return tr("listing_unsafe", lang)
         numbers = [int(l.id[2:]) for l in self.instance.kb.all() if re.fullmatch(r"L-\d{1,6}", l.id)]
         listing = Listing(f"L-{max(numbers, default=0) + 1:03d}", title, district, rooms, float(area), rent,
-                          [a for a in dict.fromkeys(amenities) if isinstance(a, str) and a in _AMENITIES])
+                          [a for a in dict.fromkeys(amenities) if isinstance(a, str) and a in _AMENITIES],
+                          details=details)
         self.instance.kb.add(listing)
         if self.role(user_id) == "realtor":
             self.market.set_owner(listing.id, user_id)  # admins add to the shared stock
         return tr("listing_added", lang) + "\n\n" + format_listing(listing, lang)
+
+    def _safe_about(self, details: dict) -> bool:
+        """A description must pass the reply checker (no phones, owner names or payment demands)."""
+        about = details.get("about", "")
+        return not about or (check(about, self.instance.kb, self.instance.realtor_contact).ok
+                             and not _PHONE.search(about))
 
     def _edit_listing(self, action: dict, lang: str, user_id: str) -> str:
         """Change a listing's price, size, rooms, district, amenities, title or status from the panel."""
@@ -706,11 +726,16 @@ class RoleDesk:
         if title != listing.title and (not check(title, self.instance.kb, self.instance.realtor_contact).ok
                                        or _PHONE.search(title)):
             return tr("listing_unsafe", lang)
+        details = parse_details_of(action, keep=listing.details if isinstance(listing.details, dict) else {})
+        if details is None:
+            return tr("listing_bad", lang)
+        if details.get("about") != listing.details.get("about") and not self._safe_about(details):
+            return tr("listing_unsafe", lang)
         # Amenities the page cannot show (e.g. "gym") are kept as they were.
         kept = [a for a in listing.amenities if a not in AMENITY_BITS]
         chosen = [a for a in dict.fromkeys(amenities) if isinstance(a, str) and a in AMENITY_BITS]
         updated = replace(listing, district=district, rooms=rooms, area_m2=float(area), rent_usd=rent,
-                          amenities=kept + chosen, title=title, status=status)
+                          amenities=kept + chosen, title=title, status=status, details=details)
         if updated == listing:
             return tr("nothing", lang)
         self.instance.kb.add(updated)

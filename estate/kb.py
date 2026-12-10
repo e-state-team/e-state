@@ -27,6 +27,8 @@ class Listing:
     owner_phone: str = ""  # private: never shown to clients (F-12)
     status: str = "available"  # "available" | "taken"
     videos: list[str] = field(default_factory=list)  # appended for positional compatibility
+    # Optional floor, building, renovation, terms and description (see details.py); appended likewise.
+    details: dict = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "id", self.id.strip().upper())

@@ -81,6 +81,15 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 - `data/listings_demo.json`: 300 sample flats (150 new, varied by district,
   price, size, floor and amenities), made by `tools/make_demo_listings.py`. The
   demo bot now starts from it.
+- Realtors can describe each flat in more detail, all optional: floor and
+  number of floors, new or older building, renovation, deposit, whether
+  utilities are included, minimum term, who it suits, pets, and a short
+  description (checked for phone numbers like titles are). Clients see these
+  on the listing card as "Uy", "Shartlar" and "Izoh" lines.
+- The realtor's listing editor shows how the price compares with free flats of
+  the same district and size, and how many requests the flat has with the
+  average offer. Listings with open requests show the count in the list.
+- Sample flats come with floors, terms and descriptions.
 - The admin panel shows much more:
   - *E'tibor bering* (needs attention): requests nobody accepted for 30
     minutes and realtors waiting for approval;

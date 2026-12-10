@@ -208,6 +208,15 @@
   .seg.two-way button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
   .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); color: #fff; }
   .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  /* Listing details and market hints in the realtor's forms */
+  .dq { margin-top: 14px; }
+  .dq:first-child { margin-top: 0; }
+  .market { background: var(--surface2); border-radius: 10px; padding: 11px 12px; font-size: 13.5px; line-height: 1.45; margin-top: 14px; }
+  .market b { font-variant-numeric: tabular-nums; }
+  .market .up { color: var(--danger); }
+  .market .down { color: var(--accent); }
+  .market div + div { margin-top: 4px; }
+  .row .meta .req-n { color: var(--accent); font-weight: 600; }
   /* Admin figures */
   .attn { display: flex; flex-direction: column; gap: 8px; }
   .attn div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
@@ -262,7 +271,7 @@
   .offer-note { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
   .offer-note b { color: var(--text); }
   .offer-note b.down { color: var(--warn); }
-  textarea.field { resize: none; min-height: 70px; font-size: 14.5px; line-height: 1.35; }
+  textarea.field { font-family: inherit; resize: none; min-height: 70px; font-size: 14.5px; line-height: 1.35; }
   .deal-line { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
   .deal-line { gap: 4px 12px; }
   .deal-line span { color: var(--hint); }
@@ -390,6 +399,10 @@
       <section>
         <h2 data-t="amenities"></h2>
         <div class="tags" id="n-extras" role="group"></div>
+      </section>
+      <section>
+        <h2 data-t="detTitle"></h2>
+        <div id="n-details"></div>
       </section>
       <p class="note" data-t="newNote"></p>
     </div>
@@ -672,6 +685,56 @@
     yourOffer:["Taklifingiz", "Таклифингиз", "Ваше предложение"],
     budgetUpTo: ["byudjet ${n} gacha", "бюджет ${n} гача", "бюджет до ${n}"],
     backList: ["← E'lonlar", "← Эълонлар", "← Объявления"],
+    detTitle: ["Uy haqida batafsil", "Уй ҳақида батафсил", "Подробнее о квартире"],
+    detNote:  ["Hammasi ixtiyoriy. To'ldirilganlari mijozga e'lon kartasida ko'rinadi.",
+               "Ҳаммаси ихтиёрий. Тўлдирилганлари мижозга эълон карточкасида кўринади.",
+               "Всё необязательно. Заполненное клиент увидит в карточке объявления."],
+    floorL:   ["Qavat", "Қават", "Этаж"],
+    floorsL:  ["Uy necha qavatli", "Уй неча қаватли", "Этажей в доме"],
+    buildingL:["Bino", "Бино", "Дом"],
+    b_new:    ["Yangi bino", "Янги бино", "Новостройка"],
+    b_old:    ["Eski uy", "Эски уй", "Вторичка"],
+    repairL:  ["Ta'mir", "Таъмир", "Ремонт"],
+    r_euro:   ["Evro", "Евро", "Евроремонт"],
+    r_good:   ["Yaxshi", "Яхши", "Хороший"],
+    r_basic:  ["Oddiy", "Оддий", "Простой"],
+    depositL: ["Garov puli", "Гаров пули", "Залог"],
+    dep_0:    ["Garovsiz", "Гаровсиз", "Без залога"],
+    dep_n:    ["{n} oy", "{n} ой", "{n} мес."],
+    utilL:    ["Kommunal to'lov", "Коммунал тўлов", "Коммунальные"],
+    u_included: ["Narxga kiradi", "Нархга киради", "Включены"],
+    u_extra:  ["Alohida", "Алоҳида", "Отдельно"],
+    termL:    ["Eng kam muddat", "Энг кам муддат", "Минимальный срок"],
+    mt_1:     ["1 oy", "1 ой", "1 мес."],
+    mt_3:     ["3 oy", "3 ой", "3 мес."],
+    mt_6:     ["6 oy", "6 ой", "6 мес."],
+    mt_12:    ["1 yil", "1 йил", "1 год"],
+    tenantsL: ["Kimga beriladi", "Кимга берилади", "Кому сдаётся"],
+    tn_family:["Oilaga", "Оилага", "Семье"],
+    tn_students: ["Talabalarga", "Талабаларга", "Студентам"],
+    tn_any:   ["Hammaga", "Ҳаммага", "Всем"],
+    petsL:    ["Uy hayvoni", "Уй ҳайвони", "Животные"],
+    p_yes:    ["Mumkin", "Мумкин", "Можно"],
+    p_no:     ["Mumkin emas", "Мумкин эмас", "Нельзя"],
+    aboutL:   ["Uy haqida izoh", "Уй ҳақида изоҳ", "Описание"],
+    aboutPh:  ["Masalan: metroga 5 daqiqa, hovli tinch, yangi texnika. Telefon raqam yozmang.",
+               "Масалан: метрога 5 дақиқа, ҳовли тинч, янги техника. Телефон рақам ёзманг.",
+               "Например: 5 минут до метро, тихий двор, новая техника. Без номера телефона."],
+    aboutHas: ["Izoh bor. Yangisini yozing, o'chirish uchun \"-\" yozing.", "Изоҳ бор. Янгисини ёзинг, ўчириш учун \"-\" ёзинг.",
+               "Описание есть. Напишите новое или «-», чтобы удалить."],
+    mkTitle:  ["Bozor", "Бозор", "Рынок"],
+    mkSame:   ["{d}, {r} xona: {n} ta bo'sh e'lon, o'rtacha <b>${m}</b>.", "{d}, {r} хона: {n} та бўш эълон, ўртача <b>${m}</b>.",
+               "{d}, {r}-комн.: свободных {n}, типичная цена <b>${m}</b>."],
+    mkNone:   ["{d}da {r} xonali boshqa bo'sh e'lon yo'q — raqobat kam.", "{d}да {r} хонали бошқа бўш эълон йўқ — рақобат кам.",
+               "Других свободных {r}-комн. в районе {d} нет — конкуренции мало."],
+    mkUp:     ["Sizning narxingiz <b class=\"up\">{p}% qimmatroq</b>.", "Сизнинг нархингиз <b class=\"up\">{p}% қимматроқ</b>.",
+               "Ваша цена <b class=\"up\">на {p}% выше</b>."],
+    mkDown:   ["Sizning narxingiz <b class=\"down\">{p}% arzonroq</b>.", "Сизнинг нархингиз <b class=\"down\">{p}% арзонроқ</b>.",
+               "Ваша цена <b class=\"down\">на {p}% ниже</b>."],
+    mkEven:   ["Narxingiz bozor darajasida.", "Нархингиз бозор даражасида.", "Цена на уровне рынка."],
+    mkLeads:  ["Bu uyga <b>{n}</b> ta so'rov{o}.", "Бу уйга <b>{n}</b> та сўров{o}.", "Заявок на эту квартиру: <b>{n}</b>{o}."],
+    mkOffer:  [", o'rtacha taklif <b>{p}%</b>", ", ўртача таклиф <b>{p}%</b>", ", среднее предложение <b>{p}%</b>"],
+    reqN:     ["{n} so'rov", "{n} сўров", "{n} заявк."],
     statusField: ["Holati", "Ҳолати", "Статус"],
     titleEdit:["Yangi sarlavha (bo'sh qoldirsangiz o'zgarmaydi)", "Янги сарлавҳа (бўш қолдирсангиз ўзгармайди)",
                "Новый заголовок (оставьте пустым, чтобы не менять)"],
@@ -706,7 +769,7 @@
                   district: null, rooms: 2, budget: 500, extras: new Set(), alert: false, ctab: "search", shown: 15,
                   edit: null, req: null,
                   tab: "list", filter: "all", query: "", changes: new Map(),
-                  n: { district: null, rooms: 2, extras: new Set() } };
+                  n: { district: null, rooms: 2, extras: new Set(), det: {}, about: "" } };
   if (!data.lang) {
     const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "";
     if (/^(ru|be|kk|uk)/i.test(code)) state.lang = "ru";
@@ -1008,6 +1071,8 @@
     .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; while (row.length < 8) row.push(0); return row; }));
   const canChange = (row) => row[6] !== 2 || !!data.can_all;
   const leads = Array.isArray(data.leads) ? data.leads : [];
+  const leadsPer = new Map();
+  for (const l of leads) if (l[1] && ["new", "accepted", "called"].includes(l[4])) leadsPer.set(l[1], (leadsPer.get(l[1]) || 0) + 1);
   const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);
 
   function tiles(container, items) {
@@ -1054,6 +1119,7 @@
         state.n.extras.has(key) ? state.n.extras.delete(key) : state.n.extras.add(key); haptic(); renderRealtor(); });
       b.dataset.key = key; return b; }));
     pressed($("n-extras"), (b) => state.n.extras.has(b.dataset.key));
+    if (!$("n-details").contains(document.activeElement)) $("n-details").replaceChildren(detailsBlock(state.n, renderRealtor));
     renderRows();
     updateRealtorMain();
   }
@@ -1066,7 +1132,10 @@
     $("r-rows").replaceChildren(...(shown.length ? shown.map((r) => {
       const row = el("div", "row" + (state.changes.has(r[0]) ? " changed" : ""));
       const main = el("div", "main");
-      main.append(el("div", "id", r[6] === 1 ? `${r[0]} ★` : r[0]), el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · $${fmt(r[2])}`));
+      const meta = el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · $${fmt(r[2])}`);
+      const asked = leadsPer.get(r[0]);
+      if (asked) { meta.append(" · "); meta.append(el("span", "req-n", t("reqN", { n: asked }))); }
+      main.append(el("div", "id", r[6] === 1 ? `${r[0]} ★` : r[0]), meta);
       const free = isFree(r);
       if (canChange(r)) {
         row.classList.add("tap");
@@ -1087,13 +1156,96 @@
     }) : [el("div", "empty", t("nothingFound"))]));
   }
 
+  // ---- Listing details: floor, building, terms and a description (estate/details.py)
+  const DET_CODES = { building: ["new", "old"], repair: ["euro", "good", "basic"], utilities: ["included", "extra"],
+                      min_term: ["1", "3", "6", "12"], tenants: ["family", "students", "any"], pets: ["yes", "no"] };
+  const detById = new Map();
+  for (let i = 0; typeof data.det === "string" && i + 16 <= data.det.length; i += 16) {
+    const c = data.det.slice(i, i + 16), d = {}, n = (a, b) => parseInt(c.slice(a, b), 10);
+    if (n(4, 6)) d.floor = n(4, 6);
+    if (n(6, 8)) d.floors = n(6, 8);
+    [["building", 8], ["repair", 9], ["utilities", 11], ["min_term", 12], ["tenants", 13], ["pets", 14]].forEach(([k, at]) => {
+      const v = n(at, at + 1); if (v) d[k] = DET_CODES[k][v - 1]; });
+    if (n(10, 11)) d.deposit = n(10, 11) - 1;
+    d.hasAbout = c[15] === "1";
+    detById.set(`L-${String(n(0, 4)).padStart(3, "0")}`, d);
+  }
+  // The form for both the new-listing tab and the editor; `rerender` redraws after a tap.
+  function detailsBlock(o, rerender) {
+    const wrap = el("div");
+    const q = (label, ...children) => { const d = el("div", "dq"); d.append(el("label", "lab", label), ...children); return d; };
+    const num = (key, label) => {
+      const box = el("div"), input = el("input", "field");
+      input.type = "number"; input.inputMode = "numeric"; input.min = 1; input.max = 60; input.value = o.det[key] || "";
+      input.oninput = () => { const v = parseInt(input.value, 10); if (v >= 1 && v <= 60) o.det[key] = v; else delete o.det[key]; updateRealtorMain(); };
+      box.append(el("label", "lab", label), input); return box;
+    };
+    const floors = el("div", "two"); floors.append(num("floor", t("floorL")), num("floors", t("floorsL")));
+    const pick = (key, options) => {
+      const box = el("div", "tags");
+      for (const [value, label] of options) {
+        const b = button("chip", label, () => { o.det[key] === value ? delete o.det[key] : (o.det[key] = value); haptic(); rerender(); });
+        b.setAttribute("aria-pressed", String(o.det[key] === value)); box.append(b);
+      }
+      return box;
+    };
+    const about = el("textarea", "field"); about.rows = 3; about.maxLength = 300; about.value = o.about;
+    about.placeholder = o.det.hasAbout ? t("aboutHas") : t("aboutPh");
+    about.oninput = () => { o.about = about.value; updateRealtorMain(); };
+    wrap.append(el("p", "sub-hint", t("detNote")), floors,
+      q(t("buildingL"), pick("building", [["new", t("b_new")], ["old", t("b_old")]])),
+      q(t("repairL"), pick("repair", [["euro", t("r_euro")], ["good", t("r_good")], ["basic", t("r_basic")]])),
+      q(t("depositL"), pick("deposit", [[0, t("dep_0")], [1, t("dep_n", { n: 1 })], [2, t("dep_n", { n: 2 })], [3, t("dep_n", { n: 3 })]])),
+      q(t("utilL"), pick("utilities", [["included", t("u_included")], ["extra", t("u_extra")]])),
+      q(t("termL"), pick("min_term", ["1", "3", "6", "12"].map((k) => [k, t("mt_" + k)]))),
+      q(t("tenantsL"), pick("tenants", [["family", t("tn_family")], ["students", t("tn_students")], ["any", t("tn_any")]])),
+      q(t("petsL"), pick("pets", [["yes", t("p_yes")], ["no", t("p_no")]])),
+      q(t("aboutL"), about));
+    wrap.firstChild.style.margin = "0 0 12px";
+    return wrap;
+  }
+  // Only what changed goes to the bot (null clears a value), so unknown details are never wiped.
+  function detailsDiff(now, before) {
+    const out = {};
+    for (const k of ["floor", "floors", "building", "repair", "deposit", "utilities", "min_term", "tenants", "pets"]) {
+      if (now[k] !== before[k]) out[k] = now[k] === undefined ? null : now[k];
+    }
+    return out;
+  }
+  const detailsOk = (d) => !(d.floor && d.floors && d.floor > d.floors);
+
+  // How this flat compares with free flats of the same district and size, and what clients offered.
+  function marketBox(e) {
+    const box = el("div", "market");
+    const di = DISTRICTS.findIndex((n) => n[0] === e.district);
+    const same = listings.filter((r) => r[0] !== e.id && r[1] === 1 && r[5] === di && r[3] === e.rooms).map((r) => r[2]).sort((a, b) => a - b);
+    const lines = [];
+    if (di >= 0) {
+      if (same.length) {
+        const m = same[Math.floor(same.length / 2)], pct = Math.round((e.rent - m) * 100 / m);
+        lines.push(t("mkSame", { d: dname(di), r: e.rooms, n: same.length, m: fmt(m) }) + " " +
+                   (Math.abs(pct) < 3 ? t("mkEven") : t(pct > 0 ? "mkUp" : "mkDown", { p: Math.abs(pct) })));
+      } else lines.push(t("mkNone", { d: dname(di), r: e.rooms }));
+    }
+    const mine = leads.filter((l) => l[1] === e.id);
+    if (mine.length) {
+      const row = listings.find((r) => r[0] === e.id);
+      const pcts = mine.filter((l) => l[8] && !l[9] && row && row[2]).map((l) => (l[8] - row[2]) * 100 / row[2]);
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
+      lines.push(t("mkLeads", { n: mine.length, o: avg === null ? "" : t("mkOffer", { p: `${avg > 0 ? "+" : ""}${avg}` }) }));
+    }
+    box.innerHTML = lines.map((x) => `<div>${x}</div>`).join("");
+    return lines.length ? box : null;
+  }
+
   // ---- Editing one listing
   function openEdit(r) {
     const [id, free, rent, rooms, area, d, owner, bits] = r;
     const extras = new Set(EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => e[0]));
     const base = { id, owner, district: DISTRICTS[d] ? DISTRICTS[d][0] : null, rooms, area, rent,
                    status: free === 1 ? "available" : "taken", extras };
-    state.edit = { ...base, extras: new Set(extras), title: "", base };
+    const det = { ...(detById.get(id) || {}) };
+    state.edit = { ...base, extras: new Set(extras), title: "", base, det, detBase: { ...det }, about: "" };
     haptic(); window.scrollTo(0, 0); renderRealtor(); syncBack();
   }
   function closeEdit() { state.edit = null; haptic(); renderRealtor(); syncBack(); }
@@ -1107,9 +1259,11 @@
     const e = state.edit, b = e.base;
     const same = e.district === b.district && e.rooms === b.rooms && e.area === b.area && e.rent === b.rent
       && e.status === b.status && !e.title.trim() && e.extras.size === b.extras.size && [...e.extras].every((x) => b.extras.has(x));
-    const ok = e.district && e.area >= 10 && e.area <= 1000 && e.rent >= 50 && e.rent <= 20000;
-    return same || !ok ? null : { type: "edit", id: e.id, district: e.district, rooms: e.rooms, area: e.area, rent: e.rent,
-      status: e.status, amenities: [...e.extras], title: e.title.trim() };
+    const diff = detailsDiff(e.det, e.detBase);
+    if (e.about.trim()) diff.about = e.about.trim();
+    const ok = e.district && e.area >= 10 && e.area <= 1000 && e.rent >= 50 && e.rent <= 20000 && detailsOk(e.det);
+    return (same && !Object.keys(diff).length) || !ok ? null : { type: "edit", id: e.id, district: e.district, rooms: e.rooms,
+      area: e.area, rent: e.rent, status: e.status, amenities: [...e.extras], title: e.title.trim(), ...diff };
   }
   function renderEdit() {
     const e = state.edit;
@@ -1151,8 +1305,11 @@
     const leadBox = el("div");
     leadBox.append(...(own.length ? own.map((l) => leadCard(l, !data.can_all)) : [el("div", "empty", t("noListingLeads"))]));
     const first = el("div"); first.append(el("label", "lab", t("statusField")), status);
-    box.replaceChildren(back, first, sizes, block(t("rooms"), rooms), block(t("district"), districts),
-                        block(t("amenities"), extras), block(t("titleField"), title), block(t("listingLeads"), leadBox));
+    const market = marketBox(e);
+    const det = el("div"); det.style.marginTop = "22px";
+    det.append(el("h2", "", t("detTitle")), detailsBlock(e, renderEdit));
+    box.replaceChildren(...[back, first, market, sizes, block(t("rooms"), rooms), block(t("district"), districts),
+                        block(t("amenities"), extras), block(t("titleField"), title), det, block(t("listingLeads"), leadBox)].filter(Boolean));
     sizes.style.marginTop = "16px";
     updateRealtorMain();
   }
@@ -1176,9 +1333,12 @@
 
   function newListing() {
     const area = parseInt($("n-area").value, 10), rent = parseInt($("n-rent").value, 10);
-    const ok = state.n.district && area >= 10 && area <= 1000 && rent >= 50 && rent <= 20000;
+    const ok = state.n.district && area >= 10 && area <= 1000 && rent >= 50 && rent <= 20000 && detailsOk(state.n.det);
+    const det = detailsDiff(state.n.det, {});
+    for (const k of Object.keys(det)) if (det[k] === null) delete det[k];
+    if (state.n.about.trim()) det.about = state.n.about.trim();
     return ok ? { type: "listing", district: state.n.district, rooms: state.n.rooms, area, rent,
-                  title: $("n-title").value.trim(), amenities: [...state.n.extras] } : null;
+                  title: $("n-title").value.trim(), amenities: [...state.n.extras], ...det } : null;
   }
 
   const ago = (m) => (m < 60 ? t("ago", { n: m }) : m < 1440 ? t("agoH", { n: Math.floor(m / 60) }) : t("agoD", { n: Math.floor(m / 1440) }));

@@ -18,7 +18,19 @@
   "post_url": "https://t.me/c/4496013481/3",
   "owner_name": "Dilshod",
   "owner_phone": "+998901112233",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-002",
@@ -38,7 +50,19 @@
   "post_url": "https://t.me/c/4496013481/4",
   "owner_name": "Gulnora",
   "owner_phone": "+998935554433",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-003",
@@ -60,7 +84,19 @@
   "post_url": "https://t.me/c/4496013481/5",
   "owner_name": "Rustam",
   "owner_phone": "+998977778899",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-004",
@@ -79,7 +115,19 @@
   "post_url": "https://t.me/c/4496013481/6",
   "owner_name": "Sevara",
   "owner_phone": "+998998887766",
-  "status": "taken"
+  "status": "taken",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-005",
@@ -98,7 +146,19 @@
   "post_url": "https://t.me/c/4496013481/7",
   "owner_name": "Bekzod",
   "owner_phone": "+998946665544",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-006",
@@ -118,7 +178,19 @@
   "post_url": "https://t.me/c/4496013481/8",
   "owner_name": "Kamola",
   "owner_phone": "+998903332211",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-007",
@@ -134,7 +206,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000007",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-008",
@@ -152,7 +236,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000008",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-009",
@@ -172,7 +268,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000009",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-010",
@@ -188,7 +296,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000010",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-011",
@@ -206,7 +326,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000011",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-012",
@@ -226,7 +358,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000012",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-013",
@@ -242,7 +386,18 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000013",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-014",
@@ -260,7 +415,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000014",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-015",
@@ -280,7 +447,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000015",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-016",
@@ -296,7 +475,18 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000016",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-017",
@@ -314,7 +504,18 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000017",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-018",
@@ -334,7 +535,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000018",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-019",
@@ -350,7 +563,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000019",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-020",
@@ -368,7 +593,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000020",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-021",
@@ -388,7 +625,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000021",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-022",
@@ -404,7 +653,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000022",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-023",
@@ -422,7 +683,18 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000023",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-024",
@@ -442,7 +714,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000024",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-025",
@@ -458,7 +742,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000025",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-026",
@@ -476,7 +772,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000026",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-027",
@@ -496,7 +804,18 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000027",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-028",
@@ -512,7 +831,18 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000028",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no"
+  }
  },
  {
   "id": "L-029",
@@ -530,7 +860,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000029",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-030",
@@ -550,7 +892,18 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000030",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-031",
@@ -566,7 +919,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000031",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-032",
@@ -584,7 +949,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000032",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-033",
@@ -604,7 +981,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000033",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-034",
@@ -620,7 +1009,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000034",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-035",
@@ -638,7 +1039,18 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000035",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-036",
@@ -658,7 +1070,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000036",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-037",
@@ -674,7 +1098,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000037",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-038",
@@ -692,7 +1128,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000038",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-039",
@@ -712,7 +1160,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000039",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-040",
@@ -728,7 +1188,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000040",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-041",
@@ -746,7 +1218,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000041",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-042",
@@ -766,7 +1250,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000042",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-043",
@@ -782,7 +1278,18 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000043",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-044",
@@ -800,7 +1307,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000044",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-045",
@@ -820,7 +1339,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000045",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-046",
@@ -836,7 +1367,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000046",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-047",
@@ -854,7 +1397,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000047",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-048",
@@ -874,7 +1429,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000048",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-049",
@@ -890,7 +1457,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000049",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-050",
@@ -908,7 +1487,18 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000050",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-051",
@@ -928,7 +1518,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000051",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-052",
@@ -944,7 +1546,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000052",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-053",
@@ -962,7 +1576,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000053",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-054",
@@ -982,7 +1608,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000054",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-055",
@@ -998,7 +1636,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000055",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-056",
@@ -1016,7 +1666,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000056",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-057",
@@ -1036,7 +1698,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000057",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-058",
@@ -1052,7 +1726,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000058",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-059",
@@ -1070,7 +1756,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000059",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-060",
@@ -1090,7 +1788,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000060",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-061",
@@ -1106,7 +1816,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000061",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-062",
@@ -1124,7 +1846,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000062",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-063",
@@ -1144,7 +1878,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000063",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-064",
@@ -1160,7 +1906,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000064",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-065",
@@ -1178,7 +1936,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000065",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-066",
@@ -1198,7 +1968,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000066",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-067",
@@ -1214,7 +1996,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000067",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-068",
@@ -1232,7 +2026,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000068",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-069",
@@ -1252,7 +2058,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000069",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-070",
@@ -1268,7 +2086,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000070",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-071",
@@ -1286,7 +2116,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000071",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-072",
@@ -1306,7 +2148,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000072",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-073",
@@ -1322,7 +2176,18 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000073",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-074",
@@ -1340,7 +2205,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000074",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-075",
@@ -1360,7 +2237,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000075",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-076",
@@ -1376,7 +2265,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000076",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-077",
@@ -1394,7 +2295,18 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000077",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-078",
@@ -1414,7 +2326,18 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000078",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-079",
@@ -1430,7 +2353,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000079",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-080",
@@ -1448,7 +2383,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000080",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-081",
@@ -1468,7 +2415,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000081",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-082",
@@ -1484,7 +2443,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000082",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-083",
@@ -1502,7 +2473,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000083",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-084",
@@ -1522,7 +2505,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000084",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-085",
@@ -1538,7 +2533,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000085",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-086",
@@ -1556,7 +2563,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000086",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-087",
@@ -1576,7 +2595,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000087",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-088",
@@ -1592,7 +2623,18 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000088",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no"
+  }
  },
  {
   "id": "L-089",
@@ -1610,7 +2652,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000089",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-090",
@@ -1630,7 +2684,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000090",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-091",
@@ -1646,7 +2712,18 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000091",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-092",
@@ -1664,7 +2741,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000092",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-093",
@@ -1684,7 +2773,18 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000093",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-094",
@@ -1700,7 +2800,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000094",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-095",
@@ -1718,7 +2830,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000095",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-096",
@@ -1738,7 +2862,18 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000096",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-097",
@@ -1754,7 +2889,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000097",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-098",
@@ -1772,7 +2919,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000098",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-099",
@@ -1792,7 +2951,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000099",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-100",
@@ -1808,7 +2979,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000100",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-101",
@@ -1826,7 +3009,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000101",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 14,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-102",
@@ -1846,7 +3041,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000102",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-103",
@@ -1862,7 +3069,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000103",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-104",
@@ -1880,7 +3099,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000104",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-105",
@@ -1900,7 +3131,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000105",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-106",
@@ -1916,7 +3159,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000106",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-107",
@@ -1934,7 +3189,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000107",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-108",
@@ -1954,7 +3221,18 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000108",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-109",
@@ -1970,7 +3248,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000109",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-110",
@@ -1988,7 +3278,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000110",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-111",
@@ -2008,7 +3310,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000111",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-112",
@@ -2024,7 +3338,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000112",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-113",
@@ -2042,7 +3368,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000113",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-114",
@@ -2062,7 +3400,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000114",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-115",
@@ -2078,7 +3428,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000115",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 16,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-116",
@@ -2096,7 +3458,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000116",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-117",
@@ -2116,7 +3490,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000117",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-118",
@@ -2132,7 +3518,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000118",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-119",
@@ -2150,7 +3548,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000119",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-120",
@@ -2170,7 +3580,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000120",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-121",
@@ -2186,7 +3608,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000121",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-122",
@@ -2204,7 +3638,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000122",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-123",
@@ -2224,7 +3670,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000123",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-124",
@@ -2240,7 +3698,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000124",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-125",
@@ -2258,7 +3728,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000125",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-126",
@@ -2278,7 +3760,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000126",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-127",
@@ -2294,7 +3788,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000127",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-128",
@@ -2312,7 +3818,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000128",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-129",
@@ -2332,7 +3850,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000129",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-130",
@@ -2348,7 +3878,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000130",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-131",
@@ -2366,7 +3908,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000131",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-132",
@@ -2386,7 +3940,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000132",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-133",
@@ -2402,7 +3968,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000133",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-134",
@@ -2420,7 +3998,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000134",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-135",
@@ -2440,7 +4030,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000135",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-136",
@@ -2456,7 +4058,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000136",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-137",
@@ -2474,7 +4088,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000137",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-138",
@@ -2494,7 +4120,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000138",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-139",
@@ -2510,7 +4148,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000139",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-140",
@@ -2528,7 +4178,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000140",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-141",
@@ -2548,7 +4210,19 @@
   "post_url": "",
   "owner_name": "Malika",
   "owner_phone": "+998900000141",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-142",
@@ -2564,7 +4238,19 @@
   "post_url": "",
   "owner_name": "Jasur",
   "owner_phone": "+998900000142",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-143",
@@ -2582,7 +4268,19 @@
   "post_url": "",
   "owner_name": "Nodira",
   "owner_phone": "+998900000143",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-144",
@@ -2602,7 +4300,19 @@
   "post_url": "",
   "owner_name": "Sardor",
   "owner_phone": "+998900000144",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-145",
@@ -2618,7 +4328,19 @@
   "post_url": "",
   "owner_name": "Zarina",
   "owner_phone": "+998900000145",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-146",
@@ -2636,7 +4358,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000146",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-147",
@@ -2656,7 +4390,19 @@
   "post_url": "",
   "owner_name": "Feruza",
   "owner_phone": "+998900000147",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-148",
@@ -2672,7 +4418,19 @@
   "post_url": "",
   "owner_name": "Shoxrux",
   "owner_phone": "+998900000148",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-149",
@@ -2690,7 +4448,19 @@
   "post_url": "",
   "owner_name": "Lola",
   "owner_phone": "+998900000149",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-150",
@@ -2710,7 +4480,19 @@
   "post_url": "",
   "owner_name": "Aziz",
   "owner_phone": "+998900000150",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-151",
@@ -2730,7 +4512,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000151",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-152",
@@ -2746,7 +4540,18 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000152",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-153",
@@ -2766,7 +4571,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000153",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-154",
@@ -2787,7 +4604,19 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000154",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 11,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-155",
@@ -2807,7 +4636,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000155",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-156",
@@ -2828,7 +4669,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000156",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-157",
@@ -2842,7 +4695,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000157",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-158",
@@ -2860,7 +4725,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000158",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-159",
@@ -2876,7 +4753,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000159",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 16,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-160",
@@ -2896,7 +4785,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000160",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-161",
@@ -2912,7 +4813,19 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000161",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-162",
@@ -2932,7 +4845,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000162",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-163",
@@ -2949,7 +4874,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000163",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-164",
@@ -2969,7 +4906,18 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000164",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-165",
@@ -2988,7 +4936,19 @@
   "post_url": "",
   "owner_name": "Madina",
   "owner_phone": "+998900000165",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-166",
@@ -3008,7 +4968,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000166",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-167",
@@ -3029,7 +5001,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000167",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-168",
@@ -3045,7 +5029,18 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000168",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no"
+  }
  },
  {
   "id": "L-169",
@@ -3066,7 +5061,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000169",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-170",
@@ -3085,7 +5092,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000170",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-171",
@@ -3101,7 +5120,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000171",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-172",
@@ -3120,7 +5151,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000172",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-173",
@@ -3141,7 +5184,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000173",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-174",
@@ -3157,7 +5212,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000174",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-175",
@@ -3171,7 +5238,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000175",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-176",
@@ -3191,7 +5270,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000176",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-177",
@@ -3210,7 +5301,18 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000177",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-178",
@@ -3226,7 +5328,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000178",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-179",
@@ -3247,7 +5361,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000179",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-180",
@@ -3267,7 +5393,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000180",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-181",
@@ -3284,7 +5422,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000181",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-182",
@@ -3306,7 +5456,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000182",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-183",
@@ -3325,7 +5487,19 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000183",
-  "status": "taken"
+  "status": "taken",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-184",
@@ -3346,7 +5520,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000184",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-185",
@@ -3366,7 +5552,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000185",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-186",
@@ -3385,7 +5583,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000186",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-187",
@@ -3405,7 +5615,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000187",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-188",
@@ -3421,7 +5643,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000188",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-189",
@@ -3442,7 +5676,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000189",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-190",
@@ -3458,7 +5704,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000190",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-191",
@@ -3476,7 +5734,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000191",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-192",
@@ -3496,7 +5766,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000192",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-193",
@@ -3516,7 +5798,19 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000193",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-194",
@@ -3536,7 +5830,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000194",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-195",
@@ -3554,7 +5860,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000195",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-196",
@@ -3573,7 +5891,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000196",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-197",
@@ -3594,7 +5924,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000197",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-198",
@@ -3610,7 +5952,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000198",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-199",
@@ -3629,7 +5983,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000199",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-200",
@@ -3648,7 +6014,18 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000200",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-201",
@@ -3667,7 +6044,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000201",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-202",
@@ -3687,7 +6076,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000202",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-203",
@@ -3708,7 +6109,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000203",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-204",
@@ -3728,7 +6141,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000204",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-205",
@@ -3748,7 +6173,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000205",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-206",
@@ -3762,7 +6199,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000206",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-207",
@@ -3782,7 +6231,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000207",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-208",
@@ -3802,7 +6263,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000208",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-209",
@@ -3822,7 +6295,18 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000209",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-210",
@@ -3842,7 +6326,18 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000210",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-211",
@@ -3859,7 +6354,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000211",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-212",
@@ -3876,7 +6383,18 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000212",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-213",
@@ -3897,7 +6415,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000213",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-214",
@@ -3915,7 +6445,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000214",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-215",
@@ -3936,7 +6478,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000215",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-216",
@@ -3957,7 +6511,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000216",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-217",
@@ -3973,7 +6539,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000217",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-218",
@@ -3992,7 +6570,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000218",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-219",
@@ -4013,7 +6603,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000219",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 14,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-220",
@@ -4029,7 +6631,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000220",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-221",
@@ -4047,7 +6661,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000221",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-222",
@@ -4067,7 +6693,18 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000222",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no"
+  }
  },
  {
   "id": "L-223",
@@ -4088,7 +6725,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000223",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-224",
@@ -4107,7 +6756,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000224",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-225",
@@ -4124,7 +6785,19 @@
   "post_url": "",
   "owner_name": "Madina",
   "owner_phone": "+998900000225",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-226",
@@ -4145,7 +6818,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000226",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 11,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-227",
@@ -4159,7 +6844,18 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000227",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-228",
@@ -4175,7 +6871,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000228",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 15,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-229",
@@ -4195,7 +6903,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000229",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-230",
@@ -4214,7 +6934,19 @@
   "post_url": "",
   "owner_name": "Madina",
   "owner_phone": "+998900000230",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-231",
@@ -4235,7 +6967,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000231",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-232",
@@ -4256,7 +7000,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000232",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-233",
@@ -4272,7 +7028,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000233",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-234",
@@ -4292,7 +7060,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000234",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-235",
@@ -4313,7 +7093,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000235",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-236",
@@ -4331,7 +7123,18 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000236",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-237",
@@ -4352,7 +7155,19 @@
   "post_url": "",
   "owner_name": "Barno",
   "owner_phone": "+998900000237",
-  "status": "taken"
+  "status": "taken",
+  "details": {
+   "floor": 11,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-238",
@@ -4370,7 +7185,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000238",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-239",
@@ -4391,7 +7218,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000239",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-240",
@@ -4412,7 +7251,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000240",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-241",
@@ -4432,7 +7283,19 @@
   "post_url": "",
   "owner_name": "Otabek",
   "owner_phone": "+998900000241",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-242",
@@ -4446,7 +7309,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000242",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-243",
@@ -4467,7 +7342,19 @@
   "post_url": "",
   "owner_name": "Sevara",
   "owner_phone": "+998900000243",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-244",
@@ -4483,7 +7370,18 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000244",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-245",
@@ -4499,7 +7397,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000245",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-246",
@@ -4520,7 +7430,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000246",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-247",
@@ -4540,7 +7462,19 @@
   "post_url": "",
   "owner_name": "Madina",
   "owner_phone": "+998900000247",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-248",
@@ -4561,7 +7495,18 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000248",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-249",
@@ -4577,7 +7522,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000249",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-250",
@@ -4591,7 +7548,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000250",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-251",
@@ -4610,7 +7579,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000251",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-252",
@@ -4630,7 +7611,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000252",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-253",
@@ -4651,7 +7644,18 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000253",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes"
+  }
  },
  {
   "id": "L-254",
@@ -4671,7 +7675,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000254",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-255",
@@ -4692,7 +7708,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000255",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 12,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-256",
@@ -4713,7 +7741,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000256",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-257",
@@ -4733,7 +7773,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000257",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-258",
@@ -4754,7 +7806,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000258",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-259",
@@ -4770,7 +7834,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000259",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-260",
@@ -4790,7 +7866,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000260",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-261",
@@ -4811,7 +7899,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000261",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 6,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-262",
@@ -4831,7 +7931,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000262",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-263",
@@ -4848,7 +7960,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000263",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-264",
@@ -4865,7 +7989,19 @@
   "post_url": "",
   "owner_name": "Zilola",
   "owner_phone": "+998900000264",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-265",
@@ -4882,7 +8018,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000265",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-266",
@@ -4901,7 +8049,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000266",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-267",
@@ -4921,7 +8081,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000267",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 11,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-268",
@@ -4942,7 +8114,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000268",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-269",
@@ -4959,7 +8143,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000269",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-270",
@@ -4978,7 +8174,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000270",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-271",
@@ -4999,7 +8207,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000271",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-272",
@@ -5018,7 +8238,19 @@
   "post_url": "",
   "owner_name": "Madina",
   "owner_phone": "+998900000272",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-273",
@@ -5034,7 +8266,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000273",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 12,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-274",
@@ -5051,7 +8295,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000274",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 11,
+   "floors": 12,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-275",
@@ -5072,7 +8328,19 @@
   "post_url": "",
   "owner_name": "Nigora",
   "owner_phone": "+998900000275",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-276",
@@ -5088,7 +8356,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000276",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 4,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Oynalar hovliga qaragan, tinch. Hovlida bolalar maydonchasi bor."
+  }
  },
  {
   "id": "L-277",
@@ -5104,7 +8384,19 @@
   "post_url": "",
   "owner_name": "Farrux",
   "owner_phone": "+998900000277",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 10,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-278",
@@ -5120,7 +8412,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000278",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Metroga 5 daqiqa piyoda, yonida supermarket va dorixona bor."
+  }
  },
  {
   "id": "L-279",
@@ -5136,7 +8440,18 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000279",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no"
+  }
  },
  {
   "id": "L-280",
@@ -5157,7 +8472,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000280",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "students",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-281",
@@ -5178,7 +8505,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000281",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-282",
@@ -5199,7 +8538,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000282",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 16,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-283",
@@ -5218,7 +8569,19 @@
   "post_url": "",
   "owner_name": "Dilnoza",
   "owner_phone": "+998900000283",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-284",
@@ -5239,7 +8602,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000284",
-  "status": "taken"
+  "status": "taken",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-285",
@@ -5255,7 +8630,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000285",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 9,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-286",
@@ -5271,7 +8658,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000286",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 16,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-287",
@@ -5291,7 +8690,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000287",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-288",
@@ -5310,7 +8721,19 @@
   "post_url": "",
   "owner_name": "Nodirbek",
   "owner_phone": "+998900000288",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 4,
+   "building": "old",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-289",
@@ -5331,7 +8754,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000289",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 4,
+   "floors": 5,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "family",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-290",
@@ -5351,7 +8786,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000290",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 8,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-291",
@@ -5372,7 +8819,19 @@
   "post_url": "",
   "owner_name": "Rustam",
   "owner_phone": "+998900000291",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 9,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-292",
@@ -5391,7 +8850,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000292",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 9,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Uy issiq, isitish markaziy. Qishda ham qulay."
+  }
  },
  {
   "id": "L-293",
@@ -5407,7 +8878,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000293",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 11,
+   "floors": 16,
+   "building": "new",
+   "repair": "good",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "family",
+   "pets": "yes",
+   "about": "Тихий двор, вежливые соседи. Хозяин живёт в другом районе."
+  }
  },
  {
   "id": "L-294",
@@ -5421,7 +8904,19 @@
   "post_url": "",
   "owner_name": "Gulnora",
   "owner_phone": "+998900000294",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "old",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "students",
+   "pets": "no",
+   "about": "Mebel to'liq, faqat kiyimingiz bilan kirib yashaysiz."
+  }
  },
  {
   "id": "L-295",
@@ -5437,7 +8932,19 @@
   "post_url": "",
   "owner_name": "Javlon",
   "owner_phone": "+998900000295",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 1,
+   "floors": 4,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 0,
+   "utilities": "included",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-296",
@@ -5457,7 +8964,19 @@
   "post_url": "",
   "owner_name": "Kamola",
   "owner_phone": "+998900000296",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 7,
+   "floors": 12,
+   "building": "new",
+   "repair": "good",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Квартира светлая, окна на юг. Рядом остановка и парк."
+  }
  },
  {
   "id": "L-297",
@@ -5476,7 +8995,19 @@
   "post_url": "",
   "owner_name": "Sherzod",
   "owner_phone": "+998900000297",
-  "status": "taken"
+  "status": "taken",
+  "details": {
+   "floor": 3,
+   "floors": 5,
+   "building": "new",
+   "repair": "basic",
+   "deposit": 2,
+   "utilities": "extra",
+   "min_term": "3",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Yangi texnika: muzlatgich, kir yuvish mashinasi, konditsioner."
+  }
  },
  {
   "id": "L-298",
@@ -5493,7 +9024,19 @@
   "post_url": "",
   "owner_name": "Bekzod",
   "owner_phone": "+998900000298",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 5,
+   "floors": 9,
+   "building": "new",
+   "repair": "good",
+   "deposit": 0,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "yes",
+   "about": "Avtoturargoh hovlida, kechasi qo'riqlanadi."
+  }
  },
  {
   "id": "L-299",
@@ -5514,7 +9057,19 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000299",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 3,
+   "floors": 4,
+   "building": "old",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "included",
+   "min_term": "12",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  },
  {
   "id": "L-300",
@@ -5535,6 +9090,18 @@
   "post_url": "",
   "owner_name": "Dilshod",
   "owner_phone": "+998900000300",
-  "status": "available"
+  "status": "available",
+  "details": {
+   "floor": 2,
+   "floors": 16,
+   "building": "new",
+   "repair": "euro",
+   "deposit": 1,
+   "utilities": "extra",
+   "min_term": "6",
+   "tenants": "any",
+   "pets": "no",
+   "about": "Maktab va bog'cha yaqin, oilalar uchun qulay hudud."
+  }
  }
 ]

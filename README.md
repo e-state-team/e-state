@@ -162,6 +162,11 @@ every run). The Mini App link packs each flat into about 11 characters, so about
   cheapest first (no district chosen means every district). "👀 Ko'rmoqchiman"
   sends the viewing request like the chat does. The **📋 So'rovlarim** tab shows
   the client's requests with their status and their saved searches.
+- *Listing details.* In "Yangi e'lon" and in the listing editor a realtor can
+  add floor, building, renovation, deposit, utilities, minimum term, tenants,
+  pets and a description (up to 300 characters, no phone numbers). Only filled
+  fields appear on the client's card. The editor also compares the price with
+  similar free flats and sums up the flat's requests and offers.
 - *Admin panel.* Besides approvals, realtors and clients it shows what needs
   attention (requests waiting over 30 minutes, realtors to approve), the request
   funnel with deal share, response time and offers against listed prices, a
