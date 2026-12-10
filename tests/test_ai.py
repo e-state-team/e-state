@@ -103,8 +103,8 @@ class StubResponder:
     def __init__(self, result):
         self.result, self.calls = result, 0
 
-    def draft(self, listings, history, message, lang):
-        self.lang = lang
+    def draft(self, listings, history, message, lang, stock_size=None):
+        self.lang, self.listings, self.stock_size = lang, listings, stock_size
         self.calls += 1
         if isinstance(self.result, Exception):
             raise self.result

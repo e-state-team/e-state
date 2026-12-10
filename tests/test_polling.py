@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import ssl
 import tempfile
 from pathlib import Path
@@ -257,7 +258,12 @@ class DemoFlowTest(unittest.TestCase):
     def test_realtor_version_command_shows_the_running_version(self):
         reply = self.say("/version", sender=REALTOR)[0]
         self.assertTrue(reply.startswith(f"E-state v{__version__}\n\nv{__version__} ("))
-        self.assertIn("v1.1.0 (", reply)
+        # The two newest released versions, whatever they are, and not the third.
+        released = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", (Path(__file__).resolve().parent.parent
+                                                              / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(released[0], __version__)
+        self.assertIn(f"v{released[1]} (", reply)
+        self.assertNotIn(f"v{released[2]} (", reply)
         self.assertNotIn("`", reply)
         self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
 

@@ -3,4 +3,4 @@
 Requirement IDs (F-xx, N-xx) refer to the team F1 SRD v2.0.
 """
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"

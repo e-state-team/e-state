@@ -21,6 +21,21 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 
 ### Security
 
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- AI replies now use a retrieval (RAG) step: when a realtor has more than 15
+  free listings, the model gets only the 15 that best fit the conversation
+  (places already named in the chat first, then the closest district, rooms,
+  budget and amenity fits), so prompts stay small as the stock grows. Realtors
+  with 15 or fewer free listings see no change (F-02, F-03).
+
+### Changed
+
+- The AI prompt now says whether the listed places are the realtor's whole
+  stock or only the best fits out of a larger number (F-02).
+
 ## [1.2.0] - 2026-12-04
 
 ### Added
@@ -92,7 +107,8 @@ Tashkent realtors.
 - Privacy, payment and availability checks run independently of reply
   generation, with a checked safe fallback (F-06, F-07, F-10, F-11, F-12).
 
-[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/e-state-team/e-state/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/e-state-team/e-state/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/e-state-team/e-state/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/e-state-team/e-state/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/e-state-team/e-state/compare/v1.0.0...v1.0.1

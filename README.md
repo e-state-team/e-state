@@ -14,6 +14,7 @@ CS363 Software Project Management, team **F1**. Requirement IDs refer to SRD v2.
 | Tenant-scoped listings/history, restart persistence and control updates | `instances`, `storage` | N-02 |
 | Official Telegram Bot API and Instagram Messaging API adapters | `connectors` | F-02, N-03 |
 | Stateful criteria extraction and up to three matching cards | `extract`, `matcher`, `service` | F-02, F-03 |
+| Listing retrieval (RAG) for model-written replies | `retrieval`, `ai`, `agent` | F-02, F-03 |
 | Individual listing photos/videos, signed cross-platform file delivery | `connectors`, `media`, `service` | F-04 |
 | Uzbek Latin/Cyrillic and Russian controlled replies/cards | `language`, `replies` | F-08 |
 | Independent privacy/payment/availability checking and checked fallback | `checker`, `agent`, `service` | F-06, F-07, F-10, F-11, F-12 |
@@ -101,10 +102,17 @@ With `ANTHROPIC_API_KEY` set, Claude writes the reply to normal rental
 questions, so clients can use their own wording ("Yunusobod tomonda arzonroq
 narsa bormi?"). Without it, the rule-based replies above are used.
 
-- **What is sent:** every free listing of that realtor (id, title, district,
-  rooms, area, rent, amenities, photo count, post link) plus the client's
-  current conversation. Owner names and phones are never sent. There is no
-  retrieval step yet; the plan is to move to RAG and send only matching listings.
+- **What is sent:** the client's current conversation plus the realtor's free
+  listings (id, title, district, rooms, area, rent, amenities, photo count, post
+  link). Owner names and phones are never sent.
+- **Retrieval (RAG):** with up to 15 free listings, all of them are sent. With
+  more, `estate.retrieval` sends only 15: first the places the chat already
+  named (still free), then the closest fits to the district, rooms, budget and
+  amenities known so far, with near misses (another district, one room off, up
+  to 20% over budget) after exact fits so the model can suggest alternatives.
+  The prompt tells the model how many of the realtor's free places it sees.
+  Retrieval runs in code and is deterministic; it is not semantic search over
+  free text. The realtor assistant still sees every listing.
 - **What stays in code:** listing cards, photos and links come from the
   knowledge base, not from the model. Code picks the reply language and rejects
   a draft that lists places before district, rooms and budget are known. The
