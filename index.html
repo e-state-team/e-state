@@ -111,6 +111,17 @@
   .btn.no { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
   .btn.ghost { background: var(--bg2); color: var(--text); }
 
+  .banner { display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--accent) 14%, var(--section));
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; }
+  .banner span { flex: 1; }
+  .banner button { border: 0; border-radius: 9px; padding: 8px 11px; font: 600 13px/1 inherit; cursor: pointer;
+    background: var(--accent); color: var(--accent-text); white-space: nowrap; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .views button { border: 1.5px solid var(--line); background: none; color: var(--text); border-radius: 12px; padding: 14px 12px;
+    font: 600 14px/1.25 inherit; text-align: left; cursor: pointer; }
+  .views button small { display: block; color: var(--hint); font-weight: 400; font-size: 12px; margin-top: 3px; }
+  .people .row .meta a { color: var(--accent); text-decoration: none; }
+  .tagline { font-size: 11.5px; color: var(--hint); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; flex: none; }
   .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     background: var(--bg); border-top: 1px solid var(--line); display: none; }
   .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 12px;
@@ -134,6 +145,8 @@
       <button type="button" data-lang="ru">RU</button>
     </div>
   </header>
+
+  <div class="banner" id="banner" hidden><span id="banner-text"></span><button type="button" id="banner-back"></button></div>
 
   <!-- Client: search form -->
   <div id="view-client" hidden>
@@ -203,12 +216,23 @@
   <div id="view-admin" hidden>
     <div class="tiles" id="a-tiles"></div>
     <section>
+      <h2 data-t="seeAs"></h2>
+      <div class="views">
+        <button type="button" id="see-client"><span data-t="clientView"></span><small data-t="clientViewSub"></small></button>
+        <button type="button" id="see-realtor"><span data-t="realtorView"></span><small data-t="realtorViewSub"></small></button>
+      </div>
+    </section>
+    <section>
       <h2><span data-t="requests"></span><output id="a-pending-count"></output></h2>
       <div id="a-pending"></div>
     </section>
     <section>
       <h2><span data-t="realtors"></span><output id="a-realtor-count"></output></h2>
       <div id="a-realtors"></div>
+    </section>
+    <section class="people">
+      <h2><span data-t="recentClients"></span><output id="a-client-count"></output></h2>
+      <div class="rows" id="a-clients"></div>
     </section>
     <p class="note" data-t="adminNote"></p>
   </div>
@@ -300,6 +324,17 @@
     adminNote:["Har bir amal chatga yuboriladi va bot uni yana tekshiradi. Ma'lumotlar botning oxirgi xabaridagi holatda.",
                "Ҳар бир амал чатга юборилади ва бот уни яна текширади. Маълумотлар ботнинг охирги хабаридаги ҳолатда.",
                "Каждое действие уходит в чат, и бот проверяет его ещё раз. Данные — на момент последнего сообщения бота."],
+    seeAs:    ["Boshqalar ko'rinishi", "Бошқалар кўриниши", "Как видят другие"],
+    clientView: ["👁 Mijoz sahifasi", "👁 Мижоз саҳифаси", "👁 Страница клиента"],
+    clientViewSub: ["Uy qidirish formasi", "Уй қидириш формаси", "Форма поиска жилья"],
+    realtorView: ["👁 Rieltor paneli", "👁 Риэлтор панели", "👁 Панель риэлтора"],
+    realtorViewSub: ["E'lonlar va holatlar", "Эълонлар ва ҳолатлар", "Объявления и статусы"],
+    previewing: ["Admin sifatida ko'ryapsiz. Amallar haqiqatan bajariladi.", "Админ сифатида кўряпсиз. Амаллар ҳақиқатан бажарилади.",
+                 "Вы смотрите как администратор. Действия выполняются по-настоящему."],
+    back:     ["← Admin", "← Админ", "← Админ"],
+    recentClients: ["Oxirgi mijozlar", "Охирги мижозлар", "Последние клиенты"],
+    noClients: ["Hali mijozlar yo'q", "Ҳали мижозлар йўқ", "Клиентов пока нет"],
+    sample:   ["namuna", "намуна", "пример"],
     browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot oladigan ma'lumot:",
                "Бу саҳифа Telegram ичида ишлайди. Бот оладиган маълумот:",
                "Эта страница работает внутри Telegram. Бот получит:"],
@@ -317,7 +352,8 @@
     } catch (e) { return {}; }
   }
   const data = readData();
-  const view = ["client", "realtor", "admin"].includes(data.v) ? data.v : "client";
+  const home = ["client", "realtor", "admin"].includes(data.v) ? data.v : "client";
+  let view = home;
 
   const state = { lang: LANGS.includes(data.lang) ? data.lang : "uz-latn",
                   district: null, rooms: 2, budget: 500, extras: new Set(),
@@ -420,10 +456,10 @@
   }
 
   function renderRealtor() {
-    const free = listings.filter((r) => r[1] === 1).length;
+    const { free, total } = counts();
     const s = data.stats || {};
-    tiles($("r-tiles"), [[fmt(free), t("free")], [fmt(listings.length - free), t("taken")], [fmt(s.today), t("today")],
-                         [fmt(s.clients), t("clients")], [fmt(s.requests), t("viewings")], [fmt(listings.length), t("all")]]);
+    tiles($("r-tiles"), [[fmt(free), t("free")], [fmt(total - free), t("taken")], [fmt(s.today), t("today")],
+                         [fmt(s.clients), t("clients")], [fmt(s.requests), t("viewings")], [fmt(total), t("all")]]);
     $("tab-list").setAttribute("aria-selected", String(state.tab === "list"));
     $("tab-new").setAttribute("aria-selected", String(state.tab === "new"));
     $("r-list").hidden = state.tab !== "list";
@@ -473,10 +509,21 @@
     }) : [el("div", "empty", t("nothingFound"))]));
   }
 
+  // Totals come from the bot (the link may carry only the newest listings); unsaved switches adjust them.
+  function counts() {
+    const total = Number.isFinite(data.listings_total) ? data.listings_total : listings.length;
+    let free = Number.isFinite(data.listings_free) ? data.listings_free : listings.filter((r) => r[1] === 1).length;
+    for (const [id, next] of state.changes) {
+      const row = listings.find((r) => r[0] === id);
+      if (row) free += (next === "available" ? 1 : 0) - row[1];
+    }
+    return { free, total };
+  }
+
   function renderTilesOnly() {
-    const free = listings.filter(isFree).length;
+    const { free, total } = counts();
     const first = $("r-tiles").children;
-    if (first.length) { first[0].firstChild.textContent = fmt(free); first[1].firstChild.textContent = fmt(listings.length - free); }
+    if (first.length) { first[0].firstChild.textContent = fmt(free); first[1].firstChild.textContent = fmt(total - free); }
   }
 
   function newListing() {
@@ -504,7 +551,9 @@
     const meta = el("div", "meta");
     const tel = el("a", "", phone || "—"); if (phone) tel.href = `tel:${phone}`;
     meta.append(tel, ` · ${t("agency")}: ${agency || "—"} · ID ${id}`);
-    card.append(el("div", "who", name || "—"), meta);
+    const who = el("div", "who", name || "—");
+    if (String(id).startsWith("demo-")) { who.append(" "); who.append(el("span", "tagline", t("sample"))); }
+    card.append(who, meta);
     const row = el("div", "actions"); row.append(...actions); card.append(row);
     return card;
   }
@@ -530,6 +579,17 @@
         else if (window.confirm(question)) go();
       }),
     ])) : [el("div", "empty", t("noRealtors"))]));
+    const clients = Array.isArray(data.clients) ? data.clients.slice().reverse() : [];
+    $("a-client-count").textContent = (c.client || "") && fmt(c.client);
+    $("a-clients").replaceChildren(...(clients.length ? clients.map(([id, name, phone, lang]) => {
+      const row = el("div", "row"), main = el("div", "main"), meta = el("div", "meta");
+      const tel = el("a", "", phone || "—"); if (phone) tel.href = `tel:${phone}`;
+      meta.append(tel, ` · ${({ "uz-latn": "UZ", "uz-cyrl": "ЎЗ", ru: "RU" })[lang] || ""}`);
+      main.append(el("div", "id", name || "—"), meta);
+      row.append(main);
+      if (String(id).startsWith("demo-")) row.append(el("span", "tagline", t("sample")));
+      return row;
+    }) : [el("div", "empty", t("noClients"))]));
     setMain(null);
   }
 
@@ -538,20 +598,30 @@
     document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
     pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+    const previewing = home === "admin" && view !== "admin";
+    $("banner").hidden = !previewing;
+    $("banner-text").textContent = t("previewing");
+    $("banner-back").textContent = t("back");
     const name = typeof data.name === "string" ? data.name : "";
-    const heads = { client: ["🏠", t("title"), name ? t("hello", { name }) : t("subtitle")],
-                    realtor: ["💼", t("rTitle"), [name, data.agency].filter(Boolean).join(" · ")],
+    const heads = { client: ["🏠", t("title"), name && !previewing ? t("hello", { name }) : t("subtitle")],
+                    realtor: ["💼", t("rTitle"), previewing ? "" : [name, data.agency].filter(Boolean).join(" · ")],
                     admin: ["🛡", t("aTitle"), name] };
     const [mark, title, sub] = heads[view];
     $("mark").textContent = mark; $("title").textContent = title; $("subtitle").textContent = sub;
     document.title = `E-state · ${title}`;
     for (const v of ["client", "realtor", "admin"]) $(`view-${v}`).hidden = v !== view;
+    if (inTelegram && tg.BackButton) previewing ? tg.BackButton.show() : tg.BackButton.hide();
     ({ client: renderClient, realtor: renderRealtor, admin: renderAdmin })[view]();
   }
 
   document.querySelectorAll(".langs button").forEach((b) => { b.onclick = () => { state.lang = b.dataset.lang; haptic(); render(); }; });
   $("budget").addEventListener("input", (e) => { state.budget = Number(e.target.value); updateClient(); });
   $("r-search").addEventListener("input", (e) => { state.query = e.target.value; renderRows(); });
+  const go = (v) => { view = v; haptic(); window.scrollTo(0, 0); render(); };
+  $("see-client").onclick = () => go("client");
+  $("see-realtor").onclick = () => go("realtor");
+  $("banner-back").onclick = () => go("admin");
+  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => go("admin"));
   $("tab-list").onclick = () => { state.tab = "list"; haptic(); renderRealtor(); };
   $("tab-new").onclick = () => { state.tab = "new"; haptic(); renderRealtor(); };
   for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
