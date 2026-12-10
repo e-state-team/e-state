@@ -45,7 +45,7 @@ class FakeTelegram:
         elif method == "getMe":
             result = {"id": 900002, "is_bot": True, "username": "synthetic_demo_bot"}
         else:
-            result = {"message_id": len(self.calls), "chat": {"id": body["chat_id"]}}
+            result = {"message_id": len(self.calls), "chat": {"id": body.get("chat_id")}}
         if method == "sendMediaGroup":
             result = [result for _ in body["media"]]
         return 200, json.dumps({"ok": True, "result": result}).encode()
@@ -67,7 +67,7 @@ class ConnectorPollingTest(unittest.TestCase):
         self.assertEqual([u["update_id"] for u in updates], [1])
         method, body, timeout = self.wire.calls[0]
         self.assertEqual(method, "getUpdates")
-        self.assertEqual(body, {"timeout": 25, "allowed_updates": ["message", "channel_post"], "offset": 5})
+        self.assertEqual(body, {"timeout": 25, "allowed_updates": ["message", "channel_post", "callback_query"], "offset": 5})
         self.assertGreater(timeout, 25)
 
     def test_empty_batch_is_valid_and_failures_hide_the_token(self):

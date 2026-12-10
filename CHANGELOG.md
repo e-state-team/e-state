@@ -50,6 +50,23 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   realtor requests (IDs starting `demo-`, marked "namuna"), a week of
   statistics and some taken listings, for demos before real users arrive.
   Turning it off removes the sample users on the next start.
+- Realtors own the listings they add: only the owner or an admin can change
+  their status (panel, `L-003 band` and AI-confirmed changes alike); listings
+  nobody owns stay shared stock. The realtor panel shows "Mening" (own,
+  marked ★) first and locks other realtors' listings (🔒).
+- Viewing requests become leads: the listing's realtor gets the client's name,
+  phone and the listing with buttons (Accept → Called → Deal / Lost); a deal
+  marks the listing taken. Leads for shared listings, or not accepted within
+  30 minutes, go to every realtor and the first to accept gets them (the phone
+  shows only then). The client is told who accepted. The realtor panel has a
+  "Mijozlar" tab with the leads, and the admin panel lists recent ones. When an
+  admin removes a realtor, their listings become shared and their unfinished
+  leads open to everyone.
+- Saved searches: clients turn on "🔔" in the search form (up to 3 searches)
+  and get a message when a matching listing is added or becomes free again,
+  once per listing; `/alerts` lists them with delete buttons.
+- Listings added after start and status changes are kept in
+  `var/demo-accounts.sqlite3`, so they survive a restart.
 
 ### Changed
 
@@ -63,6 +80,8 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 - "Мирзо Улуғбек" (Uzbek Cyrillic with ғ) is now recognised as a district (F-08).
 - `/list` no longer fails for a realtor with many listings: it stops before
   Telegram's 4096-character limit and says how many more there are (F-05).
+- `/version` and `/added` stay under Telegram's 4096-character limit as the
+  changelog grows (they used to get no reply).
 
 ### Security
 

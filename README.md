@@ -133,10 +133,31 @@ week of conversation statistics and 11 taken listings. Sample users can be
 approved or removed like real ones but are never messaged. Set it back to
 blank and restart to remove them; real registrations are kept.
 
+**Listings, leads and saved searches.**
+
+- *Own listings.* A listing a realtor adds in the panel is theirs: only they or an
+  admin can change its status. Listings nobody owns (the loaded stock) are shared:
+  any approved realtor may update them.
+- *Leads.* When a client asks to see a place ("L-070 ni ko'rmoqchiman"), the
+  listing's realtor gets a card with the client's name and phone and buttons:
+  ✅ Accept, then 📞 Called, 🤝 Deal (marks the listing taken) or ✖ Lost. The
+  client is told when the realtor accepts. A lead for a shared listing, or one the
+  owner does not accept within 30 minutes, goes to every realtor; the first to
+  accept gets it and only then sees the phone. The panel's **Mijozlar** tab shows
+  the same leads.
+- *Saved searches.* In the search form a client switches on **🔔** before
+  searching; when a matching listing is added or becomes free again, the bot
+  sends it (once per listing, up to 3 saved searches). `/alerts` lists and
+  deletes them.
+
+Leads, saved searches, ownership, listings added after start and status changes
+are kept in `var/demo-accounts.sqlite3` next to the registrations.
+
 Each page gets its data from the button link's `#fragment`, which browsers never
-send to the host: a realtor's page carries listing summaries (no titles, owners
-or phones), an admin's page carries pending requests and realtors with their
-names and phones. The data is as of the bot's last message; any reply refreshes
+send to the host: a realtor's page carries listing summaries (no titles or owner
+details, only whether a listing is theirs, another realtor's or shared) and their
+leads (a client's phone only once the lead is theirs), an admin's page carries
+pending requests, realtors and recent leads with names and phones. The data is as of the bot's last message; any reply refreshes
 it.
 
 ### Mini App search form (optional)

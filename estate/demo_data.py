@@ -4,14 +4,17 @@ Turned on with ``ESTATE_DEMO_FAKE_DATA=true``. It adds made-up clients,
 realtors and realtor requests (IDs start with ``demo-``, which Telegram never
 issues, so they cannot clash with real users and the bot never manages to
 message them), a week of conversation statistics, and marks some listings as
-taken. Turning the setting off removes the sample users on the next start;
-statistics and listings are in memory and start fresh anyway.
+taken. It also gives the sample realtors their own listings, some client
+requests (leads) in every state, and a few saved searches. Turning the setting
+off removes the sample users and their leads, listings ownership and searches
+on the next start; statistics are in memory and start fresh anyway.
 """
 from __future__ import annotations
 
 import hashlib
 
 from .accounts import Account, AccountStore
+from .market import MarketStore
 
 PREFIX = "demo-"
 
@@ -64,3 +67,47 @@ def seed_activity(stats, instance, instance_id: str, now: float) -> None:
     for listing_id in TAKEN:
         if instance.kb.get(listing_id) is not None:
             instance.kb.apply_control_message(f"{listing_id} taken")
+
+
+# Sample realtors own these listing numbers; the rest stay shared stock.
+OWNED = {"demo-r1": range(1, 26), "demo-r2": range(26, 51), "demo-r3": range(51, 66)}
+# client, listing, status, minutes ago ("new" ones are open to every realtor)
+LEADS = [
+    ("demo-c1", "L-005", "accepted", 50), ("demo-c2", "L-031", "called", 180),
+    ("demo-c3", "L-012", "deal", 2900), ("demo-c4", "L-058", "lost", 4100),
+    ("demo-c5", "L-090", "new", 12), ("demo-c6", "", "new", 35),
+    ("demo-c7", "L-040", "accepted", 400), ("demo-c8", "L-020", "called", 1500),
+]
+# client, district, rooms, budget, amenities
+ALERTS = [
+    ("demo-c1", "Chilonzor", 2, 500, ()), ("demo-c2", "Yunusobod", 3, 800, ("furnished",)),
+    ("demo-c5", "Mirobod", 1, 400, ()),
+]
+
+
+def seed_market(market: MarketStore, instance, now: float) -> None:
+    """Sample ownership, leads and saved searches; adds nothing that is already there."""
+    owners = market.owners()
+    for realtor_id, numbers in OWNED.items():
+        for n in numbers:
+            listing_id = f"L-{n:03d}"
+            if instance.kb.get(listing_id) is not None and listing_id not in owners:
+                market.set_owner(listing_id, realtor_id)
+    owners = market.owners()
+    if not any(l.client_id.startswith(PREFIX) for l in market.leads()):
+        for client_id, listing_id, status, minutes in LEADS:
+            at = now - minutes * 60
+            realtor = "" if status == "new" else owners.get(listing_id, "demo-r1")
+            lead = market.add_lead(client_id, listing_id, realtor, at)
+            if status != "new":
+                market.update_lead(lead.id, at + 300, status=status)
+    for client_id, district, rooms, budget, amenities in ALERTS:
+        if not market.alerts(client_id):
+            alert, _ = market.add_alert(client_id, district, rooms, budget, tuple(amenities), now)
+            for listing in instance.kb.available():
+                if alert.matches(listing):
+                    market.mark_sent(client_id, listing.id)
+
+
+def remove_market(market: MarketStore) -> None:
+    market.delete_prefix(PREFIX)

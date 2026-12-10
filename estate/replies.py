@@ -26,6 +26,12 @@ HANDOVER = {
     "ru": "Чтобы посмотреть квартиру и договориться, свяжитесь с риэлтором: {contact}",
     "en": "To view the place and agree terms, please talk to the realtor directly: {contact}",
 }
+NOT_YOURS = {
+    "uz-latn": "{ids}: boshqa rieltorning e'loni, holatini faqat egasi yoki admin o'zgartiradi.",
+    "uz-cyrl": "{ids}: бошқа риэлторнинг эълони, ҳолатини фақат эгаси ёки админ ўзгартиради.",
+    "ru": "{ids}: объявление другого риэлтора, статус меняет только владелец или админ.",
+    "en": "{ids}: another realtor's listing; only its owner or an admin can change it.",
+}
 NO_PAYMENT = {
     "uz-latn": "Biz hech qanday oldindan to'lov so'ramaymiz. To'lov masalasini faqat rieltor bilan uchrashuvda hal qilasiz.",
     "uz-cyrl": "Биз ҳеч қандай олдиндан тўлов сўрамаймиз. Тўлов масаласини фақат риэлтор билан учрашувда ҳал қиласиз.",

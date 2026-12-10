@@ -10,7 +10,8 @@ the settings, never from anything a Mini App page sends.
 Each role gets its own Mini App page, opened from a keyboard button. The page
 is static (it can be hosted anywhere), so what it shows travels in the button
 URL's fragment, which browsers never send to the host: a realtor sees listing
-summaries without owner details, an admin sees pending requests and realtors.
+summaries without owner details and their leads, an admin sees pending requests,
+realtors and recent leads. Ownership, leads and saved searches are in market.py.
 Every action a page sends back is checked against the sender's role again.
 """
 from __future__ import annotations
@@ -29,6 +30,7 @@ from .checker import check
 from .connectors import ConnectorError
 from .ingest import DISTRICTS
 from .kb import Listing
+from .market import ACCEPT_MINUTES, ACTIVE, Lead, MarketStore, listing_line, mt, parse_alert
 from .replies import _AMENITIES, _DISTRICT_NAMES, format_listing
 
 LANGS = ("uz-latn", "uz-cyrl", "ru")
@@ -203,8 +205,9 @@ class RoleDesk:
     def __init__(self, store: AccountStore, connector, instance, *, admin_ids=(), realtor_ids=(),
                  webapp_url: str = "", stats: Callable[[], dict] | None = None,
                  apply_changes: Callable[[list[tuple[str, str]], str], str] | None = None,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, market: MarketStore | None = None) -> None:
         self.store, self.connector, self.instance = store, connector, instance
+        self.market = market or MarketStore()
         self.admin_ids = tuple(admin_ids)
         self.realtor_ids = tuple(realtor_ids)  # from the settings; skip registration
         self.webapp_url = webapp_url
@@ -212,6 +215,7 @@ class RoleDesk:
         self.apply_changes = apply_changes
         self.clock = clock
         self.sync_rights()
+        self._restore_listings()
 
     # Roles -----------------------------------------------------------------
     def role(self, user_id: str) -> str:
@@ -231,6 +235,22 @@ class RoleDesk:
         account = self.store.get(user_id)
         return account.lang if account else "uz-latn"
 
+    def realtors(self) -> list[str]:
+        return list(dict.fromkeys([*self.realtor_ids, *(a.id for a in self.store.with_role("realtor"))]))
+
+    def display_name(self, user_id: str) -> str:
+        account = self.store.get(user_id)
+        if account is None or not account.name:
+            return f"ID {user_id}"
+        return f"{account.name} ({account.agency})" if account.agency else account.name
+
+    def may_change(self, user_id: str, listing_id: str) -> bool:
+        """Admins change any listing; a realtor changes their own and the shared (unowned) ones."""
+        role = self.role(user_id)
+        if role == "admin":
+            return True
+        return role == "realtor" and self.market.owner(listing_id) in {"", user_id}
+
     # Mini App pages ----------------------------------------------------------
     def page_url(self, user_id: str) -> str:
         role, lang = self.role(user_id), self.lang(user_id)
@@ -239,11 +259,19 @@ class RoleDesk:
         view = {"admin": "admin", "realtor": "realtor"}.get(role, "client")
         data: dict = {"v": view, "lang": lang, "name": name}
         free_count, total_count = len(self.instance.kb.available()), len(self.instance.kb.all())
+        if view == "client":
+            data["alerts"] = [[a.id, a.district, a.rooms, a.budget, list(a.amenities)]
+                              for a in self.market.alerts(user_id)]
+        if view in {"realtor", "admin"}:
+            data["mine"] = sum(1 for owner in self.market.owners().values() if owner == user_id)
+            data["leads"] = self._lead_rows(user_id, view)
+            data["lead_counts"] = self.market.lead_counts(None if view == "admin" else user_id)
         if view == "realtor":
             data["agency"] = account.agency if account else ""
             data["stats"] = self.stats()
             data["listings_free"], data["listings_total"] = free_count, total_count
         elif view == "admin":
+            data["can_all"] = 1
             data["counts"] = self.store.counts()
             data["stats"] = self.stats()
             data["pending"] = [[a.id, a.name, a.phone, a.agency] for a in self.store.with_role("pending")][-15:]
@@ -251,29 +279,55 @@ class RoleDesk:
             data["clients"] = [[a.id, a.name, a.phone, a.lang] for a in self.store.with_role("client")][-12:]
             data["listings_free"], data["listings_total"] = free_count, total_count
         # Admins get the listing rows too, so they can open the realtor panel from their own page.
-        rows = self._listing_rows() if view in {"realtor", "admin"} else []
+        all_rows = self._listing_rows(user_id) if view in {"realtor", "admin"} else []
+        rows = all_rows
         fragment = f"es={_b64(data)}"
         if rows:
-            # Compact rows keep the link short: id.free.rent.rooms.area.district, joined by "_".
-            # The newest listings stay if a very large stock does not fit; /list shows them all.
+            # Compact rows keep the link short: id.free.rent.rooms.area.district.owner, joined by "_".
+            # Own listings come last, so trimming the front for a very large stock keeps them and
+            # the newest ones; /list shows them all.
             while rows and len(fragment) + sum(len(r) + 1 for r in rows) > _MAX_FRAGMENT:
                 rows = rows[len(rows) // 10 or 1:]
-            if len(rows) < len(self._listing_rows()):
-                data["more"] = len(self._listing_rows()) - len(rows)
+            if len(rows) < len(all_rows):
+                data["more"] = len(all_rows) - len(rows)
                 fragment = f"es={_b64(data)}"
             fragment += "&ls=" + "_".join(rows)
         return f"{self.webapp_url}#{fragment}"
 
-    def _listing_rows(self) -> list[str]:
-        """"070.1.320.2.50.0": id without "L-", free (1/0), rent, rooms, area, district index.
+    def _listing_rows(self, viewer: str = "") -> list[str]:
+        """"070.1.320.2.50.0.1": id without "L-", free (1/0), rent, rooms, area, district index, and
+        who owns it: 1 the viewer, 2 another realtor, 0 nobody (shared stock).
 
-        No titles or owner details. Oldest first, so trimming from the front keeps the newest.
+        No titles or owner details. Oldest first and the viewer's own last, so trimming from the
+        front keeps the viewer's listings and the newest.
         """
+        owners = self.market.owners()
         rows = []
-        for l in sorted(self.instance.kb.all(), key=lambda l: (len(l.id), l.id)):
+        for l in sorted(self.instance.kb.all(), key=lambda l: (owners.get(l.id) == viewer != "", len(l.id), l.id)):
             if l.complete and _LISTING_ID.fullmatch(l.id):
                 district = _DISTRICT_ORDER.index(l.district) if l.district in DISTRICTS else 99
-                rows.append(f"{l.id[2:]}.{1 if l.available else 0}.{l.rent_usd}.{l.rooms}.{round(l.area_m2)}.{district}")
+                owner = owners.get(l.id, "")
+                flag = 0 if not owner else 1 if owner == viewer else 2
+                rows.append(f"{l.id[2:]}.{1 if l.available else 0}.{l.rent_usd}.{l.rooms}.{round(l.area_m2)}"
+                            f".{district}.{flag}")
+        return rows
+
+    def _lead_rows(self, viewer: str, view: str) -> list[list]:
+        """[id, listing, client name, phone ("" until it is the viewer's), status, open (1/0),
+        minutes ago, realtor name (admin only)]: unfinished first, then the latest finished."""
+        leads = self.market.leads(None if view == "admin" else viewer, limit=60)
+        leads = [l for l in leads if l.status in ACTIVE] + [l for l in leads if l.status not in ACTIVE]
+        rows = []
+        now = self.clock()
+        for lead in leads[:12]:
+            client = self.store.get(lead.client_id)
+            mine = lead.realtor_id == viewer or view == "admin"
+            row = [lead.id, lead.listing_id, client.name if client else "—",
+                   (client.phone if client and mine and lead.realtor_id else ""), lead.status,
+                   0 if lead.realtor_id else 1, max(0, int((now - lead.created_at) // 60))]
+            if view == "admin":
+                row.append(self.display_name(lead.realtor_id) if lead.realtor_id else "")
+            rows.append(row)
         return rows
 
     def keyboard_for(self, user_id: str) -> dict | None:
@@ -296,6 +350,9 @@ class RoleDesk:
 
     # Updates -------------------------------------------------------------------
     def handle(self, update: dict) -> bool:
+        if isinstance(update, dict) and isinstance(update.get("callback_query"), dict):
+            self._callback(update["callback_query"])
+            return True
         message = update.get("message") if isinstance(update, dict) else None
         if not isinstance(message, dict):
             return False
@@ -317,7 +374,7 @@ class RoleDesk:
             return True
         if role == "realtor":
             return self._realtor_action(user_id, message)
-        return False  # clients and pending realtors: the rental service answers
+        return self._client_action(user_id, message, text)  # else the rental service answers
 
     # Registration --------------------------------------------------------------
     def _register(self, user_id: str, account: Account | None, message: dict, text: str, sender: dict) -> None:
@@ -428,6 +485,10 @@ class RoleDesk:
         new_role = "realtor" if decision == "approve" else "client"
         account = self.store.save(replace(account, role=new_role))
         self.sync_rights()
+        if decision == "remove":
+            # Their listings become shared stock and their unfinished clients go to every realtor.
+            self.market.release_owner(account.id)
+            self.market.reopen_realtor_leads(account.id, self.clock())
         notice = {"approve": "approved", "reject": "rejected", "remove": "removed"}[decision]
         try:
             self._send(account.id, tr(notice, account.lang, name=account.name))
@@ -456,12 +517,14 @@ class RoleDesk:
             return False
         lang = self.lang(user_id)
         if action.get("type") == "status":
-            self._send(user_id, self._status(action.get("changes"), lang))
+            self._send(user_id, self._status(action.get("changes"), lang, user_id))
         elif action.get("type") == "listing":
-            self._send(user_id, self._new_listing(action, lang))
+            self._send(user_id, self._new_listing(action, lang, user_id))
+        elif action.get("type") == "lead" and type(action.get("id")) is int and isinstance(action.get("action"), str):
+            self._send(user_id, self.lead_action(user_id, action["id"], action["action"]))
         return True
 
-    def _status(self, changes, lang: str) -> str:
+    def _status(self, changes, lang: str, user_id: str = "") -> str:
         if not isinstance(changes, list):
             return tr("nothing", lang)
         known = {l.id: l for l in self.instance.kb.all()}
@@ -472,11 +535,14 @@ class RoleDesk:
                     and item[0] in known and known[item[0]].available != (item[1] == "available")):
                 valid.append((item[0], item[1]))
         valid = list(dict.fromkeys(valid))
+        refused = [lid for lid, _ in valid if user_id and not self.may_change(user_id, lid)]
+        valid = [(lid, status) for lid, status in valid if lid not in refused]
+        note = mt("not_yours", lang, ids=", ".join(refused)) if refused else ""
         if not valid or self.apply_changes is None:
-            return tr("nothing", lang)
-        return self.apply_changes(valid, lang)
+            return note or tr("nothing", lang)
+        return self.apply_changes(valid, lang) + ("\n\n" + note if note else "")
 
-    def _new_listing(self, action: dict, lang: str) -> str:
+    def _new_listing(self, action: dict, lang: str, user_id: str = "") -> str:
         district, rooms, area, rent = (action.get(k) for k in ("district", "rooms", "area", "rent"))
         title = " ".join(str(action.get("title") or "").split())[:120]
         amenities = action.get("amenities") if isinstance(action.get("amenities"), list) else []
@@ -493,4 +559,245 @@ class RoleDesk:
         listing = Listing(f"L-{max(numbers, default=0) + 1:03d}", title, district, rooms, float(area), rent,
                           [a for a in dict.fromkeys(amenities) if isinstance(a, str) and a in _AMENITIES])
         self.instance.kb.add(listing)
+        if self.role(user_id) == "realtor":
+            self.market.set_owner(listing.id, user_id)  # admins add to the shared stock
         return tr("listing_added", lang) + "\n\n" + format_listing(listing, lang)
+
+    # Clients ---------------------------------------------------------------------
+    def _client_action(self, user_id: str, message: dict, text: str) -> bool:
+        """Saved searches; a search itself still goes on to the service for results."""
+        lang = self.lang(user_id)
+        action = self._web_app_action(message)
+        if action is not None and action.get("type") == "search" and action.get("alert") is True:
+            fields = parse_alert(action)
+            if fields is not None:
+                alert, dropped = self.market.add_alert(user_id, *fields, now=self.clock())
+                note = mt("alert_full", lang, n=3) + "\n" if dropped else ""
+                self._send(user_id, note + mt("alert_saved", lang, search=alert.describe(lang)))
+                # Places that already match go out with the search results; only new ones are sent later.
+                for listing in self.instance.kb.available():
+                    if alert.matches(listing):
+                        self.market.mark_sent(user_id, listing.id)
+            return False
+        if action is not None and action.get("type") == "alert_del" and type(action.get("id")) is int:
+            deleted = self.market.delete_alert(user_id, action["id"])
+            self._send(user_id, mt("alert_deleted", lang) if deleted else tr("nothing", lang))
+            return True
+        if text.strip().lower() in {"/alerts", "/alert"}:
+            self._send_alerts(user_id, lang)
+            return True
+        return False
+
+    def _send_alerts(self, user_id: str, lang: str, prefix: str = "") -> None:
+        alerts = self.market.alerts(user_id)
+        if not alerts:
+            self._send(user_id, prefix + mt("alerts_none", lang))
+            return
+        lines = [f"{n}. {a.describe(lang)}" for n, a in enumerate(alerts, 1)]
+        buttons = [[{"text": mt("b_delete", lang, n=n), "callback_data": f"alert:{a.id}:del"}]
+                   for n, a in enumerate(alerts, 1)]
+        self._send(user_id, prefix + mt("alerts_list", lang) + "\n" + "\n".join(lines), {"inline_keyboard": buttons})
+
+    # Leads ---------------------------------------------------------------------
+    def on_handover(self, client_id: str, history: list[dict], text: str) -> Lead | None:
+        """A client asked to see a place: route a lead to the listing's realtor, or to every realtor."""
+        account = self.store.get(client_id)
+        if account is None or account.step != "done" or self.role(client_id) not in {"client", "pending"}:
+            return None
+        lang = account.lang
+        listing_id = self._lead_listing(history, text)
+        existing = self.market.active_lead(client_id, listing_id)
+        if existing is not None:
+            self._safe_send(client_id, mt("client_already", lang, id=existing.id))
+            return existing
+        owner = self.market.owner(listing_id) if listing_id else ""
+        if owner and self.role(owner) != "realtor":
+            owner = ""
+        lead = self.market.add_lead(client_id, listing_id, owner, self.clock())
+        if owner:
+            self._notify_lead(owner, lead)
+            self._safe_send(client_id, mt("client_sent_owner", lang, listing=listing_id,
+                                          realtor=self.display_name(owner)))
+        else:
+            self._broadcast_lead(lead)
+            self._safe_send(client_id, mt("client_sent_open", lang))
+        return lead
+
+    def _lead_listing(self, history: list[dict], text: str) -> str:
+        """The place the client means: named now, else the only card in the last reply, else named before."""
+        known = {l.id for l in self.instance.kb.all()}
+        for found in _LISTING_ID.findall(text.upper()):
+            if found in known:
+                return found
+        for record in reversed(history):
+            if record.get("role") == "assistant":
+                cards = list(dict.fromkeys(re.findall(r"\[(L-\d+)\]", record.get("text") or "")))
+                if len(cards) == 1 and cards[0] in known:
+                    return cards[0]
+                break
+        for record in reversed(history):
+            if record.get("role") == "user":
+                for found in reversed(_LISTING_ID.findall((record.get("text") or "").upper())):
+                    if found in known:
+                        return found
+        return ""
+
+    def lead_text(self, lead: Lead, viewer: str) -> str:
+        lang = self.lang(viewer)
+        client = self.store.get(lead.client_id)
+        listing = self.instance.kb.get(lead.listing_id) if lead.listing_id else None
+        lines = [mt("lead_title", lang, id=lead.id),
+                 mt("lead_listing", lang, listing=listing_line(listing, lang)) if listing else mt("lead_no_listing", lang),
+                 mt("lead_client", lang, name=client.name if client else "—")]
+        if lead.realtor_id and (lead.realtor_id == viewer or self.role(viewer) == "admin"):
+            lines.append(mt("lead_phone", lang, phone=client.phone if client else "—"))
+        else:
+            lines.append(mt("lead_hidden", lang))
+        if lead.realtor_id and lead.realtor_id != viewer:
+            lines.append(mt("lead_realtor", lang, name=self.display_name(lead.realtor_id)))
+        lines.append(mt("lead_status", lang, status=mt("st_" + lead.status, lang)))
+        if not lead.realtor_id and lead.status == "new":
+            lines.append("")
+            lines.append(mt("lead_reopened", lang, minutes=ACCEPT_MINUTES) if lead.reopened else mt("lead_open", lang))
+        return "\n".join(lines)
+
+    def lead_markup(self, lead: Lead, viewer: str) -> dict:
+        lang = self.lang(viewer)
+        if lead.status == "new" and lead.realtor_id in {"", viewer}:
+            actions = ["accept"]
+        elif lead.realtor_id != viewer:
+            actions = []
+        else:
+            actions = {"accepted": ["called", "deal", "lost"], "called": ["deal", "lost"]}.get(lead.status, [])
+        names = {"accept": "b_accept", "called": "b_called", "deal": "b_deal", "lost": "b_lost"}
+        return {"inline_keyboard": [[{"text": mt(names[a], lang), "callback_data": f"lead:{lead.id}:{a}"}]
+                                    for a in actions]}
+
+    def _notify_lead(self, realtor_id: str, lead: Lead) -> None:
+        self._safe_send(realtor_id, self.lead_text(lead, realtor_id), self.lead_markup(lead, realtor_id))
+
+    def _broadcast_lead(self, lead: Lead, skip: str = "") -> None:
+        for realtor_id in self.realtors():
+            if realtor_id != skip:
+                self._notify_lead(realtor_id, lead)
+
+    def lead_action(self, user_id: str, lead_id: int, action: str) -> str:
+        """A realtor moves a lead on: accept (an open one, or one sent to them), called, deal, lost."""
+        lang = self.lang(user_id)
+        lead = self.market.lead(lead_id)
+        if lead is None or action not in {"accept", "called", "deal", "lost"}:
+            return mt("lead_bad", lang)
+        if self.role(user_id) != "realtor":
+            return mt("lead_not_yours", lang)
+        now = self.clock()
+        if action == "accept":
+            if lead.realtor_id not in {"", user_id}:
+                return mt("lead_gone", lang, id=lead.id)
+            if lead.status != "new" or not self.market.update_lead(lead.id, now, status="accepted",
+                                                                   realtor_id=user_id, expect_realtor=lead.realtor_id):
+                return mt("lead_gone", lang, id=lead.id) if lead.realtor_id != user_id else mt("lead_bad", lang)
+            client = self.store.get(lead.client_id)
+            if client is not None:
+                self._safe_send(client.id, mt("client_accepted", client.lang, realtor=self.display_name(user_id),
+                                              listing=f" ({lead.listing_id})" if lead.listing_id else "",
+                                              phone=client.phone))
+            return mt("did_accept", lang, id=lead.id, phone=client.phone if client else "—")
+        allowed = {"called": {"accepted"}, "deal": {"accepted", "called"}, "lost": {"accepted", "called"}}[action]
+        if lead.realtor_id != user_id:
+            return mt("lead_not_yours", lang)
+        if lead.status not in allowed or not self.market.update_lead(lead.id, now, status=action,
+                                                                     expect_realtor=user_id):
+            return mt("lead_bad", lang)
+        listing = self.instance.kb.get(lead.listing_id) if lead.listing_id else None
+        if action == "deal" and listing is not None and listing.available and self.may_change(user_id, listing.id):
+            self.instance.kb.add(replace(listing, status="taken"))
+            return mt("did_deal_taken", lang, id=lead.id, listing=listing.id)
+        return mt("did_status", lang, id=lead.id, status=mt("st_" + action, lang))
+
+    def _callback(self, query: dict) -> None:
+        """Inline buttons under lead cards and the saved-search list."""
+        sender = query.get("from") or {}
+        data = query.get("data") if isinstance(query.get("data"), str) else ""
+        message = query.get("message") if isinstance(query.get("message"), dict) else {}
+        if not isinstance(sender.get("id"), int):
+            return
+        user_id = str(sender["id"])
+        lang = self.lang(user_id)
+        answer, new_text, markup = "", None, None
+        parts = data.split(":")
+        if len(parts) == 3 and parts[0] == "lead" and parts[1].isdecimal():
+            answer = self.lead_action(user_id, int(parts[1]), parts[2])
+            lead = self.market.lead(int(parts[1]))
+            if lead is not None:
+                new_text, markup = self.lead_text(lead, user_id), self.lead_markup(lead, user_id)
+        elif len(parts) == 3 and parts[0] == "alert" and parts[1].isdecimal() and parts[2] == "del":
+            answer = mt("alert_deleted", lang) if self.market.delete_alert(user_id, int(parts[1])) else tr("nothing", lang)
+        try:
+            self.connector._call("answerCallbackQuery", {"callback_query_id": str(query.get("id", "")),
+                                                         "text": answer[:200]})
+            chat = message.get("chat") or {}
+            if new_text is not None and str(chat.get("id")) == user_id and isinstance(message.get("message_id"), int):
+                self.connector._call("editMessageText", {"chat_id": user_id, "message_id": message["message_id"],
+                                                         "text": new_text, "reply_markup": markup})
+            elif parts[0] == "alert" and str(chat.get("id")) == user_id:
+                self._send_alerts(user_id, lang)
+        except (ConnectorError, ValueError):
+            pass
+
+    def _safe_send(self, user_id: str, text: str, markup: dict | None = None) -> None:
+        try:
+            self._send(user_id, text, markup)
+        except (ConnectorError, ValueError):
+            pass  # sample users, and people who never opened the bot, cannot be messaged
+
+    # Background ------------------------------------------------------------------
+    def _restore_listings(self) -> None:
+        """Listings added after a start, and status changes, come back after a restart."""
+        kb = self.instance.kb
+        for listing in self.market.saved_listings():
+            if kb.get(listing.id) is None:
+                kb.add(listing)
+        for listing_id, status in self.market.statuses().items():
+            listing = kb.get(listing_id)
+            if listing is not None and status in {"available", "taken"} and listing.status != status:
+                kb.add(replace(listing, status=status))
+        self._snapshot = {l.id: l for l in kb.all()}
+
+    def tick(self) -> None:
+        """Run after each batch of updates: save listing changes, send alerts, reopen stale leads."""
+        current = {l.id: l for l in self.instance.kb.all()}
+        newly_free = []
+        for listing_id, listing in current.items():
+            before = self._snapshot.get(listing_id)
+            if before is None:
+                self.market.save_listing(listing)
+            elif before.status != listing.status:
+                self.market.save_status(listing_id, listing.status)
+                if listing.available:
+                    self.market.unmark_sent(listing_id)
+            if listing.available and listing.complete and (before is None or not before.available):
+                newly_free.append(listing)
+        self._snapshot = current
+        if newly_free:
+            self._send_matches(newly_free)
+        for lead in self.market.stale_leads(self.clock() - ACCEPT_MINUTES * 60):
+            if self.market.update_lead(lead.id, self.clock(), realtor_id="", reopened=True,
+                                       expect_realtor=lead.realtor_id):
+                self._broadcast_lead(self.market.lead(lead.id))
+
+    def _send_matches(self, listings: list[Listing]) -> None:
+        sent: dict[str, int] = {}
+        for alert in self.market.alerts():
+            for listing in listings:
+                if sent.get(alert.client_id, 0) >= 5 or not alert.matches(listing):
+                    continue
+                if self.role(alert.client_id) not in {"client", "pending"}:
+                    continue
+                lang = self.lang(alert.client_id)
+                card = format_listing(listing, lang)
+                if not check(card, self.instance.kb, self.instance.realtor_contact).ok:
+                    continue
+                if self.market.mark_sent(alert.client_id, listing.id):
+                    sent[alert.client_id] = sent.get(alert.client_id, 0) + 1
+                    self._safe_send(alert.client_id, mt("alert_match", lang, search=alert.describe(lang)) + "\n\n"
+                                    + card + "\n\n" + mt("alert_hint", lang, id=listing.id))

@@ -1,0 +1,218 @@
+"""Offline tests for listing ownership, client leads and saved-search alerts."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from estate.accounts import AccountStore, tr
+from estate.market import ACCEPT_MINUTES, MarketStore, mt
+from estate.polling import build_desk, build_service
+from estate.connectors import TelegramConnector
+from tests import test_accounts as base
+from tests.test_accounts import ADMIN, AGENT, ALL_DISTRICTS, CLIENT, URL, page_data
+from tests.test_polling import TG_TOKEN, FakeTelegram
+
+AGENT2 = 504
+
+
+class Clock:
+    def __init__(self):
+        self.now = 1_800_000_000.0
+
+    def __call__(self):
+        return self.now
+
+
+class MarketTest(base.RoleTest):
+    def setUp(self):
+        super().setUp()
+        self.clock = Clock()
+        self.desk.clock = self.clock
+        self.register(CLIENT)
+        self.register(AGENT, realtor=True, agency="Uy Plus")
+        self.register(AGENT2, name="Olga Pak", realtor=True, agency="Dom")
+        self.desk.review(str(AGENT), "approve", "uz-latn")
+        self.desk.review(str(AGENT2), "approve", "uz-latn")
+
+    def add_listing(self, realtor, district="Chilonzor", rooms=2, rent=450):
+        replies = self.web_app(realtor, {"type": "listing", "district": district, "rooms": rooms,
+                                         "area": 55, "rent": rent})
+        return replies[0].split("[", 1)[1].split("]", 1)[0]
+
+    def callbacks(self, sender, data, message_id=77):
+        self.next_id += 1
+        self.wire.batches.append([{"update_id": self.next_id, "callback_query": {
+            "id": f"q{self.next_id}", "from": {"id": sender, "is_bot": False}, "data": data,
+            "message": {"message_id": message_id, "chat": {"id": sender, "type": "private"}}}}])
+        before = len(self.wire.calls)
+        from estate.polling import poll_once
+        self.offset = poll_once(self.service, self.connector, self.offset, log=lambda line: None, desk=self.desk)
+        return [(m, b) for m, b, _ in self.wire.calls[before:] if m != "getUpdates"]
+
+    # Ownership -------------------------------------------------------------------
+    def test_a_realtors_listing_is_theirs_and_others_cannot_change_it(self):
+        listing_id = self.add_listing(AGENT)
+        self.assertEqual(self.desk.market.owner(listing_id), str(AGENT))
+        refused = self.web_app(AGENT2, {"type": "status", "changes": [[listing_id, "taken"]]})
+        self.assertIn(listing_id, refused[0])
+        self.assertTrue(self.instance.kb.get(listing_id).available)
+        self.assertIn(listing_id, self.say(AGENT2, f"{listing_id} band")[0])
+        self.assertTrue(self.instance.kb.get(listing_id).available)
+        self.say(AGENT, f"{listing_id} band")
+        self.assertFalse(self.instance.kb.get(listing_id).available)
+        # Shared stock: any realtor; admins: anything.
+        self.web_app(AGENT2, {"type": "status", "changes": [["L-070", "taken"]]})
+        self.assertFalse(self.instance.kb.get("L-070").available)
+        self.web_app(ADMIN, {"type": "status", "changes": [[listing_id, "available"]]})
+        self.assertTrue(self.instance.kb.get(listing_id).available)
+
+    def test_the_realtor_page_marks_own_listings_and_lists_them_last(self):
+        listing_id = self.add_listing(AGENT)
+        url = self.desk.page_url(str(AGENT))
+        rows = url.split("&ls=", 1)[1].split("_")
+        self.assertEqual(rows[-1], f"{listing_id[2:]}.1.450.2.55.0.1")
+        self.assertTrue(all(r.endswith(".0") for r in rows[:-1]))
+        self.assertTrue(self.desk.page_url(str(AGENT2)).split("&ls=", 1)[1].count(f"{listing_id[2:]}.1.450.2.55.0.2"))
+        self.assertEqual(page_data(url)["mine"], 1)
+
+    # Leads -----------------------------------------------------------------------
+    def test_a_viewing_request_goes_to_the_owner_who_accepts_and_closes_a_deal(self):
+        listing_id = self.add_listing(AGENT)
+        before = len(self.wire.sent())
+        to_client = self.say(CLIENT, f"{listing_id} ni ko'rmoqchiman")
+        self.assertTrue(any(mt("client_sent_owner", "uz-latn", listing=listing_id,
+                                  realtor="Aziz Karimov (Uy Plus)") == t for t in to_client))
+        to_agent = [b for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT)]
+        self.assertEqual(len(to_agent), 1)
+        self.assertIn("+998901112233", to_agent[0]["text"])
+        self.assertEqual(to_agent[0]["reply_markup"]["inline_keyboard"][0][0]["callback_data"], "lead:1:accept")
+        self.assertFalse([b for _, b in self.wire.sent()[before:] if b["chat_id"] == str(AGENT2)])
+        # Asking again does not make a second lead.
+        self.assertIn(mt("client_already", "uz-latn", id=1), self.say(CLIENT, f"{listing_id} ni ko'rmoqchiman"))
+
+        calls = self.callbacks(AGENT, "lead:1:accept")
+        methods = [m for m, _ in calls]
+        self.assertIn("answerCallbackQuery", methods)
+        edited = next(b for m, b in calls if m == "editMessageText")
+        self.assertEqual([r[0]["callback_data"] for r in edited["reply_markup"]["inline_keyboard"]],
+                         ["lead:1:called", "lead:1:deal", "lead:1:lost"])
+        told = [b["text"] for m, b in calls if m == "sendMessage" and b["chat_id"] == str(CLIENT)]
+        self.assertTrue(told and "Aziz Karimov" in told[0])
+        self.callbacks(AGENT, "lead:1:deal")
+        self.assertEqual(self.desk.market.lead(1).status, "deal")
+        self.assertFalse(self.instance.kb.get(listing_id).available)
+        # Someone else's lead cannot be moved.
+        self.assertEqual(self.desk.lead_action(str(AGENT2), 1, "lost"), mt("lead_not_yours", "uz-latn"))
+
+    def test_a_shared_listing_lead_goes_to_every_realtor_and_the_first_to_accept_gets_it(self):
+        before = len(self.wire.sent())
+        self.say(CLIENT, "L-070 ni ko'rmoqchiman")
+        cards = {b["chat_id"]: b for _, b in self.wire.sent()[before:] if b["chat_id"] in {str(AGENT), str(AGENT2)}}
+        self.assertEqual(set(cards), {str(AGENT), str(AGENT2)})
+        self.assertNotIn("+998901112233", cards[str(AGENT)]["text"])  # hidden until accepted
+        self.assertEqual(self.desk.lead_action(str(AGENT2), 1, "accept"), mt("did_accept", "ru", id=1, phone="+998901112233")
+                         if self.desk.lang(str(AGENT2)) == "ru" else
+                         mt("did_accept", "uz-latn", id=1, phone="+998901112233"))
+        self.assertEqual(self.desk.lead_action(str(AGENT), 1, "accept"), mt("lead_gone", "uz-latn", id=1))
+        self.assertEqual(self.desk.market.lead(1).realtor_id, str(AGENT2))
+
+    def test_an_owner_who_does_not_accept_in_time_loses_the_lead_to_everyone(self):
+        listing_id = self.add_listing(AGENT)
+        self.say(CLIENT, f"{listing_id} ni ko'rmoqchiman")
+        self.clock.now += ACCEPT_MINUTES * 60 + 1
+        before = len(self.wire.sent())
+        self.desk.tick()
+        lead = self.desk.market.lead(1)
+        self.assertEqual((lead.realtor_id, lead.reopened), ("", 1))
+        self.assertEqual({b["chat_id"] for _, b in self.wire.sent()[before:]}, {str(AGENT), str(AGENT2)})
+        self.desk.tick()
+        self.assertEqual(len(self.wire.sent()), before + 2)  # only once
+
+    def test_removing_a_realtor_shares_their_listings_and_reopens_their_leads(self):
+        listing_id = self.add_listing(AGENT)
+        self.say(CLIENT, f"{listing_id} ni ko'rmoqchiman")
+        self.desk.lead_action(str(AGENT), 1, "accept")
+        self.desk.review(str(AGENT), "remove", "uz-latn")
+        self.assertEqual(self.desk.market.owner(listing_id), "")
+        self.assertEqual((self.desk.market.lead(1).realtor_id, self.desk.market.lead(1).status), ("", "new"))
+
+    def test_realtor_and_admin_pages_carry_leads(self):
+        self.say(CLIENT, "L-070 ni ko'rmoqchiman")
+        realtor = page_data(self.desk.page_url(str(AGENT)))
+        self.assertEqual(realtor["leads"][0][:6], [1, "L-070", "Aziz Karimov", "", "new", 1])
+        self.assertEqual(realtor["lead_counts"]["open"], 1)
+        self.desk.lead_action(str(AGENT), 1, "accept")
+        self.assertEqual(page_data(self.desk.page_url(str(AGENT)))["leads"][0][3], "+998901112233")
+        self.assertEqual(page_data(self.desk.page_url(str(AGENT2)))["leads"], [])
+        admin = page_data(self.desk.page_url(str(ADMIN)))
+        self.assertEqual(admin["leads"][0][7], "Aziz Karimov (Uy Plus)")
+
+    # Alerts ----------------------------------------------------------------------
+    def test_a_saved_search_sends_new_matching_listings_once(self):
+        replies = self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
+                                        "budget": 2000, "amenities": [], "alert": True})
+        self.assertTrue(replies[0].startswith("🔔"))
+        self.assertGreater(len(replies), 1)  # the search results still come
+        self.assertEqual(len(self.desk.market.alerts(str(CLIENT))), 1)
+        before = len(self.wire.sent())
+        listing_id = self.add_listing(AGENT, "Bektemir", 3, 600)
+        self.add_listing(AGENT, "Chilonzor", 3, 600)  # another district: no alert
+        alerts = [b["text"] for _, b in self.wire.sent()[before:] if b["chat_id"] == str(CLIENT)]
+        self.assertEqual(len(alerts), 1)
+        self.assertIn(f"[{listing_id}]", alerts[0])
+        # Taken and free again: sent again; otherwise never twice.
+        self.say(AGENT, f"{listing_id} band")
+        self.desk.tick()
+        before = len(self.wire.sent())
+        self.say(AGENT, f"{listing_id} bo'sh")
+        self.assertEqual(len([1 for _, b in self.wire.sent()[before:] if b["chat_id"] == str(CLIENT)]), 1)
+
+    def test_clients_list_and_delete_saved_searches(self):
+        self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
+                              "budget": 2000, "amenities": ["balcony"], "alert": True})
+        listing = self.deliver(CLIENT, "/alerts")
+        self.assertIn("Bektemir · 3 xona · 2000$ gacha · balkon", listing[0]["text"])
+        alert_id = self.desk.market.alerts(str(CLIENT))[0].id
+        self.assertEqual(listing[0]["reply_markup"]["inline_keyboard"][0][0]["callback_data"], f"alert:{alert_id}:del")
+        self.assertEqual(page_data(self.desk.page_url(str(CLIENT)))["alerts"][0][1:4], ["Bektemir", 3, 2000])
+        self.callbacks(CLIENT, f"alert:{alert_id}:del")
+        self.assertEqual(self.desk.market.alerts(str(CLIENT)), [])
+
+    def test_at_most_three_saved_searches(self):
+        for budget in (500, 600, 700, 800):
+            self.web_app(CLIENT, {"type": "search", "lang": "uz-latn", "district": "Bektemir", "rooms": 3,
+                                  "budget": budget, "amenities": [], "alert": True})
+        self.assertEqual([a.budget for a in self.desk.market.alerts(str(CLIENT))], [600, 700, 800])
+
+
+# Run only this file's tests, not the registration tests MarketTest inherits its helpers from.
+for _name in list(vars(base.RoleTest)):
+    if _name.startswith("test_") and _name not in vars(MarketTest):
+        setattr(MarketTest, _name, None)
+
+
+class PersistenceTest(unittest.TestCase):
+    def test_new_listings_and_status_changes_survive_a_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "accounts.sqlite3"
+
+            def start():
+                connector = TelegramConnector(TG_TOKEN, transport=FakeTelegram(), webapp_url=URL)
+                service, _ = build_service(connector, listings=ALL_DISTRICTS)
+                return service, build_desk(service, connector, AccountStore(path), admin_ids=(str(ADMIN),),
+                                           webapp_url=URL, market=MarketStore(path))
+
+            service, desk = start()
+            kb = service.registry.get("demo").kb
+            desk._new_listing({"district": "Sergeli", "rooms": 1, "area": 30, "rent": 250}, "uz-latn", str(ADMIN))
+            kb.apply_control_message("L-070 taken")
+            desk.tick()
+            new_id = max(kb.all(), key=lambda l: int(l.id[2:])).id
+            service, desk = start()
+            kb = service.registry.get("demo").kb
+            self.assertIsNotNone(kb.get(new_id))
+            self.assertFalse(kb.get("L-070").available)
+
+
+if __name__ == "__main__":
+    unittest.main()

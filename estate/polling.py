@@ -30,6 +30,7 @@ from .ai import ClaudeResponder
 from .connectors import ConnectorError, TelegramConnector, _FILE_ID, _https_media
 from .instances import InstanceRegistry
 from .kb import DEMO_DATA, KnowledgeBase
+from .market import MarketStore
 from .service import ConfigurationError, EstateService
 from .storage import TenantStore
 from .telemetry import LatencyLog
@@ -125,7 +126,7 @@ def build_service(connector: TelegramConnector, *, listings: str | Path = DEMO_D
 
 def build_desk(service: EstateService, connector: TelegramConnector, store: AccountStore, *,
                admin_ids: tuple[str, ...] = (), realtor_ids: tuple[str, ...] = (),
-               webapp_url: str = "") -> RoleDesk:
+               webapp_url: str = "", market: MarketStore | None = None) -> RoleDesk:
     """Registration and roles in front of the service; each role's replies carry its own Mini App page."""
     instance = service.registry.get(INSTANCE_ID)
 
@@ -136,8 +137,11 @@ def build_desk(service: EstateService, connector: TelegramConnector, store: Acco
 
     desk = RoleDesk(store, connector, instance, admin_ids=admin_ids, realtor_ids=realtor_ids,
                     webapp_url=webapp_url, stats=stats,
-                    apply_changes=lambda changes, lang: service._apply_changes(instance, changes, lang))
+                    apply_changes=lambda changes, lang: service._apply_changes(instance, changes, lang),
+                    market=market)
     connector.keyboard_for = desk.keyboard_for
+    service.change_guard = desk.may_change
+    service.on_handover = desk.on_handover
     return desk
 
 
@@ -177,7 +181,7 @@ def poll_once(service: EstateService, connector: TelegramConnector, offset: int 
         offset = update_id + 1
         try:
             if desk is not None and desk.handle(update):
-                sender = (update.get("message") or {}).get("from") or {}
+                sender = (update.get("message") or update.get("callback_query") or {}).get("from") or {}
                 log(f"user {sender.get('id', '?')}: {desk.role(str(sender.get('id'))) or 'registering'}")
                 continue
             results = service.receive(INSTANCE_ID, "telegram", update)
@@ -190,6 +194,11 @@ def poll_once(service: EstateService, connector: TelegramConnector, offset: int 
             continue
         for result in results:
             log(_describe(update, result))
+    if desk is not None:
+        try:
+            desk.tick()
+        except Exception as error:
+            log(f"background step failed ({type(error).__name__})")
     return offset
 
 
@@ -255,15 +264,18 @@ def main(argv: list[str] | None = None) -> int:
     if not all(x.isdecimal() for x in admin_ids):
         parser.error(f"{ADMIN_IDS_ENV} must be numeric Telegram user IDs, comma-separated")
     # Registered users are kept in var/ (git-ignored) so they survive restarts; listings still start fresh.
-    store = AccountStore(ACCOUNTS_FILE)
+    store, market = AccountStore(ACCOUNTS_FILE), MarketStore(ACCOUNTS_FILE)
     fake = os.environ.get(FAKE_DATA_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
     if fake:
         demo_data.seed_accounts(store, time.time())
         demo_data.seed_activity(service.stats, service.registry.get(INSTANCE_ID), INSTANCE_ID, time.time())
     else:
         demo_data.remove_accounts(store)
+        demo_data.remove_market(market)
     desk = build_desk(service, connector, store, admin_ids=admin_ids,
-                      realtor_ids=realtor_ids, webapp_url=webapp_url)
+                      realtor_ids=realtor_ids, webapp_url=webapp_url, market=market)
+    if fake:
+        demo_data.seed_market(market, service.registry.get(INSTANCE_ID), time.time())
 
     username = bot.get("username", "")
     print(f"E-state v{__version__} demo bot @{username} is running: https://t.me/{username}")

@@ -356,7 +356,7 @@ class TelegramConnector:
         Telegram refuses this while a webhook is set or another poller is running.
         """
         self._require_credentials()
-        payload = {"timeout": timeout, "allowed_updates": ["message", "channel_post"]}
+        payload = {"timeout": timeout, "allowed_updates": ["message", "channel_post", "callback_query"]}
         if offset is not None:
             payload["offset"] = offset
         # The HTTP read must outlast Telegram's own long-poll wait.
