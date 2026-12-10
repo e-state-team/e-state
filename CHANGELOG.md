@@ -70,6 +70,11 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 
 ### Changed
 
+- The Mini App has a new look: a brand header card, tiles with icons, softer
+  cards and pill filters. Every page (client, realtor, admin) has a theme
+  button in the header: ◐ automatic (follows Telegram or the phone), ☀️ light
+  or 🌙 dark, remembered on the device; Telegram's header, background and
+  bottom button follow the chosen theme.
 - The AI prompt now says whether the listed places are the realtor's whole
   stock or only the best fits out of a larger number (F-02).
 - The bot no longer repeats itself: instead of sending the same question or
