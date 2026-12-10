@@ -9,26 +9,29 @@
      host). Actions go back to the chat with sendData, and the bot checks the sender's role again. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  /* Two palettes; data-theme on <html> picks one (light, dark, or the device / Telegram setting). */
+  /* Two palettes; data-theme on <html> picks one (light, dark, or the device / Telegram setting).
+     Neutral greys close to Telegram's own, one muted green for actions and prices, ink for selection. */
   :root {
     color-scheme: light;
-    --bg: #f3f5f7; --surface: #ffffff; --surface2: #eef1f4; --text: #101828; --hint: #667085;
-    --line: rgba(16, 24, 40, .09); --accent: #0e9f6e; --accent2: #0b7f8f; --accent-text: #ffffff;
-    --accent-soft: rgba(14, 159, 110, .12); --danger: #e5484d; --danger-soft: rgba(229, 72, 77, .12);
-    --warn: #d97706; --warn-soft: rgba(217, 119, 6, .13);
-    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .06);
-    --radius: 18px;
+    --bg: #f1f1f4; --surface: #ffffff; --surface2: #f4f4f6; --text: #18181b; --hint: #7c7c85;
+    --line: rgba(24, 24, 27, .10); --accent: #1f7a57; --accent2: #1f7a57; --accent-text: #ffffff;
+    --accent-soft: rgba(31, 122, 87, .10); --danger: #c8372d; --danger-soft: rgba(200, 55, 45, .09);
+    --warn: #b26a00; --warn-soft: rgba(178, 106, 0, .10);
+    --ink: #18181b; --ink-text: #ffffff;
+    --shadow: none;
+    --radius: 12px;
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #0b0f14; --surface: #141a21; --surface2: #1c242d; --text: #e8edf2; --hint: #8b97a6;
-    --line: rgba(255, 255, 255, .08); --accent: #2bc48a; --accent2: #2aa7b8; --accent-text: #05130d;
-    --accent-soft: rgba(43, 196, 138, .14); --danger: #ff6b6f; --danger-soft: rgba(255, 107, 111, .14);
-    --warn: #f5a524; --warn-soft: rgba(245, 165, 36, .14);
-    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(0, 0, 0, .35);
+    --bg: #0e0e10; --surface: #1b1b1e; --surface2: #26262a; --text: #ededf0; --hint: #8e8e96;
+    --line: rgba(255, 255, 255, .09); --accent: #46b386; --accent2: #46b386; --accent-text: #08150f;
+    --accent-soft: rgba(70, 179, 134, .14); --danger: #f0675d; --danger-soft: rgba(240, 103, 93, .13);
+    --warn: #e0a03a; --warn-soft: rgba(224, 160, 58, .13);
+    --ink: #ededf0; --ink-text: #111113;
+    --shadow: none;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
+  html, body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     transition: background-color .25s, color .25s; }
   main { max-width: 560px; margin: 0 auto; padding: 0 14px 120px; }
@@ -36,78 +39,82 @@
   button { font-family: inherit; }
   button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* Header: brand card with the panel's name, language and theme switches */
-  header { position: relative; margin: 14px 0 14px; padding: 18px 16px 16px; border-radius: 22px; overflow: hidden;
-    color: #fff; background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%); box-shadow: var(--shadow); }
-  :root[data-theme="dark"] header { background: linear-gradient(135deg, #12785a 0%, #145f73 100%); }
-  header::after { content: ""; position: absolute; right: -40px; top: -60px; width: 190px; height: 190px; border-radius: 50%;
-    background: rgba(255, 255, 255, .12); pointer-events: none; }
-  .head-top { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; }
-  .head-main { display: flex; align-items: center; gap: 12px; margin-top: 16px; position: relative; z-index: 1; }
-  .mark { width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, .2); display: grid; place-items: center;
-    font-size: 24px; flex: none; backdrop-filter: blur(6px); }
-  h1 { font-size: 21px; margin: 0; letter-spacing: -0.02em; line-height: 1.2; }
-  .sub { color: rgba(255, 255, 255, .82); font-size: 13px; margin: 2px 0 0; }
-  .brand { font-weight: 700; font-size: 13px; letter-spacing: .02em; opacity: .9; margin-right: auto; }
-  .langs { display: flex; background: rgba(0, 0, 0, .16); border-radius: 11px; padding: 3px; gap: 2px; }
-  .langs button { border: 0; background: none; color: rgba(255, 255, 255, .78); font: 600 12px/1 inherit; padding: 7px 8px;
-    border-radius: 8px; cursor: pointer; }
-  .langs button[aria-pressed="true"] { background: #fff; color: #0b3d2e; }
-  .theme { border: 0; width: 34px; height: 30px; border-radius: 10px; background: rgba(0, 0, 0, .16); color: #fff;
-    font-size: 15px; cursor: pointer; display: grid; place-items: center; }
+  /* Header: a plain top bar (name, language, theme) and the page's large title, like a native screen */
+  header { margin: 0 0 14px; padding: 12px 2px 4px; color: var(--text); }
+  .head-top { display: flex; align-items: center; gap: 8px; }
+  .head-main { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .mark { display: none; }
+  h1 { font-size: 27px; margin: 0; letter-spacing: -0.025em; line-height: 1.15; font-weight: 750; }
+  .sub { color: var(--hint); font-size: 14px; margin: 4px 0 0; }
+  .brand { font-weight: 750; font-size: 15px; letter-spacing: -0.01em; margin-right: auto; }
+  .brand::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--accent);
+    margin-right: 7px; vertical-align: 1px; transform: rotate(45deg); }
+  .langs { display: flex; background: var(--surface2); border-radius: 9px; padding: 2px; gap: 0; }
+  :root[data-theme="dark"] .langs { background: var(--surface); }
+  .langs button { border: 0; background: none; color: var(--hint); font: 600 12px/1 inherit; padding: 7px 9px;
+    border-radius: 7px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  :root[data-theme="dark"] .langs button[aria-pressed="true"] { background: var(--surface2); }
+  .theme { border: 0; width: 32px; height: 30px; border-radius: 9px; background: var(--surface2); color: var(--text);
+    cursor: pointer; display: grid; place-items: center; padding: 0; }
+  :root[data-theme="dark"] .theme { background: var(--surface); }
+  .theme svg { width: 16px; height: 16px; }
 
-  section { background: var(--surface); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
-  h2 { font-size: 15px; font-weight: 650; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline;
-    gap: 8px; letter-spacing: -0.01em; }
-  h2 output { color: var(--accent); font-size: 17px; font-weight: 700; }
+  section { background: var(--surface); border-radius: var(--radius); padding: 14px 14px 16px; margin-bottom: 10px; }
+  h2 { font-size: 12.5px; font-weight: 600; margin: 0 0 11px; display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; letter-spacing: .04em; text-transform: uppercase; color: var(--hint); }
+  h2 output { color: var(--text); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-transform: none;
+    font-variant-numeric: tabular-nums; }
 
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .chip { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 12px;
-    padding: 11px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
-    transition: background .15s, border-color .15s, color .15s, transform .1s; }
-  .chip:active, .seg button:active, .btn:active { transform: scale(.97); }
-  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chip { border: 1px solid transparent; background: var(--surface2); color: var(--text); border-radius: 9px;
+    padding: 10px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
+    transition: background .12s, color .12s; }
+  .chip:active, .seg button:active, .btn:active { opacity: .7; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
 
   .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .seg button { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 14px;
-    padding: 12px 0; font: 700 18px/1 inherit; cursor: pointer; transition: background .15s, color .15s; }
+  .seg button { border: 0; background: var(--surface2); color: var(--text); border-radius: 9px;
+    padding: 11px 0; font: 650 17px/1 inherit; cursor: pointer; transition: background .12s, color .12s; }
   .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: .7; margin-top: 4px; }
-  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
 
   input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 2px; height: 28px; }
   .scale { display: flex; justify-content: space-between; color: var(--hint); font-size: 12px; }
   .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .presets .chip { padding: 7px 12px; font-size: 13px; border-radius: 999px; }
+  .presets .chip { padding: 7px 11px; font-size: 13px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tags .chip { padding: 8px 12px; font-size: 13.5px; border-radius: 999px; }
+  .tags .chip { padding: 8px 11px; font-size: 13.5px; }
 
-  .summary { background: var(--surface); border: 1px dashed var(--accent); border-radius: 16px; padding: 12px 14px; display: flex;
-    gap: 10px; color: var(--hint); font-size: 13.5px; }
+  .summary { padding: 4px 4px 0; display: flex; gap: 10px; color: var(--hint); font-size: 13.5px; }
   .summary b { color: var(--text); font-weight: 600; }
   .sub-hint { color: var(--hint); font-size: 12px; font-weight: 500; }
   .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
 
   /* Panels */
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .tile { background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); position: relative; }
-  .tile i { font-style: normal; font-size: 15px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
-    background: var(--accent-soft); margin-bottom: 8px; }
-  .tile.warn i { background: var(--warn-soft); }
-  .tile.danger i { background: var(--danger-soft); }
-  .tile b { display: block; font-size: 22px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .tile span { color: var(--hint); font-size: 12px; line-height: 1.25; display: block; margin-top: 2px; }
-  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-radius: 14px;
-    padding: 4px; gap: 4px; margin-bottom: 12px; box-shadow: var(--shadow); }
-  .tabs button { border: 0; background: none; color: var(--hint); font: 600 13.5px/1 inherit; padding: 11px 6px; border-radius: 10px;
-    cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
-  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+  /* Figures: one panel split by hairlines, not a wall of icon cards */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-bottom: 10px; background: var(--line);
+    border-radius: var(--radius); overflow: hidden; }
+  .tile { background: var(--surface); padding: 12px 12px 11px; }
+  .tile i { display: none; }
+  .tile b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile.danger b { color: var(--danger); }
+  .tile span { color: var(--hint); font-size: 12px; line-height: 1.25; display: block; margin-top: 3px; }
+  /* Tabs: a segmented control */
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface2); border-radius: 10px;
+    padding: 2px; gap: 2px; margin-bottom: 10px; }
+  :root[data-theme="dark"] .tabs { background: var(--surface); }
+  .tabs button { border: 0; background: none; color: var(--text); font: 550 13.5px/1 inherit; padding: 9px 6px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; opacity: .75; }
+  .tabs button[aria-selected="true"] { background: var(--surface); opacity: 1; font-weight: 650; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  :root[data-theme="dark"] .tabs button[aria-selected="true"] { background: var(--surface2); }
   .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
-  .field { width: 100%; border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 12px;
+  .field { width: 100%; border: 1px solid transparent; background: var(--surface2); color: var(--text); border-radius: 9px;
     padding: 12px 13px; font: 15px/1.2 inherit; transition: border-color .15s; }
   .field:focus { border-color: var(--accent); outline: none; }
   .field::placeholder { color: var(--hint); }
   .filters { display: flex; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
-  .filters .chip { padding: 7px 13px; font-size: 13px; border-radius: 999px; flex: none; }
+  .filters .chip { padding: 7px 11px; font-size: 13px; flex: none; }
   .rows { display: flex; flex-direction: column; }
   .row { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
   .row:first-child { border-top: 0; }
@@ -115,7 +122,7 @@
   .row .id { font-weight: 700; font-size: 14.5px; }
   .row .meta { color: var(--hint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row.changed .id::after { content: " •"; color: var(--accent); }
-  .switch { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; font: 600 12.5px/1 inherit; cursor: pointer; min-width: 76px; }
+  .switch { flex: none; border: 0; border-radius: 8px; padding: 8px 11px; font: 600 12.5px/1 inherit; cursor: pointer; min-width: 74px; }
   .switch.free { background: var(--accent-soft); color: var(--accent); }
   .switch.taken { background: var(--danger-soft); color: var(--danger); }
   .switch.locked { background: var(--surface2); color: var(--hint); cursor: default; text-align: center; }
@@ -123,40 +130,40 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   label.lab { display: block; color: var(--hint); font-size: 12.5px; margin: 0 0 6px 2px; }
 
-  .card { border: 1px solid var(--line); background: var(--surface2); border-radius: 14px; padding: 13px; margin-top: 8px; }
-  .card:first-child { margin-top: 0; }
+  .card { border-top: 1px solid var(--line); padding: 13px 0; }
+  .card:first-child { border-top: 0; padding-top: 2px; }
+  .card:last-child { padding-bottom: 0; }
   .card .who { font-weight: 700; }
   .card .meta { color: var(--hint); font-size: 13px; margin-top: 3px; }
   .card .meta a, .people .row .meta a { color: var(--accent); text-decoration: none; font-weight: 500; }
   .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
-  .btn { flex: 1; border: 0; border-radius: 11px; padding: 11px 10px; font: 600 14px/1 inherit; cursor: pointer; transition: transform .1s; }
+  .btn { flex: 1; border: 0; border-radius: 9px; padding: 11px 10px; font: 600 14px/1 inherit; cursor: pointer; }
   .btn.ok { background: var(--accent); color: var(--accent-text); }
   .btn.no { background: var(--danger-soft); color: var(--danger); }
-  .btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+  .btn.ghost { background: var(--surface2); color: var(--text); }
 
   .banner { display: flex; align-items: center; gap: 10px; background: var(--warn-soft); color: var(--text);
-    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 14px; padding: 10px 12px;
+    border-radius: var(--radius); padding: 10px 12px;
     margin-bottom: 12px; font-size: 13.5px; }
   .banner span { flex: 1; }
   .banner button { border: 0; border-radius: 10px; padding: 8px 11px; font: 600 13px/1 inherit; cursor: pointer;
     background: var(--warn); color: #fff; white-space: nowrap; }
   .views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .views button { border: 1px solid var(--line); background: var(--surface2); color: var(--text); border-radius: 14px; padding: 14px 12px;
+  .views button { border: 0; background: var(--surface2); color: var(--text); border-radius: 10px; padding: 13px 12px;
     font: 600 14px/1.25 inherit; text-align: left; cursor: pointer; }
   .views button small { display: block; color: var(--hint); font-weight: 400; font-size: 12px; margin-top: 3px; }
   .tagline { font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 7px; flex: none; }
   .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: none; }
-  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 14px;
-    padding: 16px; font: 650 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer;
-    box-shadow: 0 6px 18px var(--accent-soft); }
+  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 11px;
+    padding: 15px; font: 650 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
   .fallback button:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .toggle { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--text);
     text-align: left; font: 600 14.5px/1.3 inherit; padding: 2px 0; cursor: pointer; }
   .toggle span { flex: 1; }
   .toggle small { display: block; color: var(--hint); font-size: 12.5px; font-weight: 400; margin-top: 2px; }
-  .knob { flex: none; width: 48px; height: 29px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line);
+  .knob { flex: none; width: 48px; height: 29px; border-radius: 999px; background: var(--line); border: 0;
     position: relative; transition: background .2s; }
   .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
     background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
@@ -168,55 +175,63 @@
     font: 600 12.5px/1 inherit; cursor: pointer; }
   .badge { display: inline-block; min-width: 18px; padding: 2px 6px; border-radius: 999px; font-size: 11px; line-height: 14px;
     background: var(--danger); color: #fff; margin-left: 5px; vertical-align: 1px; }
-  .status { font-size: 11.5px; font-weight: 650; border-radius: 7px; padding: 3px 8px; background: var(--surface); color: var(--hint);
+  .status { font-size: 11.5px; font-weight: 650; border-radius: 6px; padding: 3px 7px; background: var(--surface2); color: var(--hint);
     white-space: nowrap; }
   .status.new { background: var(--danger-soft); color: var(--danger); }
   .status.accepted, .status.called { background: var(--accent-soft); color: var(--accent); }
   .status.deal { background: var(--accent); color: var(--accent-text); }
-  .flat { border: 1px solid var(--line); background: var(--surface2); border-radius: 16px; padding: 14px; margin-top: 10px; }
-  .flat:first-child { margin-top: 0; }
+  .flat { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: 1fr auto; column-gap: 12px;
+    align-items: end; }
+  .flat:first-child { border-top: 0; padding-top: 2px; }
+  .flat > :not(.btn):not(.amen-req) { grid-column: 1; }
+  .flat .top { grid-column: 1 / -1 !important; }
   .flat .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .flat .price { font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+  .flat .price { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .flat .price small { font-size: 13px; font-weight: 500; color: var(--hint); margin-left: 2px; }
-  .flat .ref { color: var(--hint); font-size: 12.5px; font-weight: 600; }
+  .flat .ref { color: var(--hint); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .flat .meta { color: var(--text); font-size: 14px; margin-top: 2px; }
-  .flat .amen { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
-  .flat .btn { width: 100%; margin-top: 12px; }
+  .flat .amen { color: var(--hint); font-size: 12.5px; margin-top: 3px; }
+  .flat .btn { grid-column: 2; grid-row: 2 / span 3; align-self: end; flex: none; padding: 9px 13px; font-size: 13.5px;
+    background: var(--accent-soft); color: var(--accent); }
+  .flat .btn.ghost { background: var(--surface2); color: var(--text); }
   .btn:disabled { opacity: .7; cursor: default; }
   .more-btn { width: 100%; margin-top: 10px; }
   .row.tap { cursor: pointer; }
   .row.tap .main::after { content: "›"; float: right; color: var(--hint); font-size: 18px; line-height: 1; margin-top: -26px; }
   .backline { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .backline button { border: 0; background: var(--surface2); color: var(--text); border-radius: 10px; padding: 9px 12px;
+  .backline button { border: 0; background: var(--surface2); color: var(--text); border-radius: 9px; padding: 9px 12px;
     font: 600 13px/1 inherit; cursor: pointer; }
   .backline b { font-size: 17px; }
   .seg.six { grid-template-columns: repeat(6, 1fr); }
   .seg.two-way { grid-template-columns: 1fr 1fr; }
   .seg.two-way button { font-size: 15px; padding: 13px 0; }
-  .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .seg.two-way button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); color: #fff; }
   .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 20; display: flex; align-items: flex-end;
     justify-content: center; animation: fade .2s; }
-  .sheet { background: var(--surface); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 22px 22px 0 0;
-    padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); animation: rise .22s ease-out; }
+  .sheet { background: var(--surface); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 14px 14px 0 0;
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); animation: rise .22s ease-out; }
   .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px auto 12px; }
   .sheet .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .sheet .head h3 { margin: 0; font-size: 18px; }
   .sheet .head .meta { color: var(--hint); font-size: 13px; margin-top: 2px; }
   .sheet .x { border: 0; background: var(--surface2); color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex: none; }
-  .sheet .q { font-weight: 650; font-size: 14.5px; margin: 18px 0 8px; }
+  .sheet .q { font-weight: 600; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--hint); margin: 20px 0 8px; }
   .offer { display: flex; align-items: center; gap: 8px; }
-  .offer button { flex: none; width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2);
+  .offer button { flex: none; width: 46px; height: 46px; border-radius: 10px; border: 0; background: var(--surface2);
     color: var(--text); font: 700 20px/1 inherit; cursor: pointer; }
   .offer .field { text-align: center; font-size: 22px; font-weight: 750; }
   .offer-note { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
-  .offer-note b { color: var(--accent); }
+  .offer-note b { color: var(--text); }
   .offer-note b.down { color: var(--warn); }
   textarea.field { resize: none; min-height: 70px; font-size: 14.5px; line-height: 1.35; }
   .deal-line { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .deal-line span { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; }
-  .deal-line span.money { color: var(--accent); font-weight: 650; border-color: var(--accent-soft); background: var(--accent-soft); }
-  .deal-note { font-size: 13px; color: var(--text); font-style: italic; margin-top: 6px; }
+  .deal-line { gap: 4px 12px; }
+  .deal-line span { color: var(--hint); }
+  .deal-line span + span::before { content: none; }
+  .deal-line span.money { color: var(--accent); font-weight: 650; }
+  .deal-note { font-size: 13px; color: var(--text); margin-top: 5px; padding-left: 9px; border-left: 2px solid var(--line); }
   @keyframes rise { from { transform: translateY(40px); opacity: .4; } }
   @keyframes fade { from { opacity: 0; } }
   .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
@@ -281,7 +296,7 @@
           <span><span data-t="alertLabel"></span><small data-t="alertSub"></small></span><i class="knob" aria-hidden="true"></i>
         </button>
       </section>
-      <div class="summary"><span aria-hidden="true">🔎</span><span id="summary"></span></div>
+      <div class="summary"><span id="summary"></span></div>
       <p class="note" data-t="note"></p>
     </div>
     <div id="c-mine" role="tabpanel" aria-labelledby="ctab-mine" hidden>
@@ -447,7 +462,7 @@
     realtors: ["Rieltorlar", "Риэлторлар", "Риэлторы"],
     users:    ["Mijozlar", "Мижозлар", "Клиенты"],
     listings: ["Bo'sh e'lonlar", "Бўш эълонлар", "Свободных"],
-    approve:  ["✓ Tasdiqlash", "✓ Тасдиқлаш", "✓ Одобрить"],
+    approve: ["Tasdiqlash", "Тасдиқлаш", "Одобрить"],
     reject:   ["Rad etish", "Рад этиш", "Отклонить"],
     remove:   ["Rieltorlikdan olish", "Риэлторликдан олиш", "Снять права"],
     confirmRemove: ["{name} endi rieltor bo'lmaydi. Davom etasizmi?", "{name} энди риэлтор бўлмайди. Давом этасизми?",
@@ -459,9 +474,9 @@
                "Ҳар бир амал чатга юборилади ва бот уни яна текширади. Маълумотлар ботнинг охирги хабаридаги ҳолатда.",
                "Каждое действие уходит в чат, и бот проверяет его ещё раз. Данные — на момент последнего сообщения бота."],
     seeAs:    ["Boshqalar ko'rinishi", "Бошқалар кўриниши", "Как видят другие"],
-    clientView: ["👁 Mijoz sahifasi", "👁 Мижоз саҳифаси", "👁 Страница клиента"],
+    clientView: ["Mijoz sahifasi", "Мижоз саҳифаси", "Страница клиента"],
     clientViewSub: ["Uy qidirish formasi", "Уй қидириш формаси", "Форма поиска жилья"],
-    realtorView: ["👁 Rieltor paneli", "👁 Риэлтор панели", "👁 Панель риэлтора"],
+    realtorView: ["Rieltor paneli", "Риэлтор панели", "Панель риэлтора"],
     realtorViewSub: ["E'lonlar va holatlar", "Эълонлар ва ҳолатлар", "Объявления и статусы"],
     previewing: ["Admin sifatida ko'ryapsiz. Amallar haqiqatan bajariladi.", "Админ сифатида кўряпсиз. Амаллар ҳақиқатан бажарилади.",
                  "Вы смотрите как администратор. Действия выполняются по-настоящему."],
@@ -469,18 +484,18 @@
     recentClients: ["Oxirgi mijozlar", "Охирги мижозлар", "Последние клиенты"],
     noClients: ["Hali mijozlar yo'q", "Ҳали мижозлар йўқ", "Клиентов пока нет"],
     sample:   ["namuna", "намуна", "пример"],
-    alertLabel: ["🔔 Yangi e'lonlar haqida xabar bering", "🔔 Янги эълонлар ҳақида хабар беринг", "🔔 Сообщать о новых квартирах"],
+    alertLabel: ["Yangi e'lonlar haqida xabar bering", "Янги эълонлар ҳақида хабар беринг", "Сообщать о новых квартирах"],
     alertSub: ["Mos joy chiqsa yoki bo'shasa, chatga yozaman", "Мос жой чиқса ёки бўшаса, чатга ёзаман",
                "Напишу в чат, когда появится или освободится подходящая"],
     savedTitle: ["Saqlangan qidiruvlar (3 tagacha)", "Сақланган қидирувлар (3 тагача)", "Сохранённые поиски (до 3)"],
-    searchSave: ["🔔 Qidiruvni saqlash", "🔔 Қидирувни сақлаш", "🔔 Сохранить поиск"],
+    searchSave: ["Qidiruvni saqlash", "Қидирувни сақлаш", "Сохранить поиск"],
     del:      ["O'chirish", "Ўчириш", "Удалить"],
     mine:     ["Mening", "Менинг", "Мои"],
     mineTile: ["Mening e'lonlarim", "Менинг эълонларим", "Мои объявления"],
-    locked:   ["🔒 Boshqaniki", "🔒 Бошқаники", "🔒 Чужое"],
-    lockedNote: ["🔒 — boshqa rieltorning e'loni: holatini egasi yoki admin o'zgartiradi.",
-                 "🔒 — бошқа риэлторнинг эълони: ҳолатини эгаси ёки админ ўзгартиради.",
-                 "🔒 — объявление другого риэлтора: статус меняет владелец или админ."],
+    locked: ["Boshqaniki", "Бошқаники", "Чужое"],
+    lockedNote: ["Kulrang holat — boshqa rieltorning e'loni: uni egasi yoki admin o'zgartiradi.",
+                 "Кулранг ҳолат — бошқа риэлторнинг эълони: уни эгаси ёки админ ўзгартиради.",
+                 "Серый статус — объявление другого риэлтора: его меняет владелец или админ."],
     tabLeads: ["Mijozlar", "Мижозлар", "Клиенты"],
     newLeads: ["Yangi so'rov", "Янги сўров", "Новые заявки"],
     activeLeads: ["Ishda", "Ишда", "В работе"],
@@ -502,10 +517,10 @@
     st_called: ["qo'ng'iroq qilindi", "қўнғироқ қилинди", "был звонок"],
     st_deal:  ["kelishildi", "келишилди", "сделка"],
     st_lost:  ["bo'lmadi", "бўлмади", "не вышло"],
-    a_accept: ["✅ Qabul qilaman", "✅ Қабул қиламан", "✅ Принять"],
-    a_called: ["📞 Qo'ng'iroq qildim", "📞 Қўнғироқ қилдим", "📞 Позвонил"],
-    a_deal:   ["🤝 Kelishildi", "🤝 Келишилди", "🤝 Сделка"],
-    a_lost:   ["✖ Bo'lmadi", "✖ Бўлмади", "✖ Не вышло"],
+    a_accept: ["Qabul qilaman", "Қабул қиламан", "Принять"],
+    a_called: ["Qo'ng'iroq qildim", "Қўнғироқ қилдим", "Позвонил"],
+    a_deal: ["Kelishildi", "Келишилди", "Сделка"],
+    a_lost: ["Bo'lmadi", "Бўлмади", "Не вышло"],
     recentLeads: ["Mijoz so'rovlari", "Мижоз сўровлари", "Заявки клиентов"],
     realtorOf: ["Rieltor: {name}", "Риэлтор: {name}", "Риэлтор: {name}"],
     themeAuto: ["Mavzu: avtomatik", "Мавзу: автоматик", "Тема: авто"],
@@ -514,23 +529,23 @@
     note:     ["\"Ko'rmoqchiman\" bosilsa, so'rov rieltorga boradi va u sizga qo'ng'iroq qiladi.",
                "\"Кўрмоқчиман\" босилса, сўров риэлторга боради ва у сизга қўнғироқ қилади.",
                "Нажмите «Хочу посмотреть» — заявка уйдёт риэлтору, и он вам позвонит."],
-    ctabSearch: ["🔎 Uylar", "🔎 Уйлар", "🔎 Квартиры"],
-    ctabMine: ["📋 So'rovlarim", "📋 Сўровларим", "📋 Мои заявки"],
+    ctabSearch: ["Uylar", "Уйлар", "Квартиры"],
+    ctabMine: ["So'rovlarim", "Сўровларим", "Мои заявки"],
     anyDistrict: ["tanlanmasa — hammasi", "танланмаса — ҳаммаси", "не выбран — все"],
     matches:  ["Mos uylar", "Мос уйлар", "Подходящие квартиры"],
-    noMatches:["Bu filtrlar bo'yicha bo'sh uy yo'q. Byudjetni oshiring yoki boshqa tumanni tanlang — yoki 🔔 ni yoqing, chiqishi bilan yozaman.",
-               "Бу филтрлар бўйича бўш уй йўқ. Бюджетни оширинг ёки бошқа туманни танланг — ёки 🔔 ни ёқинг, чиқиши билан ёзаман.",
-               "По этим фильтрам свободных квартир нет. Увеличьте бюджет или выберите другой район — или включите 🔔, напишу, как появится."],
+    noMatches:["Bu filtrlar bo'yicha bo'sh uy yo'q. Byudjetni oshirib ko'ring yoki boshqa tumanni tanlang. Pastda xabarnomani yoqsangiz, mos uy chiqishi bilan yozaman.",
+               "Бу филтрлар бўйича бўш уй йўқ. Бюджетни ошириб кўринг ёки бошқа туманни танланг. Пастда хабарномани ёқсангиз, мос уй чиқиши билан ёзаман.",
+               "По этим фильтрам свободных квартир нет. Попробуйте поднять бюджет или выбрать другой район. Включите уведомления ниже — напишу, как только появится подходящая."],
     perMonth: ["/oy", "/ой", "/мес"],
-    iWant:    ["👀 Ko'rmoqchiman", "👀 Кўрмоқчиман", "👀 Хочу посмотреть"],
-    requested:["✓ So'rov yuborilgan", "✓ Сўров юборилган", "✓ Заявка отправлена"],
+    iWant: ["Ko'rmoqchiman", "Кўрмоқчиман", "Посмотреть"],
+    requested: ["So'rov yuborilgan", "Сўров юборилган", "Заявка отправлена"],
     showMore: ["Yana ko'rsatish ({n})", "Яна кўрсатиш ({n})", "Показать ещё ({n})"],
     myRequests: ["Ko'rish so'rovlarim", "Кўриш сўровларим", "Мои заявки на просмотр"],
     noMyRequests: ["Hali so'rov yo'q. \"Uylar\" bo'limida yoqqan uyda \"Ko'rmoqchiman\" ni bosing.",
                    "Ҳали сўров йўқ. \"Уйлар\" бўлимида ёққан уйда \"Кўрмоқчиман\" ни босинг.",
                    "Заявок пока нет. Во вкладке «Квартиры» нажмите «Хочу посмотреть» у понравившейся."],
-    noSaved:  ["Saqlangan qidiruv yo'q. \"Uylar\" bo'limida 🔔 ni yoqing.", "Сақланган қидирув йўқ. \"Уйлар\" бўлимида 🔔 ни ёқинг.",
-               "Сохранённых поисков нет. Включите 🔔 во вкладке «Квартиры»."],
+    noSaved:  ["Saqlangan qidiruv yo'q. \"Uylar\" bo'limida xabarnomani yoqing.", "Сақланган қидирув йўқ. \"Уйлар\" бўлимида хабарномани ёқинг.",
+               "Сохранённых поисков нет. Включите уведомления во вкладке «Квартиры»."],
     mineNote: ["Holat bot xabar yuborgan paytdagidek. Yangilash uchun sahifani qayta oching.",
                "Ҳолат бот хабар юборган пайтдагидек. Янгилаш учун саҳифани қайта очинг.",
                "Статусы — на момент последнего сообщения бота. Откройте страницу заново, чтобы обновить."],
@@ -539,10 +554,10 @@
     cst_accepted: ["Qabul qildi: {name}. Tez orada qo'ng'iroq qiladi", "Қабул қилди: {name}. Тез орада қўнғироқ қилади",
                    "Принял: {name}. Скоро позвонит"],
     cst_called: ["{name} siz bilan bog'landi", "{name} сиз билан боғланди", "{name} связался с вами"],
-    cst_deal: ["🤝 Kelishildi", "🤝 Келишилди", "🤝 Договорились"],
+    cst_deal: ["Kelishildi", "Келишилди", "Договорились"],
     cst_lost: ["Yopildi", "Ёпилди", "Закрыта"],
     edit:     ["Tahrirlash", "Таҳрирлаш", "Редактировать"],
-    changeOffer: ["✏️ So'rovni o'zgartirish", "✏️ Сўровни ўзгартириш", "✏️ Изменить заявку"],
+    changeOffer: ["O'zgartirish", "Ўзгартириш", "Изменить"],
     reqTitle: ["Ko'rishga so'rov", "Кўришга сўров", "Заявка на просмотр"],
     howMuch:  ["Oyiga qancha to'lamoqchisiz?", "Ойига қанча тўламоқчисиз?", "Сколько готовы платить в месяц?"],
     listed:   ["E'londagi narx", "Эълондаги нарх", "Цена в объявлении"],
@@ -634,7 +649,11 @@
     const mode = resolved();
     document.documentElement.dataset.theme = mode;
     const btn = $("theme");
-    btn.textContent = theme === "auto" ? "◐" : mode === "dark" ? "🌙" : "☀️";
+    const ICONS = {
+      auto: '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/>',
+      light: '<circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7 13 13M3 13l1.3-1.3M11.7 4.3 13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      dark: '<path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' };
+    btn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[theme === "auto" ? "auto" : mode]}</svg>`;
     btn.title = btn.ariaLabel = t(theme === "auto" ? "themeAuto" : mode === "dark" ? "themeDark" : "themeLight");
     if (inTelegram) {
       const css = getComputedStyle(document.documentElement);
@@ -704,7 +723,7 @@
       b.dataset.v = v; return b;
     }));
     $("extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
-      const b = button("chip", `${icon} ${names[li()]}`, () => {
+      const b = button("chip", names[li()], () => {
         state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); updateClient(); });
       b.dataset.key = key; return b;
     }));
@@ -727,7 +746,7 @@
       && (r[3] === state.rooms || (state.rooms === 4 && r[3] >= 4)) && r[2] <= state.budget && (r[7] & want) === want)
       .sort((a, b) => a[2] - b[2]);
   }
-  const amenText = (bits) => EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => `${e[1]} ${e[2 + li()]}`).join(" · ");
+  const amenText = (bits) => EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => e[2 + li()]).join(", ");
   const activeRequest = (id) => myRequests.find((q) => q[1] === id && ["new", "accepted", "called"].includes(q[2]));
 
   // ---- Viewing request sheet: what the client offers to pay, when, for how long, and a note.
@@ -863,7 +882,7 @@
     $("saved-rows").replaceChildren(...saved.map(([id, district, rooms, budget, amenities]) => {
       const row = el("div", "row"), main = el("div", "main");
       const d = DISTRICTS.find((n) => n[0] === district);
-      const extras = EXTRAS.filter((e) => (amenities || []).includes(e[0])).map((e) => e[1]).join(" ");
+      const extras = EXTRAS.filter((e) => (amenities || []).includes(e[0])).map((e) => e[2 + li()].toLowerCase()).join(", ");
       main.append(el("div", "meta", [d ? d[li()] : district, `${rooms}${rooms >= 4 ? "+" : ""} ${t("roomWord")}`,
         state.lang === "ru" ? `${t("upTo")} $${budget}` : `$${budget} ${t("upTo")}`, extras].filter(Boolean).join(" · ")));
       row.append(main, button("mini", t("del"), () => send({ type: "alert_del", id })));
@@ -946,7 +965,7 @@
       b.dataset.n = n; b.append(String(n), el("small", "", t("roomWord"))); return b; }));
     pressed($("n-rooms"), (b) => Number(b.dataset.n) === state.n.rooms);
     $("n-extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
-      const b = button("chip", `${icon} ${names[li()]}`, () => {
+      const b = button("chip", names[li()], () => {
         state.n.extras.has(key) ? state.n.extras.delete(key) : state.n.extras.add(key); haptic(); renderRealtor(); });
       b.dataset.key = key; return b; }));
     pressed($("n-extras"), (b) => state.n.extras.has(b.dataset.key));
@@ -969,7 +988,7 @@
         main.onclick = () => openEdit(r);
       }
       if (!canChange(r)) {
-        const lock = el("span", "switch locked", `${free ? t("free") : t("taken")} 🔒`);
+        const lock = el("span", "switch locked", free ? t("free") : t("taken"));
         lock.title = t("locked"); row.append(main, lock); return row;
       }
       const toggle = button("switch " + (free ? "free" : "taken"), free ? t("free") : t("taken"), () => {
@@ -1037,7 +1056,7 @@
     sizes.append(number(t("rent"), "rent", 50, 20000), number(t("area"), "area", 10, 1000));
     const extras = el("div", "tags");
     for (const [key, icon, ...names] of EXTRAS) {
-      const b = button("chip", `${icon} ${names[li()]}`, () => { e.extras.has(key) ? e.extras.delete(key) : e.extras.add(key); haptic(); renderEdit(); });
+      const b = button("chip", names[li()], () => { e.extras.has(key) ? e.extras.delete(key) : e.extras.add(key); haptic(); renderEdit(); });
       b.setAttribute("aria-pressed", String(e.extras.has(key))); extras.append(b);
     }
     const title = el("input", "field"); title.type = "text"; title.maxLength = 120; title.placeholder = t("titleEdit"); title.value = e.title;
@@ -1095,11 +1114,11 @@
     if (offer) {
       const row = listings.find((r) => r[0] === listing);
       const pct = row && row[2] && !isBudget ? Math.round((offer - row[2]) * 100 / row[2]) : 0;
-      deal.push(["money", isBudget ? `💰 ${t("budgetUpTo", { n: fmt(offer) })}`
-                                   : `💰 $${fmt(offer)}${t("perMonth")}${pct ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`]);
+      deal.push(["money", isBudget ? t("budgetUpTo", { n: fmt(offer) })
+                                   : `$${fmt(offer)}${t("perMonth")}${pct ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`]);
     }
-    if (moveIn) deal.push(["", `📅 ${t("mi_" + moveIn)}`]);
-    if (term) deal.push(["", `⏳ ${t("tm_" + term)}`]);
+    if (moveIn) deal.push(["", t("mi_" + moveIn)]);
+    if (term) deal.push(["", t("tm_" + term)]);
     if (deal.length) { const d = el("div", "deal-line"); d.append(...deal.map(([c, x]) => el("span", c, x))); card.append(d); }
     if (note) card.append(el("div", "deal-note", `«${note}»`));
     const acts = !withActions ? [] : status === "new" ? ["accept"] : status === "accepted" ? ["called", "deal", "lost"]
