@@ -173,6 +173,7 @@ class Lead:
     term: str = ""        # one of TERMS
     note: str = ""        # the client's own words to the realtor
     budget: int = 0       # 1 when ``offer`` is the budget the client named in the chat, not an offer
+    accepted_at: float = 0.0  # when a realtor first accepted it (0 = not yet)
 
 
 MOVE_IN = ("asap", "month", "next_month", "flexible")
@@ -254,7 +255,8 @@ class MarketStore:
             have = {row[1] for row in self._db.execute("PRAGMA table_info(leads)")}
             for column, kind in (("offer", "INTEGER NOT NULL DEFAULT 0"), ("move_in", "TEXT NOT NULL DEFAULT ''"),
                                  ("term", "TEXT NOT NULL DEFAULT ''"), ("note", "TEXT NOT NULL DEFAULT ''"),
-                                 ("budget", "INTEGER NOT NULL DEFAULT 0")):
+                                 ("budget", "INTEGER NOT NULL DEFAULT 0"),
+                                 ("accepted_at", "REAL NOT NULL DEFAULT 0")):
                 if column not in have:
                     self._db.execute(f"ALTER TABLE leads ADD COLUMN {column} {kind}")
 
@@ -285,7 +287,7 @@ class MarketStore:
         return self._write("DELETE FROM owners WHERE realtor_id = ?", (realtor_id,)).rowcount
 
     # Leads -------------------------------------------------------------------
-    _LEAD_COLUMNS = "id, client_id, listing_id, realtor_id, status, created_at, updated_at, reopened, offer, move_in, term, note, budget"
+    _LEAD_COLUMNS = "id, client_id, listing_id, realtor_id, status, created_at, updated_at, reopened, offer, move_in, term, note, budget, accepted_at"
 
     def add_lead(self, client_id: str, listing_id: str, realtor_id: str, now: float, details: dict | None = None) -> Lead:
         d = details or {}
@@ -330,6 +332,8 @@ class MarketStore:
         sets, args = ["updated_at = ?"], [now]
         if status is not None:
             sets.append("status = ?"); args.append(status)
+            if status == "accepted":  # the first acceptance counts for response time
+                sets.append("accepted_at = CASE WHEN accepted_at = 0 THEN ? ELSE accepted_at END"); args.append(now)
         if realtor_id is not None:
             sets.append("realtor_id = ?"); args.append(realtor_id)
         if reopened:
@@ -415,6 +419,10 @@ class MarketStore:
         return dict(self._rows("SELECT id, status FROM listing_status"))
 
     # Sample data -------------------------------------------------------------
+    def delete_leads_of_prefix(self, prefix: str) -> None:
+        like = prefix.replace("%", "") + "%"
+        self._write("DELETE FROM leads WHERE client_id LIKE ?", (like,))
+
     def delete_prefix(self, prefix: str) -> None:
         like = prefix.replace("%", "") + "%"
         with self._lock, self._db:

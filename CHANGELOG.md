@@ -81,6 +81,18 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 - `data/listings_demo.json`: 300 sample flats (150 new, varied by district,
   price, size, floor and amenities), made by `tools/make_demo_listings.py`. The
   demo bot now starts from it.
+- The admin panel shows much more:
+  - *E'tibor bering* (needs attention): requests nobody accepted for 30
+    minutes and realtors waiting for approval;
+  - the request funnel (new, accepted, called, deal, lost) with the share that
+    became deals, the average time realtors take to accept, how offers compare
+    with listed prices and the average conversation length;
+  - a 7-day chart of conversations and viewing requests;
+  - under each realtor: their listings (free), requests in progress, deals,
+    lost requests and average response time (red when over 30 minutes);
+  - a district table: free and taken flats, typical (median) price and demand
+    (requests in the last 30 days plus saved searches).
+  Requests now record when they were first accepted.
 - Realtors tap a listing in their panel to edit it: price, area, rooms,
   district, amenities, title and status, and see the requests for that flat.
   Only the owner (or an admin, or anyone for shared stock) can save; a lower

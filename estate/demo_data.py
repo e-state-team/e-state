@@ -61,7 +61,7 @@ def seed_activity(stats, instance, instance_id: str, now: float) -> None:
         started = now - (n * 4.7 % 7) * 86400 - (n * 37 % 600) * 60
         session = hashlib.sha256(f"demo-session-{n}".encode()).hexdigest()
         stats.begin(instance_id, "telegram", client, session, at=started)
-        stats.finish(instance_id, session, at=started + 120 + (n * 53 % 900), handed_over=n % 3 == 0)
+        stats.finish(instance_id, session, at=started + 120 + (n * 53 % 900), handed_over=(n * 7) % 10 < 3)
         if n % 9 == 0:
             stats.close_deal(instance_id, session)
     for listing_id in TAKEN:
@@ -94,13 +94,26 @@ def seed_market(market: MarketStore, instance, now: float) -> None:
             if instance.kb.get(listing_id) is not None and listing_id not in owners:
                 market.set_owner(listing_id, realtor_id)
     owners = market.owners()
-    if not any(l.client_id.startswith(PREFIX) for l in market.leads()):
-        for client_id, listing_id, status, minutes in LEADS:
+    sample = [l for l in market.leads() if l.client_id.startswith(PREFIX)]
+    if sample and not any(l.accepted_at or l.offer for l in sample):
+        # Sample leads from before offers and response times: make them again with both.
+        market.delete_leads_of_prefix(PREFIX)
+        sample = []
+    if not sample:
+        for n, (client_id, listing_id, status, minutes) in enumerate(LEADS):
             at = now - minutes * 60
             realtor = "" if status == "new" else owners.get(listing_id, "demo-r1")
-            lead = market.add_lead(client_id, listing_id, realtor, at)
+            listing = instance.kb.get(listing_id) if listing_id else None
+            details = {}
+            if listing is not None and n % 3 != 2:
+                details = {"offer": int(round(listing.rent_usd * (0.9, 0.95, 1.0)[n % 3] / 10) * 10),
+                           "move_in": ("month", "asap", "next_month", "flexible")[n % 4], "term": ("12", "6", "long")[n % 3]}
+            lead = market.add_lead(client_id, listing_id, realtor, at, details)
             if status != "new":
-                market.update_lead(lead.id, at + 300, status=status)
+                # Accept first (realistic response times for the admin figures), then the final status.
+                market.update_lead(lead.id, at + 240 + (lead.id * 420) % 1500, status="accepted")
+                if status != "accepted":
+                    market.update_lead(lead.id, at + 2400, status=status)
     for client_id, district, rooms, budget, amenities in ALERTS:
         if not market.alerts(client_id):
             alert, _ = market.add_alert(client_id, district, rooms, budget, tuple(amenities), now)

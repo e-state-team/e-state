@@ -330,14 +330,16 @@ class RoleDesk:
             data["lead_counts"] = self.market.lead_counts(None if view == "admin" else user_id)
         if view == "realtor":
             data["agency"] = account.agency if account else ""
-            data["stats"] = self.stats()
+            data["stats"] = {k: v for k, v in self.stats().items() if k in ("clients", "today", "requests")}
             data["listings_free"], data["listings_total"] = free_count, total_count
         elif view == "admin":
             data["can_all"] = 1
             data["counts"] = self.store.counts()
             data["stats"] = self.stats()
             data["pending"] = [[a.id, a.name, a.phone, a.agency] for a in self.store.with_role("pending")][-15:]
-            data["realtors"] = [[a.id, a.name, a.phone, a.agency] for a in self.store.with_role("realtor")][-30:]
+            realtors = self.store.with_role("realtor")[-30:]
+            data["realtors"] = [[a.id, a.name, a.phone, a.agency] for a in realtors]
+            data.update(self._admin_insights([a.id for a in realtors]))
             data["clients"] = [[a.id, a.name, a.phone, a.lang] for a in self.store.with_role("client")][-12:]
             data["listings_free"], data["listings_total"] = free_count, total_count
         # Admins get the listing rows too, so they can open the realtor panel from their own page.
@@ -359,6 +361,46 @@ class RoleDesk:
                     fragment = f"es={_b64(data)}"
             fragment += "&lz=" + pack_rows(rows)
         return f"{self.webapp_url}#{fragment}"
+
+    def _admin_insights(self, realtor_ids: list[str]) -> dict:
+        """Figures for the admin page, kept small because they travel in the page link.
+
+        team: per realtor in ``realtor_ids`` order, [listings owned, of them free, active leads
+          (accepted or called), deals, lost, average minutes to accept (-1 if none yet)].
+        districts: in the page's district order, [free, taken, median rent of the free ones,
+          demand = leads in the last 30 days + saved searches for the district].
+        attention: [leads nobody accepted for ACCEPT_MINUTES or more, free listings without an owner].
+        offers: [average offer against the listed rent in %, how many offers] (page offers only).
+        """
+        now = self.clock()
+        owners = self.market.owners()
+        listings = {l.id: l for l in self.instance.kb.all()}
+        leads = self.market.leads(None, limit=2000)
+        team = []
+        for rid in realtor_ids:
+            owned = [lid for lid, owner in owners.items() if owner == rid and lid in listings]
+            mine = [l for l in leads if l.realtor_id == rid]
+            waits = [(l.accepted_at - l.created_at) / 60 for l in mine if l.accepted_at > l.created_at]
+            team.append([len(owned), sum(1 for lid in owned if listings[lid].available),
+                         sum(1 for l in mine if l.status in ("accepted", "called")),
+                         sum(1 for l in mine if l.status == "deal"), sum(1 for l in mine if l.status == "lost"),
+                         round(sum(waits) / len(waits)) if waits else -1])
+        districts = []
+        recent = [l for l in leads if now - l.created_at <= 30 * 86400]
+        alerts = self.market.alerts()
+        for name in _DISTRICT_ORDER:
+            here = [l for l in listings.values() if l.district == name and l.complete]
+            rents = sorted(l.rent_usd for l in here if l.available)
+            median = rents[len(rents) // 2] if rents else 0
+            demand = (sum(1 for l in recent if l.listing_id in listings and listings[l.listing_id].district == name)
+                      + sum(1 for a in alerts if a.district == name))
+            districts.append([len(rents), len(here) - len(rents), int(median), demand])
+        stale = sum(1 for l in leads if l.status == "new" and now - l.created_at >= ACCEPT_MINUTES * 60)
+        unowned = sum(1 for l in listings.values() if l.available and l.id not in owners)
+        pcts = [(l.offer - listings[l.listing_id].rent_usd) * 100 / listings[l.listing_id].rent_usd
+                for l in leads if l.offer and not l.budget and l.listing_id in listings and listings[l.listing_id].rent_usd]
+        return {"team": team, "districts": districts, "attention": [stale, unowned],
+                "offers": [round(sum(pcts) / len(pcts)) if pcts else 0, len(pcts)]}
 
     def _listing_rows(self, viewer: str = "", only_free: bool = False) -> list[tuple]:
         """("070", 1, 320, 2, 50, 0, 1, 5): id without "L-", free (1/0), rent, rooms, area, district index,

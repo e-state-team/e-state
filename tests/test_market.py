@@ -208,6 +208,30 @@ class MarketTest(base.RoleTest):
         lead = self.desk.market.lead(1)
         self.assertEqual((lead.offer, lead.move_in, lead.term, lead.note), (0, "", "", ""))
 
+    def test_the_admin_page_has_team_district_and_attention_figures(self):
+        listing_id = self.add_listing(AGENT, "Chilonzor", 2, 500)
+        self.web_app(CLIENT, {"type": "view", "listing": listing_id, "offer": 450})
+        self.clock.now += 12 * 60
+        self.callbacks(AGENT, "lead:1:accept")
+        self.clock.now += ACCEPT_MINUTES * 60
+        self.callbacks(AGENT, "lead:1:deal")
+        data = page_data(self.desk.page_url(str(ADMIN)))
+        agent = [r[0] for r in data["realtors"]].index(str(AGENT))
+        self.assertEqual(data["team"][agent], [1, 0, 0, 1, 0, 12])  # the deal took the flat
+        chilonzor = data["districts"][0]
+        self.assertGreaterEqual(chilonzor[3], 1)  # the request counts as demand
+        self.assertEqual(data["offers"], [-10, 1])
+        self.assertEqual(len(data["attention"]), 2)
+        self.assertEqual(self.desk.market.lead(1).accepted_at, self.clock.now - ACCEPT_MINUTES * 60)
+        self.assertNotIn("team", page_data(self.desk.page_url(str(AGENT))))
+
+    def test_a_request_nobody_accepts_shows_up_as_needing_attention(self):
+        self.say(CLIENT, "Chilonzor 2 xonali 500$ gacha")
+        self.say(CLIENT, "L-070 ni ko'rmoqchiman")
+        self.assertEqual(page_data(self.desk.page_url(str(ADMIN)))["attention"][0], 0)
+        self.clock.now += ACCEPT_MINUTES * 60
+        self.assertEqual(page_data(self.desk.page_url(str(ADMIN)))["attention"][0], 1)
+
     def test_an_admin_previewing_the_client_page_cannot_request_a_viewing(self):
         self.assertEqual(self.web_app(ADMIN, {"type": "view", "listing": "L-070"}), [mt("admin_no_view", "uz-latn")])
         self.assertIsNone(self.desk.market.lead(1))

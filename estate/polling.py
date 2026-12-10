@@ -132,8 +132,17 @@ def build_desk(service: EstateService, connector: TelegramConnector, store: Acco
 
     def stats() -> dict:
         s = service._stats_summary(INSTANCE_ID)
+        # The last 7 calendar days (oldest first): [conversations, clients, viewing requests].
+        midnight = time.mktime(time.localtime(service.clock())[:3] + (0, 0, 0, 0, 0, -1))
+        week = [[0, set(), 0] for _ in range(7)]
+        for session in service.stats.sessions(INSTANCE_ID):
+            ago = 0 if session["started_at"] >= midnight else 1 + int((midnight - session["started_at"]) // 86400)
+            if ago < 7:
+                day = week[6 - ago]
+                day[0] += 1; day[1].add((session["channel"], session["client_id"])); day[2] += session["handed_over"]
         return {"clients": s["clients_total"], "today": s["last_24_hours"]["clients"],
-                "requests": s["viewing_or_realtor_requests_total"]}
+                "requests": s["viewing_or_realtor_requests_total"], "deals": s["closed_deals_total"],
+                "avg_min": s["average_conversation_minutes"], "week": [[c, len(u), r] for c, u, r in week]}
 
     desk = RoleDesk(store, connector, instance, admin_ids=admin_ids, realtor_ids=realtor_ids,
                     webapp_url=webapp_url, stats=stats,

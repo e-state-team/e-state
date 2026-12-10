@@ -162,6 +162,12 @@ every run). The Mini App link packs each flat into about 11 characters, so about
   cheapest first (no district chosen means every district). "👀 Ko'rmoqchiman"
   sends the viewing request like the chat does. The **📋 So'rovlarim** tab shows
   the client's requests with their status and their saved searches.
+- *Admin panel.* Besides approvals, realtors and clients it shows what needs
+  attention (requests waiting over 30 minutes, realtors to approve), the request
+  funnel with deal share, response time and offers against listed prices, a
+  7-day activity chart, each realtor's results and a district table with free,
+  taken, typical price and demand. These figures travel in the page link too, so
+  the admin's preview of the realtor panel carries fewer listings.
 - *Offer.* Before sending, the client says how much they want to pay a month,
   when they move in, for how long and a note; the realtor sees it on the lead
   with the difference from the listed price. Chat requests carry the budget the
