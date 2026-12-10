@@ -199,15 +199,31 @@ def format_listing(l: Listing, lang: str = "en") -> str:
             f"{amenities}: {amen}\n{photos}: {len(l.photos)}{video_count} | {post}: {l.post_url}")
 
 
-def realtor_listings(listings: list[Listing], lang: str, limit: int = 50) -> str:
-    """The realtor's own view: every listing with its status, newest IDs last."""
+_LIST_MORE = {"uz-latn": "… yana {n} ta (hammasi rieltor panelida)", "uz-cyrl": "… яна {n} та (ҳаммаси риэлтор панелида)",
+              "ru": "… ещё {n} (все — в панели риэлтора)"}
+
+
+def realtor_listings(listings: list[Listing], lang: str, limit: int = 50, max_chars: int = 3900) -> str:
+    """The realtor's own view: listings with their status, newest IDs last.
+
+    Stays under Telegram's 4096-character message limit however many listings
+    there are; the rest are counted on the last line.
+    """
     langs = ("uz-latn", "ru") if lang == "both" else (lang,)
+    budget = max_chars // len(langs)
     blocks = []
     for l_ in langs:
         heading, free, taken, empty = _LIST_WORDS[l_]
-        rows = [f"{'✅' if x.available else '⛔'} {x.id} · {free if x.available else taken} · "
-                f"{_title(x.title, l_)} · ${x.rent_usd}"
-                for x in sorted(listings, key=lambda x: x.id)[:limit]]
+        ordered = sorted(listings, key=lambda x: (len(x.id), x.id))
+        rows: list[str] = []
+        for x in ordered[:limit]:
+            row = (f"{'✅' if x.available else '⛔'} {x.id} · {free if x.available else taken} · "
+                   f"{_title(x.title, l_)} · ${x.rent_usd}")
+            if len(heading) + sum(len(r) + 1 for r in rows) + len(row) + 60 > budget:
+                break
+            rows.append(row)
+        if rows and len(rows) < len(ordered):
+            rows.append(_LIST_MORE[l_].format(n=len(ordered) - len(rows)))
         blocks.append("\n".join([heading] + rows) if rows else empty)
     return "\n\n".join(blocks)
 

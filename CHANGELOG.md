@@ -35,6 +35,14 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
   Russian, and the bot answers in the chat with live matching listings. The
   page shows no listings, so owner details never leave the bot. Turn it on by
   hosting the page and setting `ESTATE_DEMO_WEBAPP_URL` (F-02, F-03, F-08).
+- Registration and roles in the demo bot: everyone signs up once (language,
+  name, phone via Telegram's "share contact" button, role). Clients start at
+  once; realtor sign-ups wait for an admin (`ESTATE_DEMO_ADMIN_IDS`) to approve
+  them with `/approve ID` or from the admin page. Registrations are kept in
+  `var/demo-accounts.sqlite3` (F-13, F-14).
+- Each role has its own Mini App page: clients get the search form, realtors
+  a panel with their listings, status switches, totals and a new-listing form,
+  and admins a panel with realtor requests, realtors and totals (F-05, F-14, F-15).
 
 ### Changed
 
@@ -46,6 +54,8 @@ See [RELEASING.md](RELEASING.md) for how to record changes and publish a release
 ### Fixed
 
 - "Мирзо Улуғбек" (Uzbek Cyrillic with ғ) is now recognised as a district (F-08).
+- `/list` no longer fails for a realtor with many listings: it stops before
+  Telegram's 4096-character limit and says how many more there are (F-05).
 
 ### Security
 

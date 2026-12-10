@@ -227,6 +227,8 @@ class TelegramConnector:
             raise ValueError("The Mini App URL must be a public https:// address")
         # Private-chat replies carry a keyboard button that opens this Mini App.
         self.webapp_url = webapp_url
+        # Optional per-user keyboard (each role gets its own Mini App page); overrides webapp_url.
+        self.keyboard_for = None
         self._transport = transport if transport is not None else _http
         self._resolved_channel: tuple[str, str] | None = None
 
@@ -389,8 +391,18 @@ class TelegramConnector:
     def send(self, client_id: str, text: str, attachments: tuple[Attachment, ...] = ()) -> None:
         # Positive chat IDs are private chats, the only place a Mini App keyboard button works.
         private = isinstance(client_id, str) and client_id.isdecimal()
-        self._deliver(client_id, text, attachments,
-                      keyboard(self.webapp_url) if self.webapp_url and private else None)
+        markup = None
+        if private and self.keyboard_for is not None:
+            markup = self.keyboard_for(client_id)
+        elif private and self.webapp_url:
+            markup = keyboard(self.webapp_url)
+        try:
+            self._deliver(client_id, text, attachments, markup)
+        except ConnectorError:
+            if markup is None:
+                raise
+            # A refused keyboard must not cost the reply: nothing was sent, so send it plainly.
+            self._deliver(client_id, text, attachments)
 
     def publish(self, text: str, attachments: tuple[Attachment, ...] = ()) -> dict | list:
         """Publish to the configured channel; return Message or list[Message].

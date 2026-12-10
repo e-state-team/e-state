@@ -18,6 +18,7 @@ CS363 Software Project Management, team **F1**. Requirement IDs refer to SRD v2.
 | Individual listing photos/videos, signed cross-platform file delivery | `connectors`, `media`, `service` | F-04 |
 | Uzbek Latin/Cyrillic and Russian controlled replies/cards | `language`, `replies` | F-08 |
 | Telegram Mini App search form | `miniapp`, `connectors`, `webapp/index.html` | F-02, F-03, F-08 |
+| Demo bot registration, roles and per-role Mini App pages | `accounts`, `polling`, `webapp/index.html` | F-05, F-13, F-14, F-15 |
 | Independent privacy/payment/availability checking and checked fallback | `checker`, `agent`, `service` | F-06, F-07, F-10, F-11, F-12 |
 | Optional local whisper.cpp voice transcription | `voice`, `service` | F-09 |
 | Authorised Telegram `/publish` command | `connectors`, `service` | F-13 |
@@ -53,7 +54,7 @@ is recorded by the runtime only after the connector returns a platform ACK.
 `estate.polling` runs one demo realtor's bot on a laptop with Telegram long
 polling, so no public URL or webhook is needed. It is a demo runner, not the
 deployment path, and it starts fresh from `data/listings.json` in memory on
-every run (nothing is written to disk).
+every run. Only registrations are written to disk (`var/demo-accounts.sqlite3`).
 
 1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token.
 2. `cp .env.example .env` and fill in the four `ESTATE_DEMO_*` lines. `.env` is
@@ -97,16 +98,47 @@ If it says Python cannot check Telegram's security certificate, that `python3`
 Python, such as Homebrew's `python3.12 -m estate.polling`, or run
 `Install Certificates.command` from that Python's folder in Applications.
 
+### Registration and roles
+
+When the bot runs with `python3 -m estate.polling`, every new user registers
+once before anything else: language (Uzbek Latin, Uzbek Cyrillic or Russian),
+name, phone and role. The phone comes from Telegram's **share contact** button
+and must be the sender's own card, so it is their real number.
+
+| Role | How you get it | What the bot does | Mini App page |
+|---|---|---|---|
+| Client | Choose "🏠 Uy qidiryapman" | Rental search and replies | Search form |
+| Realtor | Choose "💼 Men rieltorman", then an admin approves | Listing commands (`L-003 band`, `/list`, …) | Listings with status switches, totals, new-listing form |
+| Admin | Telegram ID in `ESTATE_DEMO_ADMIN_IDS` | `/requests`, `/approve ID`, `/reject ID`, `/users`, plus every realtor command | Realtor requests, realtors, totals |
+
+A realtor request is sent to every admin; until it is approved the person is
+answered as a client and cannot change listings. Admins can also take realtor
+rights away from the admin page. Roles are decided by the bot from its own
+records, never from what a page sends: every Mini App action is checked
+against the sender's role again. IDs in `ESTATE_DEMO_REALTOR_IDS` are realtors
+without registering.
+
+Registrations are stored in `var/demo-accounts.sqlite3` (git-ignored) and
+survive restarts; listings and chats still start fresh. The file holds names
+and phone numbers, so keep it private and delete it to start over.
+
+Each page gets its data from the button link's `#fragment`, which browsers never
+send to the host: a realtor's page carries listing summaries (no titles, owners
+or phones), an admin's page carries pending requests and realtors with their
+names and phones. The data is as of the bot's last message; any reply refreshes
+it.
+
 ### Mini App search form (optional)
 
 `webapp/index.html` is a Telegram Mini App: clients choose a district, rooms,
 budget and amenities with buttons instead of typing, in Uzbek (Latin or
 Cyrillic) or Russian, following their Telegram light or dark theme. Pressing
 **Qidirish** sends the choice to the chat, and the bot answers with live cards
-exactly as if the client had typed "Chilonzor, 2 xonali, 500$ gacha". The page
-shows no listings and gets nothing from the bot, so owner details and
-availability stay in the bot; the bot accepts only known districts and
-amenities and bounded numbers from it.
+exactly as if the client had typed "Chilonzor, 2 xonali, 500$ gacha". The
+client page shows no listings, so owner details and availability stay in the
+bot; the bot accepts only known districts and amenities and bounded numbers
+from it. The same file also holds the realtor and admin pages (see
+Registration and roles).
 
 1. Host `webapp/index.html` on any public HTTPS address (for example GitHub
    Pages). It is a single static file.
