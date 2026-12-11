@@ -37,6 +37,9 @@ class ReviewFixes(unittest.TestCase):
     def test_thousands_separator_still_works(self):
         self.assertEqual(extract("1 200$ gacha, 2 xonali").budget_usd, 1200)
 
+    def test_comma_thousands_separator(self):
+        self.assertEqual(extract("budget 1,200$ 2 rooms chilonzor").budget_usd, 1200)
+
 
 if __name__ == "__main__":
     unittest.main()
