@@ -108,6 +108,13 @@ class ChangeGroupTest(unittest.TestCase):
     def test_real_changelog_has_entries_for_the_running_version(self):
         self.assertIn(f"v{__version__} (", group_reply("Added"))
 
+    def test_long_replies_still_fit_one_telegram_message(self):
+        for reply in [version_reply(), *(group_reply(g) for g in GROUP_COMMANDS.values())]:
+            self.assertLessEqual(len(reply), 4096)
+        long = group_reply("Added")
+        if len(long) > 3900:
+            self.assertTrue(long.endswith("(full list: CHANGELOG.md)"))
+
 
 if __name__ == "__main__":
     unittest.main()

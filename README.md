@@ -14,8 +14,11 @@ CS363 Software Project Management, team **F1**. Requirement IDs refer to SRD v2.
 | Tenant-scoped listings/history, restart persistence and control updates | `instances`, `storage` | N-02 |
 | Official Telegram Bot API and Instagram Messaging API adapters | `connectors` | F-02, N-03 |
 | Stateful criteria extraction and up to three matching cards | `extract`, `matcher`, `service` | F-02, F-03 |
+| Listing retrieval (RAG) for model-written replies | `retrieval`, `ai`, `agent` | F-02, F-03 |
 | Individual listing photos/videos, signed cross-platform file delivery | `connectors`, `media`, `service` | F-04 |
 | Uzbek Latin/Cyrillic and Russian controlled replies/cards | `language`, `replies` | F-08 |
+| Telegram Mini App search form | `miniapp`, `connectors`, `webapp/index.html` | F-02, F-03, F-08 |
+| Demo bot registration, roles and per-role Mini App pages | `accounts`, `polling`, `webapp/index.html` | F-05, F-13, F-14, F-15 |
 | Independent privacy/payment/availability checking and checked fallback | `checker`, `agent`, `service` | F-06, F-07, F-10, F-11, F-12 |
 | Optional local whisper.cpp voice transcription | `voice`, `service` | F-09 |
 | Authorised Telegram `/publish` command | `connectors`, `service` | F-13 |
@@ -51,7 +54,7 @@ is recorded by the runtime only after the connector returns a platform ACK.
 `estate.polling` runs one demo realtor's bot on a laptop with Telegram long
 polling, so no public URL or webhook is needed. It is a demo runner, not the
 deployment path, and it starts fresh from `data/listings.json` in memory on
-every run (nothing is written to disk).
+every run. Only registrations are written to disk (`var/demo-accounts.sqlite3`).
 
 1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token.
 2. `cp .env.example .env` and fill in the four `ESTATE_DEMO_*` lines. `.env` is
@@ -95,16 +98,138 @@ If it says Python cannot check Telegram's security certificate, that `python3`
 Python, such as Homebrew's `python3.12 -m estate.polling`, or run
 `Install Certificates.command` from that Python's folder in Applications.
 
+### Registration and roles
+
+When the bot runs with `python3 -m estate.polling`, every new user registers
+once before anything else: language (Uzbek Latin, Uzbek Cyrillic or Russian),
+name, phone and role. The phone comes from Telegram's **share contact** button
+and must be the sender's own card, so it is their real number.
+
+| Role | How you get it | What the bot does | Mini App page |
+|---|---|---|---|
+| Client | Choose "🏠 Uy qidiryapman" | Rental search and replies | Search form |
+| Realtor | Choose "💼 Men rieltorman", then an admin approves | Listing commands (`L-003 band`, `/list`, …) | Listings with status switches, totals, new-listing form |
+| Admin | Telegram ID in `ESTATE_DEMO_ADMIN_IDS` | `/requests`, `/approve ID`, `/reject ID`, `/users`, plus every realtor command | Realtor requests, realtors, totals |
+
+A realtor request is sent to every admin; until it is approved the person is
+answered as a client and cannot change listings. Admins can also take realtor
+rights away from the admin page. Roles are decided by the bot from its own
+records, never from what a page sends: every Mini App action is checked
+against the sender's role again. IDs in `ESTATE_DEMO_REALTOR_IDS` are realtors
+without registering.
+
+Registrations are stored in `var/demo-accounts.sqlite3` (git-ignored) and
+survive restarts; listings and chats still start fresh. The file holds names
+and phone numbers, so keep it private and delete it to start over.
+
+From the admin panel, **Boshqalar ko'rinishi** opens the client page or the
+realtor panel exactly as those users see them; a banner and **← Admin** lead
+back. Actions there are real and run with the admin's rights.
+
+**Sample data.** Set `ESTATE_DEMO_FAKE_DATA=true` in `.env` to fill the panels
+before real users arrive: 8 clients, 3 realtors and 3 realtor requests (made-up
+names and +998 90 000 0x xx numbers, IDs starting `demo-`, marked "namuna"), a
+week of conversation statistics and 11 taken listings. Sample users can be
+approved or removed like real ones but are never messaged. Set it back to
+blank and restart to remove them; real registrations are kept.
+
+**More sample flats.** `data/listings_demo.json` holds the 150 listings of
+`data/listings_all_districts.json` plus 150 made-up flats (L-151 to L-300) with
+varied prices, sizes, floors, landmarks and amenities, some already taken. Start
+the bot with `--listings data/listings_demo.json` to use it. Regenerate or make it
+bigger with `python3 tools/make_demo_listings.py --extra 250` (the same output
+every run). The Mini App link packs each flat into about 11 characters, so about
+300 flats fit on the page; with more, the oldest are left out and `/list` shows all.
+
+**Listings, leads and saved searches.**
+
+- *Own listings.* A listing a realtor adds in the panel is theirs: only they or an
+  admin can change its status. Listings nobody owns (the loaded stock) are shared:
+  any approved realtor may update them.
+- *Leads.* When a client asks to see a place ("L-070 ni ko'rmoqchiman"), the
+  listing's realtor gets a card with the client's name and phone and buttons:
+  ✅ Accept, then 📞 Called, 🤝 Deal (marks the listing taken) or ✖ Lost. The
+  client is told when the realtor accepts. A lead for a shared listing, or one the
+  owner does not accept within 30 minutes, goes to every realtor; the first to
+  accept gets it and only then sees the phone. The panel's **Mijozlar** tab shows
+  the same leads.
+- *Saved searches.* In the search form a client switches on **🔔** before
+  searching; when a matching listing is added or becomes free again, the bot
+  sends it (once per listing, up to 3 saved searches). `/alerts` lists and
+  deletes them.
+
+- *Client page.* Free flats that fit the filters are listed on the page itself,
+  cheapest first (no district chosen means every district). "👀 Ko'rmoqchiman"
+  sends the viewing request like the chat does. The **📋 So'rovlarim** tab shows
+  the client's requests with their status and their saved searches.
+- *Listing details.* In "Yangi e'lon" and in the listing editor a realtor can
+  add floor, building, renovation, deposit, utilities, minimum term, tenants,
+  pets and a description (up to 300 characters, no phone numbers). Only filled
+  fields appear on the client's card. The editor also compares the price with
+  similar free flats and sums up the flat's requests and offers.
+- *Admin panel.* Besides approvals, realtors and clients it shows what needs
+  attention (requests waiting over 30 minutes, realtors to approve), the request
+  funnel with deal share, response time and offers against listed prices, a
+  7-day activity chart, each realtor's results and a district table with free,
+  taken, typical price and demand. These figures travel in the page link too, so
+  the admin's preview of the realtor panel carries fewer listings.
+- *Offer.* Before sending, the client says how much they want to pay a month,
+  when they move in, for how long and a note; the realtor sees it on the lead
+  with the difference from the listed price. Chat requests carry the budget the
+  client named.
+- *Editing.* A realtor taps one of their listings (or a shared one) to change its
+  price, area, rooms, district, amenities, title or status and to see that flat's
+  requests.
+
+Leads, saved searches, ownership, listings added after start, edits and status
+changes are kept in `var/demo-accounts.sqlite3` next to the registrations.
+
+Each page gets its data from the button link's `#fragment`, which browsers never
+send to the host: a realtor's page carries listing summaries (no titles or owner
+details, only whether a listing is theirs, another realtor's or shared) and their
+leads (a client's phone only once the lead is theirs), an admin's page carries
+pending requests, realtors and recent leads with names and phones. The data is as of the bot's last message; any reply refreshes
+it.
+
+### Mini App search form (optional)
+
+`webapp/index.html` is a Telegram Mini App: clients choose a district, rooms,
+budget and amenities with buttons instead of typing, in Uzbek (Latin or
+Cyrillic) or Russian, following their Telegram light or dark theme. Pressing
+**Qidirish** sends the choice to the chat, and the bot answers with live cards
+exactly as if the client had typed "Chilonzor, 2 xonali, 500$ gacha". The
+client page shows no listings, so owner details and availability stay in the
+bot; the bot accepts only known districts and amenities and bounded numbers
+from it. The same file also holds the realtor and admin pages (see
+Registration and roles).
+
+1. Host `webapp/index.html` on any public HTTPS address (for example GitHub
+   Pages). It is a single static file.
+2. Set `ESTATE_DEMO_WEBAPP_URL` in `.env` to that address and restart the bot.
+3. Every reply in a private chat then carries a "🏠 Uy qidirish · Поиск
+   жилья" keyboard button that opens the form. (Only a keyboard button can
+   send data back, so the chat menu button is not used.)
+
+Open the file in a normal browser to preview it; outside Telegram it shows the
+data it would send.
+
 ## AI replies (optional)
 
 With `ANTHROPIC_API_KEY` set, Claude writes the reply to normal rental
 questions, so clients can use their own wording ("Yunusobod tomonda arzonroq
 narsa bormi?"). Without it, the rule-based replies above are used.
 
-- **What is sent:** every free listing of that realtor (id, title, district,
-  rooms, area, rent, amenities, photo count, post link) plus the client's
-  current conversation. Owner names and phones are never sent. There is no
-  retrieval step yet; the plan is to move to RAG and send only matching listings.
+- **What is sent:** the client's current conversation plus the realtor's free
+  listings (id, title, district, rooms, area, rent, amenities, photo count, post
+  link). Owner names and phones are never sent.
+- **Retrieval (RAG):** with up to 15 free listings, all of them are sent. With
+  more, `estate.retrieval` sends only 15: first the places the chat already
+  named (still free), then the closest fits to the district, rooms, budget and
+  amenities known so far, with near misses (another district, one room off, up
+  to 20% over budget) after exact fits so the model can suggest alternatives.
+  The prompt tells the model how many of the realtor's free places it sees.
+  Retrieval runs in code and is deterministic; it is not semantic search over
+  free text. The realtor assistant still sees every listing.
 - **What stays in code:** listing cards, photos and links come from the
   knowledge base, not from the model. Code picks the reply language and rejects
   a draft that lists places before district, rooms and budget are known. The

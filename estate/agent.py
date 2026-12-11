@@ -9,8 +9,9 @@ from .checker import check
 from .kb import KnowledgeBase
 from .language import conversation_language, detect
 from .matcher import MAX_RESULTS, Criteria
-from .replies import (HANDOVER, NO_CONTACT, compose, format_listing, is_start, mentions_payment, say,
+from .replies import (HANDOVER, NO_CONTACT, REPEAT, REPEAT_ASK, compose, format_listing, is_start, mentions_payment, say,
                       wants_handover)
+from .retrieval import retrieve
 
 _CARD_MARK = re.compile(r"\[(L-\d+)\]", re.I)
 
@@ -86,7 +87,10 @@ def respond(kb: KnowledgeBase, message: str, criteria: Criteria, realtor_contact
     note, lang = "", conversation_language(message, history or [])
     if responder is not None and not is_start(message) and not mentions_payment(message):
         try:
-            draft = responder.draft(kb.available(), history or [], message, lang)
+            stock = kb.available()
+            # RAG: the model sees only the places that fit this conversation (all of a small stock).
+            picked = retrieve(stock, criteria, history or [], message)
+            draft = responder.draft(picked, history or [], message, lang, stock_size=len(stock))
         except AIUnavailable as error:
             note = f"AI unavailable: {error}"
         else:
@@ -96,4 +100,11 @@ def respond(kb: KnowledgeBase, message: str, criteria: Criteria, realtor_contact
                 return Turn(reply, [], draft.handover, ai=True, lang=lang)
             note = note or ("AI draft rejected by the checker" if reply else "AI draft was empty")
     reply, blocked = handle(kb, message, criteria, realtor_contact, lang)
+    sent = {h["text"] for h in history or [] if h.get("role") == "assistant"}
+    if (reply and not blocked and reply in sent and not is_start(message)
+            and not mentions_payment(message) and not wants_handover(message)):
+        # Same question or same cards again: point the client forward instead of repeating.
+        hint = say(REPEAT_ASK if criteria.missing() else REPEAT, lang)
+        if check(hint, kb, realtor_contact).ok:
+            reply = hint
     return Turn(reply, blocked, wants_handover(message) or bool(blocked), note=note, lang=lang)

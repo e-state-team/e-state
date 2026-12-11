@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import ssl
 import tempfile
 from pathlib import Path
@@ -44,7 +45,7 @@ class FakeTelegram:
         elif method == "getMe":
             result = {"id": 900002, "is_bot": True, "username": "synthetic_demo_bot"}
         else:
-            result = {"message_id": len(self.calls), "chat": {"id": body["chat_id"]}}
+            result = {"message_id": len(self.calls), "chat": {"id": body.get("chat_id")}}
         if method == "sendMediaGroup":
             result = [result for _ in body["media"]]
         return 200, json.dumps({"ok": True, "result": result}).encode()
@@ -66,7 +67,7 @@ class ConnectorPollingTest(unittest.TestCase):
         self.assertEqual([u["update_id"] for u in updates], [1])
         method, body, timeout = self.wire.calls[0]
         self.assertEqual(method, "getUpdates")
-        self.assertEqual(body, {"timeout": 25, "allowed_updates": ["message", "channel_post"], "offset": 5})
+        self.assertEqual(body, {"timeout": 25, "allowed_updates": ["message", "channel_post", "callback_query"], "offset": 5})
         self.assertGreater(timeout, 25)
 
     def test_empty_batch_is_valid_and_failures_hide_the_token(self):
@@ -166,7 +167,7 @@ class DemoFlowTest(unittest.TestCase):
         self.assertEqual(len(self.stripped), 6)
         replies = self.say("2 xonali Yunusobodda 600$ gacha")
         self.assertEqual([m for m, _ in self.wire.sent()], ["sendMessage", "sendMessage"])
-        self.assertIn("Rasmlar: 0", replies[0])
+        self.assertNotIn("Rasmlar", replies[0])  # no "photos: 0" line when the files were dropped
 
     def test_uzbek_search_then_taken_place_is_never_offered_again(self):
         replies = self.say("2 xonali Yunusobodda 600$ gacha")
@@ -189,7 +190,7 @@ class DemoFlowTest(unittest.TestCase):
         replies = self.say("3 комнаты, до 700$")
         self.assertEqual(len(replies), 1)
         self.assertTrue(replies[0].startswith("[L-002]"))
-        self.assertIn("$600/месяц | Чиланзар | 3 комн.", replies[0])
+        self.assertIn("$600/месяц · Чиланзар · 3 комн.", replies[0])
 
     def test_viewing_request_is_handed_to_the_realtor(self):
         self.say("2 xonali Yunusobodda 600$ gacha")
@@ -239,7 +240,7 @@ class DemoFlowTest(unittest.TestCase):
         replies = self.say("2 room, 600$")
         self.assertEqual([r.split("\n")[0] for r in replies],
                          ["[L-005] 2-комнатная у метро Минор", "[L-003] Юнусабад-4, 2-комнатная в новостройке"])
-        self.assertIn("/месяц | Юнусабад", replies[0])
+        self.assertIn("/месяц · Юнусабад", replies[0])
 
     def test_realtor_gets_a_menu_and_a_listing_overview_not_client_replies(self):
         menu = self.say("/start", sender=REALTOR)[0]
@@ -257,7 +258,16 @@ class DemoFlowTest(unittest.TestCase):
     def test_realtor_version_command_shows_the_running_version(self):
         reply = self.say("/version", sender=REALTOR)[0]
         self.assertTrue(reply.startswith(f"E-state v{__version__}\n\nv{__version__} ("))
-        self.assertIn("v1.1.0 (", reply)
+        # The two newest released versions, whatever they are, and not the third.
+        released = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", (Path(__file__).resolve().parent.parent
+                                                              / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(released[0], __version__)
+        self.assertLessEqual(len(reply), 4096)
+        if reply.endswith("(full list: CHANGELOG.md)"):
+            pass  # a long newest release fills the message; the rest is cut with a pointer
+        else:
+            self.assertIn(f"v{released[1]} (", reply)
+        self.assertNotIn(f"v{released[2]} (", reply)
         self.assertNotIn("`", reply)
         self.assertIn("/version", self.say("/start", sender=REALTOR)[0])
 
@@ -266,7 +276,9 @@ class DemoFlowTest(unittest.TestCase):
         self.assertTrue(overview.startswith(f"E-state v{__version__} — changelog ("))
         for command in ("/added", "/changed", "/deprecated", "/removed", "/fixed", "/security"):
             self.assertIn(command + " — ", overview)
-        self.assertTrue(self.say("/fixed", sender=REALTOR)[0].startswith("Fixed — Bug fixes\n\nv1.0.0 ("))
+        fixed = self.say("/fixed", sender=REALTOR)[0]
+        self.assertTrue(fixed.startswith("Fixed — Bug fixes\n\nv"))
+        self.assertIn("v1.0.0 (", fixed)
         self.assertIn("v1.0.0 (", self.say("/security", sender=REALTOR)[0])
         self.assertNotIn("`", self.say("/added", sender=REALTOR)[0])
         menu = self.say("/start", sender=REALTOR)[0]

@@ -1,8 +1,8 @@
 """Optional Claude-written replies (F-02, F-03, F-07, F-08).
 
-There is no retrieval step yet: every free listing of the realtor is sent with
-each request. That suits one realtor's few dozen posts; with many more, switch
-to RAG (send only the listings that match the request) to keep prompts small.
+Client replies see only the free places that retrieval.retrieve picked for the
+conversation: all of them for a typical realtor, and the closest fits plus the
+places already named in the chat once the stock is larger (RAG).
 
 The model never has the last word. Owner names and phones are never sent, its
 draft passes the same independent checker as any reply, listing cards are built
@@ -57,8 +57,10 @@ see it. The realtor's contact is then added to your message automatically, and t
 the realtor themselves: nothing is passed on, so never say the realtor will contact them or that you \
 forwarded the request. Never write contact details yourself.
 
-The free places listed below are the realtor's whole current stock. Places mentioned earlier in the \
-chat that are no longer listed have been taken; do not offer them again.
+The places listed below are free right now. The note above the list says whether it is the realtor's \
+whole stock or only the places that best fit this conversation; in that case more free places exist, \
+but offer only listed ones. Every place named earlier in the chat that is still free is listed; one \
+that is not listed has been taken, so do not offer it again.
 
 Rules that always hold:
 - Mention only places from the list, by id (for example L-005). Never invent places or details.
@@ -219,13 +221,18 @@ class ClaudeResponder:
         return data
 
     def draft(self, listings: list[Listing], history: list[dict], message: str,
-              lang: str = "uz-latn") -> Draft:
+              lang: str = "uz-latn", stock_size: int | None = None) -> Draft:
+        """``listings`` are the retrieved places; ``stock_size`` is how many are free in all."""
         facts = [listing_facts(listing) for listing in sorted(listings, key=lambda l: l.id)]
-        # Stable text first, then the stock; the cache breakpoint covers both.
+        total = max(stock_size or 0, len(facts))
+        heading = ("Free places, the realtor's whole current stock" if total == len(facts) else
+                   f"Free places that best fit this conversation ({len(facts)} of the realtor's {total})")
+        # Stable text first, then the stock; the cache breakpoint covers both. A
+        # retrieved list changes with the conversation, so only small stocks hit the cache.
         system = [
             # The contact stays out of the prompt; code adds it only to a handover.
             {"type": "text", "text": _INSTRUCTIONS},
-            {"type": "text", "text": "Free places (JSON):\n" + json.dumps(facts, ensure_ascii=False, sort_keys=True),
+            {"type": "text", "text": heading + " (JSON):\n" + json.dumps(facts, ensure_ascii=False, sort_keys=True),
              "cache_control": {"type": "ephemeral"}},
         ]
         data = self._ask(system, history, message, lang, _SCHEMA)

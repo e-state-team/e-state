@@ -31,6 +31,8 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from .miniapp import keyboard, search_text
+
 
 @dataclass(frozen=True)
 class Attachment:
@@ -218,9 +220,15 @@ def _utf8_chunks(text: str, limit: int = 1000) -> list[str]:
 
 
 class TelegramConnector:
-    def __init__(self, token: str, channel: str = "", transport=None):
+    def __init__(self, token: str, channel: str = "", transport=None, webapp_url: str = ""):
         self._token = token
         self.channel = channel
+        if webapp_url and not (isinstance(webapp_url, str) and _https_media(webapp_url)):
+            raise ValueError("The Mini App URL must be a public https:// address")
+        # Private-chat replies carry a keyboard button that opens this Mini App.
+        self.webapp_url = webapp_url
+        # Optional per-user keyboard (each role gets its own Mini App page); overrides webapp_url.
+        self.keyboard_for = None
         self._transport = transport if transport is not None else _http
         self._resolved_channel: tuple[str, str] | None = None
 
@@ -305,6 +313,9 @@ class TelegramConnector:
             if isinstance(file_id, str) and _FILE_ID.fullmatch(file_id):
                 attachments.append(Attachment(kind, file_id))
         text = _text(message.get("text")) or _text(message.get("caption"))
+        if not listing and not text and isinstance(message.get("web_app_data"), dict):
+            # A Mini App search form submission becomes the sentence the client could have typed.
+            text = search_text(message["web_app_data"].get("data"))
         if not text and not attachments:
             return []
         post_url = ""
@@ -345,13 +356,14 @@ class TelegramConnector:
         Telegram refuses this while a webhook is set or another poller is running.
         """
         self._require_credentials()
-        payload = {"timeout": timeout, "allowed_updates": ["message", "channel_post"]}
+        payload = {"timeout": timeout, "allowed_updates": ["message", "channel_post", "callback_query"]}
         if offset is not None:
             payload["offset"] = offset
         # The HTTP read must outlast Telegram's own long-poll wait.
         return self._call("getUpdates", payload, timeout + _TIMEOUT)
 
-    def _deliver(self, client_id: str, text: str, attachments: tuple[Attachment, ...]) -> dict | list:
+    def _deliver(self, client_id: str, text: str, attachments: tuple[Attachment, ...],
+                 markup: dict | None = None) -> dict | list:
         if not isinstance(self._token, str) or not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", self._token):
             raise ValueError("Telegram bot credentials required")
         if not isinstance(client_id, str) or not re.fullmatch(r"-?[0-9]+|@[A-Za-z0-9_]{5,32}", client_id):
@@ -359,11 +371,13 @@ class TelegramConnector:
         _validate_content(text, attachments, telegram=True)
         results = []
         caption = text if len(text) <= 1024 else ""
+        extra = {"reply_markup": markup} if markup else {}
         if text and (not attachments or not caption):
-            results.append(self._call("sendMessage", {"chat_id": client_id, "text": text}))
+            results.append(self._call("sendMessage", {"chat_id": client_id, "text": text, **extra}))
+            extra = {}
         if len(attachments) == 1:
             attachment = attachments[0]
-            body = {"chat_id": client_id, attachment.kind: attachment.url}
+            body = {"chat_id": client_id, attachment.kind: attachment.url, **extra}
             if caption:
                 body["caption"] = caption
             results.append(self._call("sendPhoto" if attachment.kind == "photo" else "sendVideo", body))
@@ -375,7 +389,20 @@ class TelegramConnector:
         return results[0] if len(results) == 1 else results
 
     def send(self, client_id: str, text: str, attachments: tuple[Attachment, ...] = ()) -> None:
-        self._deliver(client_id, text, attachments)
+        # Positive chat IDs are private chats, the only place a Mini App keyboard button works.
+        private = isinstance(client_id, str) and client_id.isdecimal()
+        markup = None
+        if private and self.keyboard_for is not None:
+            markup = self.keyboard_for(client_id)
+        elif private and self.webapp_url:
+            markup = keyboard(self.webapp_url)
+        try:
+            self._deliver(client_id, text, attachments, markup)
+        except ConnectorError:
+            if markup is None:
+                raise
+            # A refused keyboard must not cost the reply: nothing was sent, so send it plainly.
+            self._deliver(client_id, text, attachments)
 
     def publish(self, text: str, attachments: tuple[Attachment, ...] = ()) -> dict | list:
         """Publish to the configured channel; return Message or list[Message].

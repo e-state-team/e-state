@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from .kb import KnowledgeBase, Listing
+from .details import card_lines
 from .language import normalize_text
 from .matcher import Criteria, recommend
 
@@ -26,11 +27,36 @@ HANDOVER = {
     "ru": "Чтобы посмотреть квартиру и договориться, свяжитесь с риэлтором: {contact}",
     "en": "To view the place and agree terms, please talk to the realtor directly: {contact}",
 }
+NOT_YOURS = {
+    "uz-latn": "{ids}: boshqa rieltorning e'loni, holatini faqat egasi yoki admin o'zgartiradi.",
+    "uz-cyrl": "{ids}: бошқа риэлторнинг эълони, ҳолатини фақат эгаси ёки админ ўзгартиради.",
+    "ru": "{ids}: объявление другого риэлтора, статус меняет только владелец или админ.",
+    "en": "{ids}: another realtor's listing; only its owner or an admin can change it.",
+}
 NO_PAYMENT = {
     "uz-latn": "Biz hech qanday oldindan to'lov so'ramaymiz. To'lov masalasini faqat rieltor bilan uchrashuvda hal qilasiz.",
     "uz-cyrl": "Биз ҳеч қандай олдиндан тўлов сўрамаймиз. Тўлов масаласини фақат риэлтор билан учрашувда ҳал қиласиз.",
     "ru": "Мы не берём никакой предоплаты. Оплату обсуждайте только с риэлтором при встрече.",
     "en": "We never ask for any prepayment. Discuss payment only with the realtor in person.",
+}
+
+# Sent instead of asking for the same missing details again.
+REPEAT_ASK = {
+    "uz-latn": "Bitta xabarda yozing, masalan: Chilonzor, 2 xonali, 500$ gacha",
+    "uz-cyrl": "Битта хабарда ёзинг, масалан: Чилонзор, 2 хонали, 500$ гача",
+    "ru": "Напишите одним сообщением, например: Чиланзар, 2 комнаты, до 500$",
+    "en": "Write it in one message, for example: Chilonzor, 2 rooms, up to 500$",
+}
+# Sent instead of a reply the client already got in this conversation, so the bot never repeats itself.
+REPEAT = {
+    "uz-latn": ("Boshqa variantlar uchun tuman, xonalar soni yoki byudjetni qaytadan yozing. "
+                "Masalan: Chilonzor, 2 xonali, 500$ gacha. Joyni ko'rish uchun \"ko'rmoqchiman\" deb yozing."),
+    "uz-cyrl": ("Бошқа вариантлар учун туман, хоналар сони ёки бюджетни қайтадан ёзинг. "
+                "Масалан: Чилонзор, 2 хонали, 500$ гача. Жойни кўриш учун \"кўрмоқчиман\" деб ёзинг."),
+    "ru": ("Если нужен другой вариант, напишите другой район, количество комнат или бюджет "
+           "(например: Чиланзар, 2 комнаты, 500$). Чтобы посмотреть квартиру, напишите \"хочу посмотреть\"."),
+    "en": ("For other options, write another district, number of rooms or budget "
+           "(for example: Chilonzor, 2 rooms, 500$). To view a place, write \"I want to see it\"."),
 }
 
 # Answer to Telegram's automatic "/start": both languages, since we can't detect one yet.
@@ -172,23 +198,46 @@ def format_listing(l: Listing, lang: str = "en") -> str:
     index = {"uz-latn": 0, "uz-cyrl": 1, "ru": 2}.get(lang)
     translated = [(_AMENITIES[a][index] if index is not None and a in _AMENITIES else a)
                   for a in l.amenities]
-    amen = ", ".join(translated) if translated else "-"
-    video_count = f" | {videos}: {len(l.videos)}" if l.videos else ""
     district = (_DISTRICT_NAMES[l.district][index - 1]
                 if index in (1, 2) and l.district in _DISTRICT_NAMES else l.district)
-    return (f"[{l.id}] {title}\n${l.rent_usd}/{month} | {district} | {l.rooms} {rooms}, {l.area_m2:g} m2\n"
-            f"{amenities}: {amen}\n{photos}: {len(l.photos)}{video_count} | {post}: {l.post_url}")
+    lines = [f"[{l.id}] {title}", f"${l.rent_usd}/{month} · {district} · {l.rooms} {rooms} · {l.area_m2:g} m²"]
+    if translated:
+        lines.append(f"{amenities}: {', '.join(translated)}")
+    lines += card_lines(l.details if isinstance(l.details, dict) else {}, lang)
+    # Only what is there: no "Photos: 0" or an empty post link.
+    extra = [f"{photos}: {len(l.photos)}" for _ in [1] if l.photos]
+    extra += [f"{videos}: {len(l.videos)}" for _ in [1] if l.videos]
+    extra += [f"{post}: {l.post_url}" for _ in [1] if l.post_url]
+    if extra:
+        lines.append(" · ".join(extra))
+    return "\n".join(lines)
 
 
-def realtor_listings(listings: list[Listing], lang: str, limit: int = 50) -> str:
-    """The realtor's own view: every listing with its status, newest IDs last."""
+_LIST_MORE = {"uz-latn": "… yana {n} ta (hammasi rieltor panelida)", "uz-cyrl": "… яна {n} та (ҳаммаси риэлтор панелида)",
+              "ru": "… ещё {n} (все — в панели риэлтора)"}
+
+
+def realtor_listings(listings: list[Listing], lang: str, limit: int = 50, max_chars: int = 3900) -> str:
+    """The realtor's own view: listings with their status, newest IDs last.
+
+    Stays under Telegram's 4096-character message limit however many listings
+    there are; the rest are counted on the last line.
+    """
     langs = ("uz-latn", "ru") if lang == "both" else (lang,)
+    budget = max_chars // len(langs)
     blocks = []
     for l_ in langs:
         heading, free, taken, empty = _LIST_WORDS[l_]
-        rows = [f"{'✅' if x.available else '⛔'} {x.id} · {free if x.available else taken} · "
-                f"{_title(x.title, l_)} · ${x.rent_usd}"
-                for x in sorted(listings, key=lambda x: x.id)[:limit]]
+        ordered = sorted(listings, key=lambda x: (len(x.id), x.id))
+        rows: list[str] = []
+        for x in ordered[:limit]:
+            row = (f"{'✅' if x.available else '⛔'} {x.id} · {free if x.available else taken} · "
+                   f"{_title(x.title, l_)} · ${x.rent_usd}")
+            if len(heading) + sum(len(r) + 1 for r in rows) + len(row) + 60 > budget:
+                break
+            rows.append(row)
+        if rows and len(rows) < len(ordered):
+            rows.append(_LIST_MORE[l_].format(n=len(ordered) - len(rows)))
         blocks.append("\n".join([heading] + rows) if rows else empty)
     return "\n\n".join(blocks)
 

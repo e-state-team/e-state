@@ -7,7 +7,8 @@ Settings come from the environment or from the repository's local ``.env`` file
 The token is only ever passed to the connector; it is never printed.
 
 Each run starts fresh from data/listings.json in memory, so a rehearsal and the
-live demo begin from the same state and no client chat is written to disk.
+live demo begin from the same state and no client chat is written to disk. Only
+registrations (name, phone, role) are kept, in var/demo-accounts.sqlite3.
 This is not the deployment path: production uses the webhooks in estate.server.
 """
 from __future__ import annotations
@@ -22,11 +23,14 @@ from pathlib import Path
 from typing import Callable
 
 from . import __version__
+from .accounts import AccountStore, RoleDesk
 from .admin import StatsLog
+from . import demo_data
 from .ai import ClaudeResponder
 from .connectors import ConnectorError, TelegramConnector, _FILE_ID, _https_media
 from .instances import InstanceRegistry
 from .kb import DEMO_DATA, KnowledgeBase
+from .market import MarketStore
 from .service import ConfigurationError, EstateService
 from .storage import TenantStore
 from .telemetry import LatencyLog
@@ -38,6 +42,10 @@ TOKEN_ENV = "ESTATE_DEMO_BOT_TOKEN"
 REALTOR_IDS_ENV = "ESTATE_DEMO_REALTOR_IDS"
 CONTACT_ENV = "ESTATE_DEMO_REALTOR_CONTACT"
 CHANNEL_ENV = "ESTATE_DEMO_CHANNEL"
+WEBAPP_ENV = "ESTATE_DEMO_WEBAPP_URL"
+ADMIN_IDS_ENV = "ESTATE_DEMO_ADMIN_IDS"
+FAKE_DATA_ENV = "ESTATE_DEMO_FAKE_DATA"
+ACCOUNTS_FILE = ENV_FILE.parent / "var" / "demo-accounts.sqlite3"
 DEFAULT_CONTACT = "@demo_realtor"
 # An instance must name a channel. Telegram never issues this ID, so with no
 # channel configured every channel post is ignored.
@@ -116,6 +124,36 @@ def build_service(connector: TelegramConnector, *, listings: str | Path = DEMO_D
     return service, stripped
 
 
+def build_desk(service: EstateService, connector: TelegramConnector, store: AccountStore, *,
+               admin_ids: tuple[str, ...] = (), realtor_ids: tuple[str, ...] = (),
+               webapp_url: str = "", market: MarketStore | None = None) -> RoleDesk:
+    """Registration and roles in front of the service; each role's replies carry its own Mini App page."""
+    instance = service.registry.get(INSTANCE_ID)
+
+    def stats() -> dict:
+        s = service._stats_summary(INSTANCE_ID)
+        # The last 7 calendar days (oldest first): [conversations, clients, viewing requests].
+        midnight = time.mktime(time.localtime(service.clock())[:3] + (0, 0, 0, 0, 0, -1))
+        week = [[0, set(), 0] for _ in range(7)]
+        for session in service.stats.sessions(INSTANCE_ID):
+            ago = 0 if session["started_at"] >= midnight else 1 + int((midnight - session["started_at"]) // 86400)
+            if ago < 7:
+                day = week[6 - ago]
+                day[0] += 1; day[1].add((session["channel"], session["client_id"])); day[2] += session["handed_over"]
+        return {"clients": s["clients_total"], "today": s["last_24_hours"]["clients"],
+                "requests": s["viewing_or_realtor_requests_total"], "deals": s["closed_deals_total"],
+                "avg_min": s["average_conversation_minutes"], "week": [[c, len(u), r] for c, u, r in week]}
+
+    desk = RoleDesk(store, connector, instance, admin_ids=admin_ids, realtor_ids=realtor_ids,
+                    webapp_url=webapp_url, stats=stats,
+                    apply_changes=lambda changes, lang: service._apply_changes(instance, changes, lang),
+                    market=market)
+    connector.keyboard_for = desk.keyboard_for
+    service.change_guard = desk.may_change
+    service.on_handover = desk.on_handover
+    return desk
+
+
 def _describe(update: dict, result) -> str:
     message = update.get("message")
     sender_info = message.get("from", {}) if isinstance(message, dict) else {}
@@ -139,7 +177,7 @@ def _describe(update: dict, result) -> str:
 
 
 def poll_once(service: EstateService, connector: TelegramConnector, offset: int | None,
-              *, timeout: int = 25, log: Callable[[str], None] = print) -> int | None:
+              *, timeout: int = 25, log: Callable[[str], None] = print, desk: RoleDesk | None = None) -> int | None:
     """Fetch one batch, answer every message in it, and return the next offset.
 
     A message that fails is logged and skipped rather than retried forever; the
@@ -151,6 +189,10 @@ def poll_once(service: EstateService, connector: TelegramConnector, offset: int 
             continue
         offset = update_id + 1
         try:
+            if desk is not None and desk.handle(update):
+                sender = (update.get("message") or update.get("callback_query") or {}).get("from") or {}
+                log(f"user {sender.get('id', '?')}: {desk.role(str(sender.get('id'))) or 'registering'}")
+                continue
             results = service.receive(INSTANCE_ID, "telegram", update)
         except (ConnectorError, ConfigurationError, ValueError) as error:
             log(f"update {update_id}: not answered ({error})")
@@ -161,6 +203,11 @@ def poll_once(service: EstateService, connector: TelegramConnector, offset: int 
             continue
         for result in results:
             log(_describe(update, result))
+    if desk is not None:
+        try:
+            desk.tick()
+        except Exception as error:
+            log(f"background step failed ({type(error).__name__})")
     return offset
 
 
@@ -190,7 +237,12 @@ def main(argv: list[str] | None = None) -> int:
         responder = None
         ai_status = "off: ANTHROPIC_API_KEY is set but the anthropic package is missing (see README)"
 
-    connector = TelegramConnector(token, channel=channel)
+    webapp_url = os.environ.get(WEBAPP_ENV, "").strip()
+    try:
+        connector = TelegramConnector(token, channel=channel, webapp_url=webapp_url)
+    except ValueError:
+        print(f"{WEBAPP_ENV} must be a public https:// address (where webapp/index.html is hosted).")
+        return 1
     try:
         bot = connector.get_me()
     except ValueError:
@@ -217,18 +269,40 @@ def main(argv: list[str] | None = None) -> int:
                                           responder=responder)
     except ValueError as error:
         parser.error(f"check {REALTOR_IDS_ENV} and {CONTACT_ENV}: {error}")
+    admin_ids = tuple(x.strip() for x in os.environ.get(ADMIN_IDS_ENV, "").split(",") if x.strip())
+    if not all(x.isdecimal() for x in admin_ids):
+        parser.error(f"{ADMIN_IDS_ENV} must be numeric Telegram user IDs, comma-separated")
+    # Registered users are kept in var/ (git-ignored) so they survive restarts; listings still start fresh.
+    store, market = AccountStore(ACCOUNTS_FILE), MarketStore(ACCOUNTS_FILE)
+    fake = os.environ.get(FAKE_DATA_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
+    if fake:
+        demo_data.seed_accounts(store, time.time())
+        demo_data.seed_activity(service.stats, service.registry.get(INSTANCE_ID), INSTANCE_ID, time.time())
+    else:
+        demo_data.remove_accounts(store)
+        demo_data.remove_market(market)
+    desk = build_desk(service, connector, store, admin_ids=admin_ids,
+                      realtor_ids=realtor_ids, webapp_url=webapp_url, market=market)
+    if fake:
+        demo_data.seed_market(market, service.registry.get(INSTANCE_ID), time.time())
 
     username = bot.get("username", "")
     print(f"E-state v{__version__} demo bot @{username} is running: https://t.me/{username}")
     print(f"{len(service.registry.get(INSTANCE_ID).kb.available())} free listings loaded. Handover contact: {contact}")
     print(f"AI replies: {ai_status}")
+    print(f"Mini App button: {webapp_url}" if webapp_url
+          else f"Mini App button: off (host webapp/index.html and set {WEBAPP_ENV} to turn it on)")
     if stripped:
         print(f"Photos for {', '.join(stripped)} are local file names, so those cards are sent as text.")
-    if realtor_ids:
-        print(f"Realtor commands (e.g. 'L-003 taken') accepted from user ID {', '.join(realtor_ids)}.")
+    counts = desk.store.counts()
+    print(f"Users: {counts.get('client', 0)} clients, {counts.get('realtor', 0)} approved realtors, "
+          f"{counts.get('pending', 0)} realtor requests waiting (registrations in {ACCOUNTS_FILE.name}).")
+    print(f"Sample data: on (users whose ID starts with {demo_data.PREFIX}, a week of statistics)" if fake
+          else f"Sample data: off (set {FAKE_DATA_ENV}=true to fill the panels with made-up users)")
+    if admin_ids:
+        print(f"Admins (approve realtors with /approve ID): {', '.join(admin_ids)}.")
     else:
-        print(f"No realtor set: message the bot from the realtor's account, copy the ID shown "
-              f"below into {REALTOR_IDS_ENV}, then restart.")
+        print(f"No admin set: put your Telegram user ID in {ADMIN_IDS_ENV} to approve realtors.")
     if channel:
         print(f"New posts in {channel} are added as listings.")
     print("Press Ctrl+C to stop.\n")
@@ -237,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             try:
-                offset = poll_once(service, connector, offset,
+                offset = poll_once(service, connector, offset, desk=desk,
                                    log=lambda line: print(time.strftime("%H:%M:%S"), line, flush=True))
             except (ConnectorError, ValueError):
                 print("Telegram is unreachable, or another copy of this bot is running. Retrying in 3 s.",

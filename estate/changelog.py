@@ -72,13 +72,24 @@ def _read(path: Path) -> list[dict]:
         return []
 
 
+_LIMIT = 4000  # Telegram refuses messages over 4096 characters
+
+
+def _fit(text: str, limit: int = _LIMIT) -> str:
+    """Cut at a line break so a long changelog still fits one Telegram message."""
+    if len(text) <= limit:
+        return text
+    tail = "\n… (full list: CHANGELOG.md)"
+    return text[:text.rfind("\n", 0, limit - len(tail))] + tail
+
+
 def version_reply(path: Path = CHANGELOG, versions: int = 2) -> str:
     """Running version plus what changed in the newest released versions."""
     try:
         notes = release_notes(path.read_text(encoding="utf-8"), versions)
     except OSError:
         notes = []
-    return "\n\n".join([f"E-state v{__version__}", *notes])
+    return _fit("\n\n".join([f"E-state v{__version__}", *notes]))
 
 
 def changelog_reply(path: Path = CHANGELOG) -> str:
@@ -101,4 +112,4 @@ def group_reply(group: str, path: Path = CHANGELOG) -> str:
             sections.append("\n".join([release["title"], *("• " + entry for entry in entries)]))
     if len(sections) == 1:
         sections.append(f"No {group.lower()} entries in any released version yet.")
-    return "\n\n".join(sections)
+    return _fit("\n\n".join(sections))

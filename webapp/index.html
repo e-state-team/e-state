@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-state</title>
+<!-- Telegram Mini App for the E-state bot. One page, three views: client search, realtor panel and
+     admin panel. The bot puts the view and its data in the button link's #fragment (never sent to the
+     host). Actions go back to the chat with sendData, and the bot checks the sender's role again. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  /* Two palettes; data-theme on <html> picks one (light, dark, or the device / Telegram setting).
+     Neutral greys close to Telegram's own, one muted green for actions and prices, ink for selection. */
+  :root {
+    color-scheme: light;
+    --bg: #f1f1f4; --surface: #ffffff; --surface2: #f4f4f6; --text: #18181b; --hint: #7c7c85;
+    --line: rgba(24, 24, 27, .10); --accent: #1f7a57; --accent2: #1f7a57; --accent-text: #ffffff;
+    --accent-soft: rgba(31, 122, 87, .10); --danger: #c8372d; --danger-soft: rgba(200, 55, 45, .09);
+    --warn: #b26a00; --warn-soft: rgba(178, 106, 0, .10);
+    --ink: #18181b; --ink-text: #ffffff;
+    --shadow: none;
+    --radius: 12px;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e0e10; --surface: #1b1b1e; --surface2: #26262a; --text: #ededf0; --hint: #8e8e96;
+    --line: rgba(255, 255, 255, .09); --accent: #46b386; --accent2: #46b386; --accent-text: #08150f;
+    --accent-soft: rgba(70, 179, 134, .14); --danger: #f0675d; --danger-soft: rgba(240, 103, 93, .13);
+    --warn: #e0a03a; --warn-soft: rgba(224, 160, 58, .13);
+    --ink: #ededf0; --ink-text: #111113;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    transition: background-color .25s, color .25s; }
+  main { max-width: 560px; margin: 0 auto; padding: 0 14px 120px; }
+  [hidden] { display: none !important; }
+  button { font-family: inherit; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Header: a plain top bar (name, language, theme) and the page's large title, like a native screen */
+  header { margin: 0 0 14px; padding: 12px 2px 4px; color: var(--text); }
+  .head-top { display: flex; align-items: center; gap: 8px; }
+  .head-main { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .mark { display: none; }
+  h1 { font-size: 27px; margin: 0; letter-spacing: -0.025em; line-height: 1.15; font-weight: 750; }
+  .sub { color: var(--hint); font-size: 14px; margin: 4px 0 0; }
+  .brand { font-weight: 750; font-size: 15px; letter-spacing: -0.01em; margin-right: auto; }
+  .brand::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--accent);
+    margin-right: 7px; vertical-align: 1px; transform: rotate(45deg); }
+  .langs { display: flex; background: var(--surface2); border-radius: 9px; padding: 2px; gap: 0; }
+  :root[data-theme="dark"] .langs { background: var(--surface); }
+  .langs button { border: 0; background: none; color: var(--hint); font: 600 12px/1 inherit; padding: 7px 9px;
+    border-radius: 7px; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+  :root[data-theme="dark"] .langs button[aria-pressed="true"] { background: var(--surface2); }
+  .theme { border: 0; width: 32px; height: 30px; border-radius: 9px; background: var(--surface2); color: var(--text);
+    cursor: pointer; display: grid; place-items: center; padding: 0; }
+  :root[data-theme="dark"] .theme { background: var(--surface); }
+  .theme svg { width: 16px; height: 16px; }
+
+  section { background: var(--surface); border-radius: var(--radius); padding: 14px 14px 16px; margin-bottom: 10px; }
+  h2 { font-size: 12.5px; font-weight: 600; margin: 0 0 11px; display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; letter-spacing: .04em; text-transform: uppercase; color: var(--hint); }
+  h2 output { color: var(--text); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-transform: none;
+    font-variant-numeric: tabular-nums; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .chip { border: 1px solid transparent; background: var(--surface2); color: var(--text); border-radius: 9px;
+    padding: 10px 12px; font: 500 14px/1.2 inherit; text-align: left; cursor: pointer;
+    transition: background .12s, color .12s; }
+  .chip:active, .seg button:active, .btn:active { opacity: .7; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
+
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .seg button { border: 0; background: var(--surface2); color: var(--text); border-radius: 9px;
+    padding: 11px 0; font: 650 17px/1 inherit; cursor: pointer; transition: background .12s, color .12s; }
+  .seg button small { display: block; font-size: 11px; font-weight: 500; opacity: .7; margin-top: 4px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); }
+
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 2px; height: 28px; }
+  .scale { display: flex; justify-content: space-between; color: var(--hint); font-size: 12px; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .presets .chip { padding: 7px 11px; font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags .chip { padding: 8px 11px; font-size: 13.5px; }
+
+  .summary { padding: 4px 4px 0; display: flex; gap: 10px; color: var(--hint); font-size: 13.5px; }
+  .summary b { color: var(--text); font-weight: 600; }
+  .sub-hint { color: var(--hint); font-size: 12px; font-weight: 500; }
+  .note { color: var(--hint); font-size: 12.5px; text-align: center; margin: 14px 8px 0; }
+
+  /* Panels */
+  /* Figures: one panel split by hairlines, not a wall of icon cards */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-bottom: 10px; background: var(--line);
+    border-radius: var(--radius); overflow: hidden; }
+  .tile { background: var(--surface); padding: 12px 12px 11px; }
+  .tile i { display: none; }
+  .tile b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tile.danger b { color: var(--danger); }
+  .tile span { color: var(--hint); font-size: 12px; line-height: 1.25; display: block; margin-top: 3px; }
+  /* Tabs: a segmented control */
+  .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface2); border-radius: 10px;
+    padding: 2px; gap: 2px; margin-bottom: 10px; }
+  :root[data-theme="dark"] .tabs { background: var(--surface); }
+  .tabs button { border: 0; background: none; color: var(--text); font: 550 13.5px/1 inherit; padding: 9px 6px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; opacity: .75; }
+  .tabs button[aria-selected="true"] { background: var(--surface); opacity: 1; font-weight: 650; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  :root[data-theme="dark"] .tabs button[aria-selected="true"] { background: var(--surface2); }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .field { width: 100%; border: 1px solid transparent; background: var(--surface2); color: var(--text); border-radius: 9px;
+    padding: 12px 13px; font: 15px/1.2 inherit; transition: border-color .15s; }
+  .field:focus { border-color: var(--accent); outline: none; }
+  .field::placeholder { color: var(--hint); }
+  .filters { display: flex; gap: 6px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+  .filters .chip { padding: 7px 11px; font-size: 13px; flex: none; }
+  .rows { display: flex; flex-direction: column; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .main { flex: 1; min-width: 0; }
+  .row .id { font-weight: 700; font-size: 14.5px; }
+  .row .meta { color: var(--hint); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.changed .id::after { content: " •"; color: var(--accent); }
+  .switch { flex: none; border: 0; border-radius: 8px; padding: 8px 11px; font: 600 12.5px/1 inherit; cursor: pointer; min-width: 74px; }
+  .switch.free { background: var(--accent-soft); color: var(--accent); }
+  .switch.taken { background: var(--danger-soft); color: var(--danger); }
+  .switch.locked { background: var(--surface2); color: var(--hint); cursor: default; text-align: center; }
+  .empty { color: var(--hint); text-align: center; padding: 22px 8px; font-size: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label.lab { display: block; color: var(--hint); font-size: 12.5px; margin: 0 0 6px 2px; }
+
+  .card { border-top: 1px solid var(--line); padding: 13px 0; }
+  .card:first-child { border-top: 0; padding-top: 2px; }
+  .card:last-child { padding-bottom: 0; }
+  .card .who { font-weight: 700; }
+  .card .meta { color: var(--hint); font-size: 13px; margin-top: 3px; }
+  .card .meta a, .people .row .meta a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+  .btn { flex: 1; border: 0; border-radius: 9px; padding: 11px 10px; font: 600 14px/1 inherit; cursor: pointer; }
+  .btn.ok { background: var(--accent); color: var(--accent-text); }
+  .btn.no { background: var(--danger-soft); color: var(--danger); }
+  .btn.ghost { background: var(--surface2); color: var(--text); }
+
+  .banner { display: flex; align-items: center; gap: 10px; background: var(--warn-soft); color: var(--text);
+    border-radius: var(--radius); padding: 10px 12px;
+    margin-bottom: 12px; font-size: 13.5px; }
+  .banner span { flex: 1; }
+  .banner button { border: 0; border-radius: 10px; padding: 8px 11px; font: 600 13px/1 inherit; cursor: pointer;
+    background: var(--warn); color: #fff; white-space: nowrap; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .views button { border: 0; background: var(--surface2); color: var(--text); border-radius: 10px; padding: 13px 12px;
+    font: 600 14px/1.25 inherit; text-align: left; cursor: pointer; }
+  .views button small { display: block; color: var(--hint); font-weight: 400; font-size: 12px; margin-top: 3px; }
+  .tagline { font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 7px; flex: none; }
+  .fallback { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: none; }
+  .fallback button { width: 100%; max-width: 560px; display: block; margin: 0 auto; border: 0; border-radius: 11px;
+    padding: 15px; font: 650 16px/1 inherit; background: var(--accent); color: var(--accent-text); cursor: pointer; }
+  .fallback button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .toggle { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--text);
+    text-align: left; font: 600 14.5px/1.3 inherit; padding: 2px 0; cursor: pointer; }
+  .toggle span { flex: 1; }
+  .toggle small { display: block; color: var(--hint); font-size: 12.5px; font-weight: 400; margin-top: 2px; }
+  .knob { flex: none; width: 48px; height: 29px; border-radius: 999px; background: var(--line); border: 0;
+    position: relative; transition: background .2s; }
+  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+  .toggle[aria-checked="true"] .knob { background: var(--accent); border-color: var(--accent); }
+  .toggle[aria-checked="true"] .knob::after { transform: translateX(19px); }
+  .saved { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .saved .row { padding: 8px 2px; }
+  .mini { flex: none; border: 0; background: var(--danger-soft); color: var(--danger); border-radius: 9px; padding: 7px 10px;
+    font: 600 12.5px/1 inherit; cursor: pointer; }
+  .badge { display: inline-block; min-width: 18px; padding: 2px 6px; border-radius: 999px; font-size: 11px; line-height: 14px;
+    background: var(--danger); color: #fff; margin-left: 5px; vertical-align: 1px; }
+  .status { font-size: 11.5px; font-weight: 650; border-radius: 6px; padding: 3px 7px; background: var(--surface2); color: var(--hint);
+    white-space: nowrap; }
+  .status.new { background: var(--danger-soft); color: var(--danger); }
+  .status.accepted, .status.called { background: var(--accent-soft); color: var(--accent); }
+  .status.deal { background: var(--accent); color: var(--accent-text); }
+  .flat { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: 1fr auto; column-gap: 12px;
+    align-items: end; }
+  .flat:first-child { border-top: 0; padding-top: 2px; }
+  .flat > :not(.btn):not(.amen-req) { grid-column: 1; }
+  .flat .top { grid-column: 1 / -1 !important; }
+  .flat .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .flat .price { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .flat .price small { font-size: 13px; font-weight: 500; color: var(--hint); margin-left: 2px; }
+  .flat .ref { color: var(--hint); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .flat .meta { color: var(--text); font-size: 14px; margin-top: 2px; }
+  .flat .amen { color: var(--hint); font-size: 12.5px; margin-top: 3px; }
+  .flat .btn { grid-column: 2; grid-row: 2 / span 3; align-self: end; flex: none; padding: 9px 13px; font-size: 13.5px;
+    background: var(--accent-soft); color: var(--accent); }
+  .flat .btn.ghost { background: var(--surface2); color: var(--text); }
+  .btn:disabled { opacity: .7; cursor: default; }
+  .more-btn { width: 100%; margin-top: 10px; }
+  .row.tap { cursor: pointer; }
+  .row.tap .main::after { content: "›"; float: right; color: var(--hint); font-size: 18px; line-height: 1; margin-top: -26px; }
+  .backline { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .backline button { border: 0; background: var(--surface2); color: var(--text); border-radius: 9px; padding: 9px 12px;
+    font: 600 13px/1 inherit; cursor: pointer; }
+  .backline b { font-size: 17px; }
+  .seg.six { grid-template-columns: repeat(6, 1fr); }
+  .seg.two-way { grid-template-columns: 1fr 1fr; }
+  .seg.two-way button { font-size: 15px; padding: 13px 0; }
+  .seg.two-way button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  .seg.two-way button.taken[aria-pressed="true"] { background: var(--danger); color: #fff; }
+  .req .who { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  /* Listing details and market hints in the realtor's forms */
+  .dq { margin-top: 14px; }
+  .dq:first-child { margin-top: 0; }
+  .market { background: var(--surface2); border-radius: 10px; padding: 11px 12px; font-size: 13.5px; line-height: 1.45; margin-top: 14px; }
+  .market b { font-variant-numeric: tabular-nums; }
+  .market .up { color: var(--danger); }
+  .market .down { color: var(--accent); }
+  .market div + div { margin-top: 4px; }
+  .row .meta .req-n { color: var(--accent); font-weight: 600; }
+  /* Admin figures */
+  .attn { display: flex; flex-direction: column; gap: 8px; }
+  .attn div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+  .attn b { min-width: 26px; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--danger); }
+  .attn b.ok { color: var(--warn); }
+  .funnel { display: flex; flex-direction: column; gap: 7px; }
+  .fl { display: grid; grid-template-columns: 128px 1fr 34px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .fl .bar { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
+  .fl .bar i { display: block; height: 100%; background: var(--ink); opacity: .78; border-radius: 4px; }
+  .fl.deal .bar i { background: var(--accent); opacity: 1; }
+  .fl.lost .bar i { background: var(--danger); opacity: .7; }
+  .fl b { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .kpis div { font-size: 12px; color: var(--hint); }
+  .kpis b { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 120px; }
+  .week .day { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .week .col { width: 100%; max-width: 30px; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px;
+    overflow: hidden; background: var(--surface2); flex: 1; }
+  .week .col i { display: block; background: var(--ink); opacity: .35; }
+  .week .col i.req { background: var(--accent); opacity: 1; }
+  .week .n { font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .week .d { font-size: 11px; color: var(--hint); }
+  .week .day.today .d { color: var(--text); font-weight: 650; }
+  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--hint); }
+  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px;
+    background: color-mix(in srgb, var(--ink) 35%, transparent); }
+  .legend span.req::before { background: var(--accent); opacity: 1; }
+  table.dist { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  table.dist th { color: var(--hint); font-weight: 500; font-size: 11.5px; text-align: right; padding: 0 0 6px; }
+  table.dist th:first-child, table.dist td:first-child { text-align: left; }
+  table.dist td { padding: 8px 0; border-top: 1px solid var(--line); text-align: right; }
+  table.dist td.dem { width: 64px; }
+  table.dist .dbar { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); vertical-align: middle; margin-left: 6px; }
+  .perf { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; color: var(--hint); }
+  .perf b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .perf .slow b { color: var(--danger); }
+  .sheet-back { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 20; display: flex; align-items: flex-end;
+    justify-content: center; animation: fade .2s; }
+  .sheet { background: var(--surface); width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; border-radius: 14px 14px 0 0;
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); animation: rise .22s ease-out; }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px auto 12px; }
+  .sheet .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .sheet .head h3 { margin: 0; font-size: 18px; }
+  .sheet .head .meta { color: var(--hint); font-size: 13px; margin-top: 2px; }
+  .sheet .x { border: 0; background: var(--surface2); color: var(--text); width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex: none; }
+  .sheet .q { font-weight: 600; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--hint); margin: 20px 0 8px; }
+  .offer { display: flex; align-items: center; gap: 8px; }
+  .offer button { flex: none; width: 46px; height: 46px; border-radius: 10px; border: 0; background: var(--surface2);
+    color: var(--text); font: 700 20px/1 inherit; cursor: pointer; }
+  .offer .field { text-align: center; font-size: 22px; font-weight: 750; }
+  .offer-note { color: var(--hint); font-size: 12.5px; margin-top: 6px; }
+  .offer-note b { color: var(--text); }
+  .offer-note b.down { color: var(--warn); }
+  textarea.field { font-family: inherit; resize: none; min-height: 70px; font-size: 14.5px; line-height: 1.35; }
+  .deal-line { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .deal-line { gap: 4px 12px; }
+  .deal-line span { color: var(--hint); }
+  .deal-line span + span::before { content: none; }
+  .deal-line span.money { color: var(--accent); font-weight: 650; }
+  .deal-note { font-size: 13px; color: var(--text); margin-top: 5px; padding-left: 9px; border-left: 2px solid var(--line); }
+  @keyframes rise { from { transform: translateY(40px); opacity: .4; } }
+  @keyframes fade { from { opacity: 0; } }
+  .preview { margin-top: 12px; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--hint); white-space: pre-wrap;
+    word-break: break-word; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="head-top">
+      <span class="brand">E-state</span>
+      <div class="langs" role="group" aria-label="Til / Язык">
+        <button type="button" data-lang="uz-latn">UZ</button>
+        <button type="button" data-lang="uz-cyrl">ЎЗ</button>
+        <button type="button" data-lang="ru">RU</button>
+      </div>
+      <button type="button" class="theme" id="theme"></button>
+    </div>
+    <div class="head-main">
+      <div class="mark" id="mark" aria-hidden="true">🏠</div>
+      <div>
+        <h1 id="title"></h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden><span id="banner-text"></span><button type="button" id="banner-back"></button></div>
+
+  <!-- Client: search form -->
+  <div id="view-client" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="ctab-search" aria-controls="c-search" data-t="ctabSearch"></button>
+      <button type="button" role="tab" id="ctab-mine" aria-controls="c-mine"></button>
+    </div>
+    <div id="c-search" role="tabpanel" aria-labelledby="ctab-search">
+      <section aria-labelledby="h-district">
+        <h2><span id="h-district" data-t="district"></span><small class="sub-hint" data-t="anyDistrict"></small></h2>
+        <div class="grid" id="districts" role="group" aria-labelledby="h-district"></div>
+      </section>
+      <section aria-labelledby="h-rooms">
+        <h2 id="h-rooms" data-t="rooms"></h2>
+        <div class="seg" id="rooms" role="group" aria-labelledby="h-rooms"></div>
+      </section>
+      <section aria-labelledby="h-budget">
+        <h2><span id="h-budget" data-t="budget"></span><output id="budget-out" for="budget"></output></h2>
+        <input id="budget" type="range" min="150" max="1500" step="25" value="500" aria-labelledby="h-budget">
+        <div class="scale"><span>$150</span><span>$1500+</span></div>
+        <div class="presets" id="presets"></div>
+      </section>
+      <section aria-labelledby="h-extras">
+        <h2 id="h-extras" data-t="extras"></h2>
+        <div class="tags" id="extras" role="group" aria-labelledby="h-extras"></div>
+      </section>
+      <section id="c-results-box" aria-live="polite">
+        <h2><span data-t="matches"></span><output id="c-count"></output></h2>
+        <div id="c-results"></div>
+      </section>
+      <section>
+        <button type="button" class="toggle" id="alert-toggle" role="switch" aria-checked="false">
+          <span><span data-t="alertLabel"></span><small data-t="alertSub"></small></span><i class="knob" aria-hidden="true"></i>
+        </button>
+      </section>
+      <div class="summary"><span id="summary"></span></div>
+      <p class="note" data-t="note"></p>
+    </div>
+    <div id="c-mine" role="tabpanel" aria-labelledby="ctab-mine" hidden>
+      <section>
+        <h2 data-t="myRequests"></h2>
+        <div id="c-requests"></div>
+      </section>
+      <section>
+        <h2 data-t="savedTitle"></h2>
+        <div class="rows" id="saved-rows"></div>
+      </section>
+      <p class="note" data-t="mineNote"></p>
+    </div>
+  </div>
+
+  <!-- Realtor: listings and a new-listing form -->
+  <div id="view-realtor" hidden>
+    <div class="tiles" id="r-tiles"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-list" aria-controls="r-list" data-t="tabListings"></button>
+      <button type="button" role="tab" id="tab-leads" aria-controls="r-leads"></button>
+      <button type="button" role="tab" id="tab-new" aria-controls="r-new" data-t="tabNew"></button>
+    </div>
+    <section id="r-leads" role="tabpanel" aria-labelledby="tab-leads" hidden>
+      <div id="r-lead-cards"></div>
+      <p class="note" data-t="leadsNote"></p>
+    </section>
+    <section id="r-edit" hidden></section>
+    <section id="r-list" role="tabpanel" aria-labelledby="tab-list">
+      <div class="toolbar"><input class="field" id="r-search" type="search" autocomplete="off"></div>
+      <div class="filters" id="r-filters"></div>
+      <div class="rows" id="r-rows"></div>
+      <p class="note" id="r-more" hidden></p>
+    </section>
+    <div id="r-new" role="tabpanel" aria-labelledby="tab-new" hidden>
+      <section>
+        <h2 data-t="district"></h2>
+        <div class="grid" id="n-districts" role="group"></div>
+      </section>
+      <section>
+        <h2 data-t="rooms"></h2>
+        <div class="seg" id="n-rooms" role="group"></div>
+      </section>
+      <section>
+        <div class="two">
+          <div><label class="lab" for="n-area" data-t="area"></label>
+            <input class="field" id="n-area" type="number" inputmode="numeric" min="10" max="1000" placeholder="55"></div>
+          <div><label class="lab" for="n-rent" data-t="rent"></label>
+            <input class="field" id="n-rent" type="number" inputmode="numeric" min="50" max="20000" placeholder="500"></div>
+        </div>
+        <div style="margin-top:10px"><label class="lab" for="n-title" data-t="titleField"></label>
+          <input class="field" id="n-title" type="text" maxlength="120"></div>
+      </section>
+      <section>
+        <h2 data-t="amenities"></h2>
+        <div class="tags" id="n-extras" role="group"></div>
+      </section>
+      <section>
+        <h2 data-t="detTitle"></h2>
+        <div id="n-details"></div>
+      </section>
+      <p class="note" data-t="newNote"></p>
+    </div>
+  </div>
+
+  <!-- Admin: requests, realtors and totals -->
+  <div id="view-admin" hidden>
+    <div class="tiles" id="a-tiles"></div>
+    <section id="a-attn-box" hidden>
+      <h2 data-t="attention"></h2>
+      <div class="attn" id="a-attn"></div>
+    </section>
+    <section>
+      <h2 data-t="funnelTitle"></h2>
+      <div class="funnel" id="a-funnel"></div>
+      <div class="kpis" id="a-kpis"></div>
+    </section>
+    <section>
+      <h2 data-t="weekTitle"></h2>
+      <div class="week" id="a-week"></div>
+      <div class="legend"><span data-t="lgChats"></span><span class="req" data-t="lgRequests"></span></div>
+    </section>
+    <section>
+      <h2 data-t="seeAs"></h2>
+      <div class="views">
+        <button type="button" id="see-client"><span data-t="clientView"></span><small data-t="clientViewSub"></small></button>
+        <button type="button" id="see-realtor"><span data-t="realtorView"></span><small data-t="realtorViewSub"></small></button>
+      </div>
+    </section>
+    <section>
+      <h2><span data-t="requests"></span><output id="a-pending-count"></output></h2>
+      <div id="a-pending"></div>
+    </section>
+    <section>
+      <h2><span data-t="realtors"></span><output id="a-realtor-count"></output></h2>
+      <div id="a-realtors"></div>
+    </section>
+    <section>
+      <h2><span data-t="recentLeads"></span><output id="a-lead-count"></output></h2>
+      <div id="a-leads"></div>
+    </section>
+    <section>
+      <h2 data-t="districtsTitle"></h2>
+      <table class="dist" id="a-districts"></table>
+    </section>
+    <section class="people">
+      <h2><span data-t="recentClients"></span><output id="a-client-count"></output></h2>
+      <div class="rows" id="a-clients"></div>
+    </section>
+    <p class="note" data-t="adminNote"></p>
+  </div>
+
+  <div class="preview" id="preview" hidden></div>
+</main>
+
+<div class="sheet-back" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet-body"></div></div>
+
+<div class="fallback" id="fallback"><button type="button" id="fallback-btn"></button></div>
+
+<script>
+(() => {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const inTelegram = !!(tg && tg.initData);
+
+  // Keys must match estate.ingest.DISTRICTS (same order as the bot's district index).
+  const DISTRICTS = [
+    ["Chilonzor", "Чилонзор", "Чиланзар"], ["Yunusobod", "Юнусобод", "Юнусабад"],
+    ["Mirzo Ulug'bek", "Мирзо Улуғбек", "Мирзо-Улугбек"], ["Shayxontohur", "Шайхонтоҳур", "Шайхантахур"],
+    ["Yakkasaroy", "Яккасарой", "Яккасарай"], ["Mirobod", "Миробод", "Мирабад"],
+    ["Sergeli", "Сергели", "Сергели"], ["Olmazor", "Олмазор", "Алмазар"],
+    ["Uchtepa", "Учтепа", "Учтепа"], ["Yashnobod", "Яшнобод", "Яшнабад"],
+    ["Bektemir", "Бектемир", "Бектемир"], ["Yangihayot", "Янгиҳаёт", "Янгихаят"],
+  ];
+  // Keys must match estate.replies._AMENITIES.
+  const EXTRAS = [
+    ["furnished", "🛋", "Mebelli", "Мебелли", "С мебелью"],
+    ["balcony", "🌿", "Balkon", "Балкон", "Балкон"],
+    ["wifi", "📶", "Wi-Fi", "Wi-Fi", "Wi-Fi"],
+    ["air conditioning", "❄️", "Konditsioner", "Кондиционер", "Кондиционер"],
+    ["washing machine", "🧺", "Kir yuvish mashinasi", "Кир ювиш машинаси", "Стиральная машина"],
+    ["parking", "🚗", "Avtoturargoh", "Автотураргоҳ", "Парковка"],
+    ["elevator", "🛗", "Lift", "Лифт", "Лифт"],
+  ];
+  const LANGS = ["uz-latn", "uz-cyrl", "ru"];
+  const T = {
+    title:    ["Uy qidirish", "Уй қидириш", "Поиск жилья"],
+    subtitle: ["Toshkentda ijaraga kvartira", "Тошкентда ижарага квартира", "Аренда квартир в Ташкенте"],
+    hello:    ["Salom, {name}!", "Салом, {name}!", "Здравствуйте, {name}!"],
+    district: ["Tuman", "Туман", "Район"],
+    rooms:    ["Xonalar soni", "Хоналар сони", "Комнаты"],
+    roomWord: ["xona", "хона", "комн."],
+    budget:   ["Oylik byudjet", "Ойлик бюджет", "Бюджет в месяц"],
+    extras:   ["Qo'shimcha (ixtiyoriy)", "Қўшимча (ихтиёрий)", "Дополнительно (необязательно)"],
+    upTo:     ["gacha", "гача", "до"],
+    pick:     ["Chatga yuborish uchun tumanni tanlang", "Чатга юбориш учун туманни танланг", "Выберите район, чтобы отправить в чат"],
+    search:   ["Natijalarni chatga yuborish", "Натижаларни чатга юбориш", "Отправить результаты в чат"],
+    // Realtor
+    rTitle:   ["Rieltor paneli", "Риэлтор панели", "Панель риэлтора"],
+    free:     ["Bo'sh", "Бўш", "Свободно"],
+    taken:    ["Band", "Банд", "Занято"],
+    all:      ["Hammasi", "Ҳаммаси", "Все"],
+    clients:  ["Mijozlar", "Мижозлар", "Клиенты"],
+    today:    ["Bugun", "Бугун", "Сегодня"],
+    viewings: ["Ko'rish so'rovi", "Кўриш сўрови", "Запросы показа"],
+    tabListings: ["E'lonlar", "Эълонлар", "Объявления"],
+    tabNew:   ["+ Yangi e'lon", "+ Янги эълон", "+ Новое"],
+    searchPh: ["ID yoki tuman, masalan L-070", "ID ёки туман, масалан L-070", "ID или район, например L-070"],
+    nothingFound: ["Hech narsa topilmadi", "Ҳеч нарса топилмади", "Ничего не найдено"],
+    save:     ["Saqlash ({n})", "Сақлаш ({n})", "Сохранить ({n})"],
+    noChanges:["Holatni o'zgartirish uchun bosing", "Ҳолатни ўзгартириш учун босинг", "Нажмите, чтобы сменить статус"],
+    more:     ["Yana {n} ta e'lon bor: chatda /list deb yozing.", "Яна {n} та эълон бор: чатда /list деб ёзинг.",
+               "Ещё {n} объявлений: напишите /list в чате."],
+    area:     ["Maydon, m²", "Майдон, м²", "Площадь, м²"],
+    rent:     ["Narx, $/oy", "Нарх, $/ой", "Цена, $/мес"],
+    titleField: ["Sarlavha (ixtiyoriy)", "Сарлавҳа (ихтиёрий)", "Заголовок (необязательно)"],
+    amenities:["Qulayliklar", "Қулайликлар", "Удобства"],
+    addListing: ["E'lonni qo'shish", "Эълонни қўшиш", "Добавить объявление"],
+    fillForm: ["Tuman, maydon va narxni kiriting", "Туман, майдон ва нархни киритинг", "Укажите район, площадь и цену"],
+    newNote:  ["E'lon darhol mijozlarga ko'rinadi. Telefon raqamini yozmang: mijozlar sizga bot orqali chiqadi.",
+               "Эълон дарҳол мижозларга кўринади. Телефон рақамини ёзманг: мижозлар сизга бот орқали чиқади.",
+               "Объявление сразу увидят клиенты. Не пишите телефон: клиенты выйдут на вас через бота."],
+    // Admin
+    aTitle:   ["Admin paneli", "Админ панели", "Панель администратора"],
+    requests: ["Rieltor so'rovlari", "Риэлтор сўровлари", "Заявки риэлторов"],
+    realtors: ["Rieltorlar", "Риэлторлар", "Риэлторы"],
+    users:    ["Mijozlar", "Мижозлар", "Клиенты"],
+    listings: ["Bo'sh e'lonlar", "Бўш эълонлар", "Свободных"],
+    approve: ["Tasdiqlash", "Тасдиқлаш", "Одобрить"],
+    reject:   ["Rad etish", "Рад этиш", "Отклонить"],
+    remove:   ["Rieltorlikdan olish", "Риэлторликдан олиш", "Снять права"],
+    confirmRemove: ["{name} endi rieltor bo'lmaydi. Davom etasizmi?", "{name} энди риэлтор бўлмайди. Давом этасизми?",
+                    "{name} больше не будет риэлтором. Продолжить?"],
+    noRequests: ["Yangi so'rovlar yo'q", "Янги сўровлар йўқ", "Новых заявок нет"],
+    noRealtors: ["Hali rieltorlar yo'q", "Ҳали риэлторлар йўқ", "Риэлторов пока нет"],
+    agency:   ["Agentlik", "Агентлик", "Агентство"],
+    adminNote:["Har bir amal chatga yuboriladi va bot uni yana tekshiradi. Ma'lumotlar botning oxirgi xabaridagi holatda.",
+               "Ҳар бир амал чатга юборилади ва бот уни яна текширади. Маълумотлар ботнинг охирги хабаридаги ҳолатда.",
+               "Каждое действие уходит в чат, и бот проверяет его ещё раз. Данные — на момент последнего сообщения бота."],
+    seeAs:    ["Boshqalar ko'rinishi", "Бошқалар кўриниши", "Как видят другие"],
+    clientView: ["Mijoz sahifasi", "Мижоз саҳифаси", "Страница клиента"],
+    clientViewSub: ["Uy qidirish formasi", "Уй қидириш формаси", "Форма поиска жилья"],
+    realtorView: ["Rieltor paneli", "Риэлтор панели", "Панель риэлтора"],
+    realtorViewSub: ["E'lonlar va holatlar", "Эълонлар ва ҳолатлар", "Объявления и статусы"],
+    previewing: ["Admin sifatida ko'ryapsiz. Amallar haqiqatan bajariladi.", "Админ сифатида кўряпсиз. Амаллар ҳақиқатан бажарилади.",
+                 "Вы смотрите как администратор. Действия выполняются по-настоящему."],
+    back:     ["← Admin", "← Админ", "← Админ"],
+    recentClients: ["Oxirgi mijozlar", "Охирги мижозлар", "Последние клиенты"],
+    noClients: ["Hali mijozlar yo'q", "Ҳали мижозлар йўқ", "Клиентов пока нет"],
+    sample:   ["namuna", "намуна", "пример"],
+    alertLabel: ["Yangi e'lonlar haqida xabar bering", "Янги эълонлар ҳақида хабар беринг", "Сообщать о новых квартирах"],
+    alertSub: ["Mos joy chiqsa yoki bo'shasa, chatga yozaman", "Мос жой чиқса ёки бўшаса, чатга ёзаман",
+               "Напишу в чат, когда появится или освободится подходящая"],
+    savedTitle: ["Saqlangan qidiruvlar (3 tagacha)", "Сақланган қидирувлар (3 тагача)", "Сохранённые поиски (до 3)"],
+    searchSave: ["Qidiruvni saqlash", "Қидирувни сақлаш", "Сохранить поиск"],
+    del:      ["O'chirish", "Ўчириш", "Удалить"],
+    mine:     ["Mening", "Менинг", "Мои"],
+    mineTile: ["Mening e'lonlarim", "Менинг эълонларим", "Мои объявления"],
+    locked: ["Boshqaniki", "Бошқаники", "Чужое"],
+    lockedNote: ["Kulrang holat — boshqa rieltorning e'loni: uni egasi yoki admin o'zgartiradi.",
+                 "Кулранг ҳолат — бошқа риэлторнинг эълони: уни эгаси ёки админ ўзгартиради.",
+                 "Серый статус — объявление другого риэлтора: его меняет владелец или админ."],
+    tabLeads: ["Mijozlar", "Мижозлар", "Клиенты"],
+    newLeads: ["Yangi so'rov", "Янги сўров", "Новые заявки"],
+    activeLeads: ["Ishda", "Ишда", "В работе"],
+    deals:    ["Kelishuv", "Келишув", "Сделки"],
+    noLeads:  ["Hali so'rovlar yo'q. Mijoz e'loningizni ko'rmoqchi bo'lsa, shu yerda va chatda chiqadi.",
+               "Ҳали сўровлар йўқ. Мижоз эълонингизни кўрмоқчи бўлса, шу ерда ва чатда чиқади.",
+               "Заявок пока нет. Когда клиент захочет посмотреть ваш объект, заявка появится здесь и в чате."],
+    leadsNote:["Umumiy e'lonlar bo'yicha so'rovni birinchi qabul qilgan rieltor oladi. Telefon qabul qilgach ko'rinadi.",
+               "Умумий эълонлар бўйича сўровни биринчи қабул қилган риэлтор олади. Телефон қабул қилгач кўринади.",
+               "Заявку по общему объявлению получает первый, кто её принял. Телефон виден после принятия."],
+    general:  ["Umumiy so'rov", "Умумий сўров", "Общий запрос"],
+    openLead: ["hammaga ochiq", "ҳаммага очиқ", "открыта всем"],
+    hidden:   ["telefon qabul qilgach", "телефон после принятия", "телефон после принятия"],
+    ago:      ["{n} daq. oldin", "{n} дақ. олдин", "{n} мин. назад"],
+    agoH:     ["{n} soat oldin", "{n} соат олдин", "{n} ч. назад"],
+    agoD:     ["{n} kun oldin", "{n} кун олдин", "{n} дн. назад"],
+    st_new:   ["yangi", "янги", "новая"],
+    st_accepted: ["qabul qilindi", "қабул қилинди", "принята"],
+    st_called: ["qo'ng'iroq qilindi", "қўнғироқ қилинди", "был звонок"],
+    st_deal:  ["kelishildi", "келишилди", "сделка"],
+    st_lost:  ["bo'lmadi", "бўлмади", "не вышло"],
+    a_accept: ["Qabul qilaman", "Қабул қиламан", "Принять"],
+    a_called: ["Qo'ng'iroq qildim", "Қўнғироқ қилдим", "Позвонил"],
+    a_deal: ["Kelishildi", "Келишилди", "Сделка"],
+    a_lost: ["Bo'lmadi", "Бўлмади", "Не вышло"],
+    attention: ["E'tibor bering", "Эътибор беринг", "Требует внимания"],
+    attnStale: ["ta so'rovni {m} daqiqadan beri hech kim qabul qilmadi", "та сўровни {m} дақиқадан бери ҳеч ким қабул қилмади",
+                "заявок никто не принял больше {m} минут"],
+    attnPending: ["ta rieltor tasdiqni kutyapti", "та риэлтор тасдиқни кутяпти", "риэлторов ждут одобрения"],
+    funnelTitle: ["So'rovlar qayerga yetdi", "Сўровлар қаерга етди", "Путь заявок"],
+    fn_new:   ["Yangi", "Янги", "Новые"],
+    fn_accepted: ["Qabul qilingan", "Қабул қилинган", "Приняты"],
+    fn_called: ["Qo'ng'iroq qilingan", "Қўнғироқ қилинган", "Был звонок"],
+    fn_deal:  ["Kelishildi", "Келишилди", "Сделка"],
+    fn_lost:  ["Bo'lmadi", "Бўлмади", "Не вышло"],
+    conv:     ["Kelishuvga aylandi", "Келишувга айланди", "Дошли до сделки"],
+    avgAccept:["O'rtacha javob", "Ўртача жавоб", "Средний ответ"],
+    avgOffer: ["Taklif e'londan", "Таклиф эълондан", "Предложения к цене"],
+    chatLen:  ["Suhbat davomiyligi", "Суҳбат давомийлиги", "Длина диалога"],
+    minShort: ["{n} daq.", "{n} дақ.", "{n} мин"],
+    weekdays: ["Ya Du Se Ch Pa Ju Sh", "Як Ду Се Чо Па Жу Ша", "Вс Пн Вт Ср Чт Пт Сб"],
+    weekTitle:["Oxirgi 7 kun", "Охирги 7 кун", "Последние 7 дней"],
+    lgChats:  ["Suhbatlar", "Суҳбатлар", "Диалоги"],
+    lgRequests: ["Ko'rish so'rovlari", "Кўриш сўровлари", "Заявки на просмотр"],
+    districtsTitle: ["Tumanlar", "Туманлар", "Районы"],
+    thFree:   ["Bo'sh", "Бўш", "Своб."],
+    thTaken:  ["Band", "Банд", "Занято"],
+    thMedian: ["O'rtacha narx", "Ўртача нарх", "Типичная цена"],
+    thDemand: ["Talab", "Талаб", "Спрос"],
+    pfListings: ["e'lon", "эълон", "объявл."],
+    pfFree:   ["bo'sh", "бўш", "своб."],
+    pfActive: ["ishda", "ишда", "в работе"],
+    pfDeals:  ["kelishuv", "келишув", "сделок"],
+    pfLost:   ["bo'lmadi", "бўлмади", "не вышло"],
+    pfReply:  ["javob", "жавоб", "ответ"],
+    recentLeads: ["Mijoz so'rovlari", "Мижоз сўровлари", "Заявки клиентов"],
+    realtorOf: ["Rieltor: {name}", "Риэлтор: {name}", "Риэлтор: {name}"],
+    themeAuto: ["Mavzu: avtomatik", "Мавзу: автоматик", "Тема: авто"],
+    themeLight: ["Mavzu: yorug'", "Мавзу: ёруғ", "Тема: светлая"],
+    themeDark: ["Mavzu: qorong'i", "Мавзу: қоронғи", "Тема: тёмная"],
+    note:     ["\"Ko'rmoqchiman\" bosilsa, so'rov rieltorga boradi va u sizga qo'ng'iroq qiladi.",
+               "\"Кўрмоқчиман\" босилса, сўров риэлторга боради ва у сизга қўнғироқ қилади.",
+               "Нажмите «Хочу посмотреть» — заявка уйдёт риэлтору, и он вам позвонит."],
+    ctabSearch: ["Uylar", "Уйлар", "Квартиры"],
+    ctabMine: ["So'rovlarim", "Сўровларим", "Мои заявки"],
+    anyDistrict: ["tanlanmasa — hammasi", "танланмаса — ҳаммаси", "не выбран — все"],
+    matches:  ["Mos uylar", "Мос уйлар", "Подходящие квартиры"],
+    noMatches:["Bu filtrlar bo'yicha bo'sh uy yo'q. Byudjetni oshirib ko'ring yoki boshqa tumanni tanlang. Pastda xabarnomani yoqsangiz, mos uy chiqishi bilan yozaman.",
+               "Бу филтрлар бўйича бўш уй йўқ. Бюджетни ошириб кўринг ёки бошқа туманни танланг. Пастда хабарномани ёқсангиз, мос уй чиқиши билан ёзаман.",
+               "По этим фильтрам свободных квартир нет. Попробуйте поднять бюджет или выбрать другой район. Включите уведомления ниже — напишу, как только появится подходящая."],
+    perMonth: ["/oy", "/ой", "/мес"],
+    iWant: ["Ko'rmoqchiman", "Кўрмоқчиман", "Посмотреть"],
+    requested: ["So'rov yuborilgan", "Сўров юборилган", "Заявка отправлена"],
+    showMore: ["Yana ko'rsatish ({n})", "Яна кўрсатиш ({n})", "Показать ещё ({n})"],
+    myRequests: ["Ko'rish so'rovlarim", "Кўриш сўровларим", "Мои заявки на просмотр"],
+    noMyRequests: ["Hali so'rov yo'q. \"Uylar\" bo'limida yoqqan uyda \"Ko'rmoqchiman\" ni bosing.",
+                   "Ҳали сўров йўқ. \"Уйлар\" бўлимида ёққан уйда \"Кўрмоқчиман\" ни босинг.",
+                   "Заявок пока нет. Во вкладке «Квартиры» нажмите «Хочу посмотреть» у понравившейся."],
+    noSaved:  ["Saqlangan qidiruv yo'q. \"Uylar\" bo'limida xabarnomani yoqing.", "Сақланган қидирув йўқ. \"Уйлар\" бўлимида хабарномани ёқинг.",
+               "Сохранённых поисков нет. Включите уведомления во вкладке «Квартиры»."],
+    mineNote: ["Holat bot xabar yuborgan paytdagidek. Yangilash uchun sahifani qayta oching.",
+               "Ҳолат бот хабар юборган пайтдагидек. Янгилаш учун саҳифани қайта очинг.",
+               "Статусы — на момент последнего сообщения бота. Откройте страницу заново, чтобы обновить."],
+    cst_new:  ["Yuborildi, rieltor kutilmoqda", "Юборилди, риэлтор кутилмоқда", "Отправлена, ждём риэлтора"],
+    cst_open: ["Yuborildi, bo'sh rieltor kutilmoqda", "Юборилди, бўш риэлтор кутилмоқда", "Отправлена, ищем свободного риэлтора"],
+    cst_accepted: ["Qabul qildi: {name}. Tez orada qo'ng'iroq qiladi", "Қабул қилди: {name}. Тез орада қўнғироқ қилади",
+                   "Принял: {name}. Скоро позвонит"],
+    cst_called: ["{name} siz bilan bog'landi", "{name} сиз билан боғланди", "{name} связался с вами"],
+    cst_deal: ["Kelishildi", "Келишилди", "Договорились"],
+    cst_lost: ["Yopildi", "Ёпилди", "Закрыта"],
+    edit:     ["Tahrirlash", "Таҳрирлаш", "Редактировать"],
+    changeOffer: ["O'zgartirish", "Ўзгартириш", "Изменить"],
+    reqTitle: ["Ko'rishga so'rov", "Кўришга сўров", "Заявка на просмотр"],
+    howMuch:  ["Oyiga qancha to'lamoqchisiz?", "Ойига қанча тўламоқчисиз?", "Сколько готовы платить в месяц?"],
+    listed:   ["E'londagi narx", "Эълондаги нарх", "Цена в объявлении"],
+    offerSame:["E'londagi narx — rieltor bunga rozi.", "Эълондаги нарх — риэлтор бунга рози.", "Цена из объявления — риэлтор на неё согласен."],
+    offerDown:["E'londan <b class=\"down\">{pct}</b> past — rieltor bilan kelishasiz.", "Эълондан <b class=\"down\">{pct}</b> паст — риэлтор билан келишасиз.",
+               "На <b class=\"down\">{pct}</b> ниже объявления — обсудите с риэлтором."],
+    offerUp:  ["E'londan <b>{pct}</b> yuqori — tezroq qabul qilinadi.", "Эълондан <b>{pct}</b> юқори — тезроқ қабул қилинади.",
+               "На <b>{pct}</b> выше объявления — примут быстрее."],
+    whenMove: ["Qachon ko'chib kirmoqchisiz?", "Қачон кўчиб кирмоқчисиз?", "Когда хотите заехать?"],
+    howLong:  ["Qancha muddatga?", "Қанча муддатга?", "На какой срок?"],
+    noteQ:    ["Rieltorga izoh (ixtiyoriy)", "Риэлторга изоҳ (ихтиёрий)", "Комментарий риэлтору (необязательно)"],
+    notePh:   ["Masalan: oila, 3 kishimiz, uy hayvoni yo'q", "Масалан: оила, 3 кишимиз, уй ҳайвони йўқ",
+               "Например: семья, нас трое, без животных"],
+    sendReq:  ["So'rovni yuborish", "Сўровни юбориш", "Отправить заявку"],
+    updateReq:["So'rovni yangilash", "Сўровни янгилаш", "Обновить заявку"],
+    reqHint:  ["Rieltor so'rovingizni ko'radi va qo'ng'iroq qiladi. Narx — taklif: yakuniy narxni u bilan kelishasiz.",
+               "Риэлтор сўровингизни кўради ва қўнғироқ қилади. Нарх — таклиф: якуний нархни у билан келишасиз.",
+               "Риэлтор увидит заявку и позвонит. Цена — это предложение: окончательную вы обсудите с ним."],
+    mi_asap:  ["Imkon qadar tez", "Имкон қадар тез", "Как можно скорее"],
+    mi_month: ["Shu oy", "Шу ой", "В этом месяце"],
+    mi_next_month: ["Keyingi oy", "Кейинги ой", "В следующем месяце"],
+    mi_flexible: ["Kelishamiz", "Келишамиз", "Договоримся"],
+    tm_3:     ["3 oygacha", "3 ойгача", "До 3 мес."],
+    tm_6:     ["6 oy", "6 ой", "6 мес."],
+    tm_12:    ["1 yil", "1 йил", "1 год"],
+    tm_long:  ["1 yildan ko'p", "1 йилдан кўп", "Больше года"],
+    yourOffer:["Taklifingiz", "Таклифингиз", "Ваше предложение"],
+    budgetUpTo: ["byudjet ${n} gacha", "бюджет ${n} гача", "бюджет до ${n}"],
+    backList: ["← E'lonlar", "← Эълонлар", "← Объявления"],
+    detTitle: ["Uy haqida batafsil", "Уй ҳақида батафсил", "Подробнее о квартире"],
+    detNote:  ["Hammasi ixtiyoriy. To'ldirilganlari mijozga e'lon kartasida ko'rinadi.",
+               "Ҳаммаси ихтиёрий. Тўлдирилганлари мижозга эълон карточкасида кўринади.",
+               "Всё необязательно. Заполненное клиент увидит в карточке объявления."],
+    floorL:   ["Qavat", "Қават", "Этаж"],
+    floorsL:  ["Uy necha qavatli", "Уй неча қаватли", "Этажей в доме"],
+    buildingL:["Bino", "Бино", "Дом"],
+    b_new:    ["Yangi bino", "Янги бино", "Новостройка"],
+    b_old:    ["Eski uy", "Эски уй", "Вторичка"],
+    repairL:  ["Ta'mir", "Таъмир", "Ремонт"],
+    r_euro:   ["Evro", "Евро", "Евроремонт"],
+    r_good:   ["Yaxshi", "Яхши", "Хороший"],
+    r_basic:  ["Oddiy", "Оддий", "Простой"],
+    depositL: ["Garov puli", "Гаров пули", "Залог"],
+    dep_0:    ["Garovsiz", "Гаровсиз", "Без залога"],
+    dep_n:    ["{n} oy", "{n} ой", "{n} мес."],
+    utilL:    ["Kommunal to'lov", "Коммунал тўлов", "Коммунальные"],
+    u_included: ["Narxga kiradi", "Нархга киради", "Включены"],
+    u_extra:  ["Alohida", "Алоҳида", "Отдельно"],
+    termL:    ["Eng kam muddat", "Энг кам муддат", "Минимальный срок"],
+    mt_1:     ["1 oy", "1 ой", "1 мес."],
+    mt_3:     ["3 oy", "3 ой", "3 мес."],
+    mt_6:     ["6 oy", "6 ой", "6 мес."],
+    mt_12:    ["1 yil", "1 йил", "1 год"],
+    tenantsL: ["Kimga beriladi", "Кимга берилади", "Кому сдаётся"],
+    tn_family:["Oilaga", "Оилага", "Семье"],
+    tn_students: ["Talabalarga", "Талабаларга", "Студентам"],
+    tn_any:   ["Hammaga", "Ҳаммага", "Всем"],
+    petsL:    ["Uy hayvoni", "Уй ҳайвони", "Животные"],
+    p_yes:    ["Mumkin", "Мумкин", "Можно"],
+    p_no:     ["Mumkin emas", "Мумкин эмас", "Нельзя"],
+    aboutL:   ["Uy haqida izoh", "Уй ҳақида изоҳ", "Описание"],
+    aboutPh:  ["Masalan: metroga 5 daqiqa, hovli tinch, yangi texnika. Telefon raqam yozmang.",
+               "Масалан: метрога 5 дақиқа, ҳовли тинч, янги техника. Телефон рақам ёзманг.",
+               "Например: 5 минут до метро, тихий двор, новая техника. Без номера телефона."],
+    aboutHas: ["Izoh bor. Yangisini yozing, o'chirish uchun \"-\" yozing.", "Изоҳ бор. Янгисини ёзинг, ўчириш учун \"-\" ёзинг.",
+               "Описание есть. Напишите новое или «-», чтобы удалить."],
+    mkTitle:  ["Bozor", "Бозор", "Рынок"],
+    mkSame:   ["{d}, {r} xona: {n} ta bo'sh e'lon, o'rtacha <b>${m}</b>.", "{d}, {r} хона: {n} та бўш эълон, ўртача <b>${m}</b>.",
+               "{d}, {r}-комн.: свободных {n}, типичная цена <b>${m}</b>."],
+    mkNone:   ["{d}da {r} xonali boshqa bo'sh e'lon yo'q — raqobat kam.", "{d}да {r} хонали бошқа бўш эълон йўқ — рақобат кам.",
+               "Других свободных {r}-комн. в районе {d} нет — конкуренции мало."],
+    mkUp:     ["Sizning narxingiz <b class=\"up\">{p}% qimmatroq</b>.", "Сизнинг нархингиз <b class=\"up\">{p}% қимматроқ</b>.",
+               "Ваша цена <b class=\"up\">на {p}% выше</b>."],
+    mkDown:   ["Sizning narxingiz <b class=\"down\">{p}% arzonroq</b>.", "Сизнинг нархингиз <b class=\"down\">{p}% арзонроқ</b>.",
+               "Ваша цена <b class=\"down\">на {p}% ниже</b>."],
+    mkEven:   ["Narxingiz bozor darajasida.", "Нархингиз бозор даражасида.", "Цена на уровне рынка."],
+    mkLeads:  ["Bu uyga <b>{n}</b> ta so'rov{o}.", "Бу уйга <b>{n}</b> та сўров{o}.", "Заявок на эту квартиру: <b>{n}</b>{o}."],
+    mkOffer:  [", o'rtacha taklif <b>{p}%</b>", ", ўртача таклиф <b>{p}%</b>", ", среднее предложение <b>{p}%</b>"],
+    reqN:     ["{n} so'rov", "{n} сўров", "{n} заявк."],
+    statusField: ["Holati", "Ҳолати", "Статус"],
+    titleEdit:["Yangi sarlavha (bo'sh qoldirsangiz o'zgarmaydi)", "Янги сарлавҳа (бўш қолдирсангиз ўзгармайди)",
+               "Новый заголовок (оставьте пустым, чтобы не менять)"],
+    listingLeads: ["Shu uy bo'yicha so'rovlar", "Шу уй бўйича сўровлар", "Заявки по этой квартире"],
+    noListingLeads: ["Hali so'rov yo'q", "Ҳали сўров йўқ", "Заявок пока нет"],
+    saveEdit: ["O'zgarishlarni saqlash", "Ўзгаришларни сақлаш", "Сохранить изменения"],
+    noEdit:   ["O'zgartiring va saqlang", "Ўзгартиринг ва сақланг", "Измените и сохраните"],
+    tapEdit:  ["E'lonni bosing: narx, maydon, qulayliklar va holatni o'zgartirasiz.",
+               "Эълонни босинг: нарх, майдон, қулайликлар ва ҳолатни ўзгартирасиз.",
+               "Нажмите на объявление, чтобы изменить цену, площадь, удобства и статус."],
+    browser:  ["Bu sahifa Telegram ichida ishlaydi. Bot oladigan ma'lumot:",
+               "Бу саҳифа Telegram ичида ишлайди. Бот оладиган маълумот:",
+               "Эта страница работает внутри Telegram. Бот получит:"],
+  };
+
+  // ---- Data from the bot (#es=<base64url JSON>), read wherever Telegram puts its own parameters.
+  function readData() {
+    const m = /(?:^|[#&?])es=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (!m) return {};
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
+      const value = JSON.parse(new TextDecoder().decode(bytes));
+      return value && typeof value === "object" ? value : {};
+    } catch (e) { return {}; }
+  }
+  const data = readData();
+  const home = ["client", "realtor", "admin"].includes(data.v) ? data.v : "client";
+  let view = home;
+
+  const state = { lang: LANGS.includes(data.lang) ? data.lang : "uz-latn",
+                  district: null, rooms: 2, budget: 500, extras: new Set(), alert: false, ctab: "search", shown: 15,
+                  edit: null, req: null,
+                  tab: "list", filter: "all", query: "", changes: new Map(),
+                  n: { district: null, rooms: 2, extras: new Set(), det: {}, about: "" } };
+  if (!data.lang) {
+    const code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "";
+    if (/^(ru|be|kk|uk)/i.test(code)) state.lang = "ru";
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const li = () => LANGS.indexOf(state.lang);
+  const t = (key, vals) => T[key][li()].replace(/\{(\w+)\}/g, (_, k) => (vals && k in vals ? vals[k] : ""));
+  const haptic = () => tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const button = (cls, text, onclick) => { const b = el("button", cls, text); b.type = "button"; b.onclick = onclick; return b; };
+  const pressed = (container, match) => { for (const e of container.children) e.setAttribute("aria-pressed", String(match(e))); };
+  const dname = (i) => (DISTRICTS[i] ? DISTRICTS[i][li()] : "—");
+  const fmt = (n) => Number(n || 0).toLocaleString("ru-RU");
+
+  // ---- Theme: auto (Telegram's or the device's), light or dark; remembered on this device.
+  const THEMES = ["auto", "light", "dark"];
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+  let theme = THEMES.includes(store.get("es-theme")) ? store.get("es-theme") : "auto";
+  const systemDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  const resolved = () => (theme !== "auto" ? theme
+    : inTelegram && tg.colorScheme ? tg.colorScheme : systemDark && systemDark.matches ? "dark" : "light");
+  function applyTheme() {
+    const mode = resolved();
+    document.documentElement.dataset.theme = mode;
+    const btn = $("theme");
+    const ICONS = {
+      auto: '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/>',
+      light: '<circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7 13 13M3 13l1.3-1.3M11.7 4.3 13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      dark: '<path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' };
+    btn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${ICONS[theme === "auto" ? "auto" : mode]}</svg>`;
+    btn.title = btn.ariaLabel = t(theme === "auto" ? "themeAuto" : mode === "dark" ? "themeDark" : "themeLight");
+    if (inTelegram) {
+      const css = getComputedStyle(document.documentElement);
+      const bg = css.getPropertyValue("--bg").trim();
+      try { tg.setBackgroundColor && tg.setBackgroundColor(bg); tg.setHeaderColor && tg.setHeaderColor(bg); } catch (e) { /* old clients */ }
+      if (tg.setBottomBarColor) { try { tg.setBottomBarColor(bg); } catch (e) { /* old clients */ } }
+    }
+    if (mainState) setMain(...mainState);
+  }
+  function cycleTheme() {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    store.set("es-theme", theme); haptic(); applyTheme();
+  }
+  let mainState = null;
+
+  function send(payload) {
+    const json = JSON.stringify(payload);
+    if (inTelegram) {
+      tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+      tg.sendData(json);  // delivered to the bot as web_app_data; Telegram closes the app
+    } else {
+      $("preview").hidden = false;
+      $("preview").textContent = `${t("browser")}\n${json}`;
+    }
+  }
+
+  // Bottom action button: Telegram's MainButton inside Telegram, a plain button in a browser.
+  let mainAction = null;
+  function setMain(text, active, action) {
+    mainState = [text, active, action];
+    mainAction = active ? action : null;
+    if (!text) {
+      if (inTelegram) tg.MainButton.hide(); else $("fallback").style.display = "none";
+      return;
+    }
+    if (inTelegram) {
+      const css = getComputedStyle(document.documentElement);
+      tg.MainButton.setParams({ text, is_active: active,
+        color: active ? css.getPropertyValue("--accent").trim() : css.getPropertyValue("--surface2").trim(),
+        text_color: active ? css.getPropertyValue("--accent-text").trim() : css.getPropertyValue("--hint").trim() });
+      tg.MainButton.show();
+    } else {
+      $("fallback").style.display = "block";
+      $("fallback-btn").textContent = text;
+      $("fallback-btn").disabled = !active;
+    }
+  }
+  const runMain = () => mainAction && mainAction();
+
+  // ---------------- Client ----------------
+  const budgetText = () => (state.lang === "ru" ? `${t("upTo")} $${state.budget}` : `$${state.budget} ${t("upTo")}`);
+
+  function renderClient() {
+    $("districts").replaceChildren(...DISTRICTS.map((names) => {
+      // Tapping the chosen district again clears it: then every district is shown.
+      const b = button("chip", names[li()], () => { state.district = state.district === names[0] ? null : names[0];
+        state.shown = 15; haptic(); updateClient(); });
+      b.dataset.key = names[0]; return b;
+    }));
+    $("rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
+      const b = button("", "", () => { state.rooms = n; state.shown = 15; haptic(); updateClient(); });
+      b.dataset.n = n; b.append(`${n}${n === 4 ? "+" : ""}`, el("small", "", t("roomWord")));
+      return b;
+    }));
+    $("presets").replaceChildren(...[300, 400, 500, 700, 1000].map((v) => {
+      const b = button("chip", `$${v}`, () => { state.budget = v; $("budget").value = v; haptic(); updateClient(); });
+      b.dataset.v = v; return b;
+    }));
+    $("extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
+      const b = button("chip", names[li()], () => {
+        state.extras.has(key) ? state.extras.delete(key) : state.extras.add(key); haptic(); updateClient(); });
+      b.dataset.key = key; return b;
+    }));
+    $("ctab-mine").replaceChildren(t("ctabMine"), ...(myRequests.length ? [el("span", "badge", String(myRequests.length))] : []));
+    for (const k of ["search", "mine"]) {
+      $(`ctab-${k}`).setAttribute("aria-selected", String(state.ctab === k));
+      $(`c-${k}`).hidden = state.ctab !== k;
+    }
+    $("c-results-box").hidden = !listings.length;
+    renderSaved();
+    renderMine();
+    updateClient();
+  }
+
+  // Free flats from the link, filtered as the client changes the form; cheapest first.
+  const amenBits = () => EXTRAS.reduce((bits, e, i) => (state.extras.has(e[0]) ? bits | (1 << i) : bits), 0);
+  function matching() {
+    const want = amenBits();
+    return listings.filter((r) => r[1] === 1 && (!state.district || (DISTRICTS[r[5]] && DISTRICTS[r[5]][0] === state.district))
+      && (r[3] === state.rooms || (state.rooms === 4 && r[3] >= 4)) && r[2] <= state.budget && (r[7] & want) === want)
+      .sort((a, b) => a[2] - b[2]);
+  }
+  const amenText = (bits) => EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => e[2 + li()]).join(", ");
+  const activeRequest = (id) => myRequests.find((q) => q[1] === id && ["new", "accepted", "called"].includes(q[2]));
+
+  // ---- Viewing request sheet: what the client offers to pay, when, for how long, and a note.
+  function openRequest(r) {
+    const q = activeRequest(r[0]);
+    state.req = { row: r, offer: (q && q[5]) || r[2], move_in: (q && q[6]) || "", term: (q && q[7]) || "", note: "", update: !!q };
+    haptic(); renderRequest(); $("sheet").hidden = false; document.body.style.overflow = "hidden"; syncBack();
+  }
+  function closeRequest() {
+    state.req = null; $("sheet").hidden = true; document.body.style.overflow = ""; syncBack(); updateClient();
+  }
+  function requestPayload() {
+    const q = state.req;
+    if (!q || !(q.offer >= 50 && q.offer <= 20000)) return null;
+    const p = { type: "view", listing: q.row[0], offer: q.offer };
+    if (q.move_in) p.move_in = q.move_in;
+    if (q.term) p.term = q.term;
+    if (q.note.trim()) p.note = q.note.trim().slice(0, 200);
+    return p;
+  }
+  function renderRequest() {
+    const q = state.req, r = q.row, rent = r[2];
+    const head = el("div", "head"), info = el("div");
+    info.append(el("h3", "", `${t("reqTitle")} · ${r[0]}`),
+                el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · ${t("listed")}: $${fmt(rent)}`));
+    head.append(info, button("x", "✕", closeRequest));
+    const amount = el("input", "field"); amount.type = "number"; amount.inputMode = "numeric"; amount.value = q.offer;
+    amount.min = 50; amount.max = 20000;
+    const note = el("div", "offer-note");
+    const explain = () => {
+      const pct = rent ? Math.round((q.offer - rent) * 100 / rent) : 0;
+      note.innerHTML = pct === 0 ? t("offerSame") : t(pct < 0 ? "offerDown" : "offerUp", { pct: `${Math.abs(pct)}%` });
+    };
+    const step = (d) => button("", d > 0 ? "+" : "−", () => { q.offer = Math.max(50, (q.offer || rent) + d); amount.value = q.offer; haptic(); explain(); updateRequestMain(); });
+    amount.oninput = () => { q.offer = parseInt(amount.value, 10) || 0; explain(); updateRequestMain(); };
+    const offer = el("div", "offer"); offer.append(step(-10), amount, step(10));
+    const presets = el("div", "presets");
+    for (const [label, value] of [[`${t("listed")} $${rent}`, rent], [`−5% · $${Math.round(rent * .95)}`, Math.round(rent * .95)],
+                                  [`−10% · $${Math.round(rent * .9)}`, Math.round(rent * .9)]]) {
+      const b = button("chip", label, () => { q.offer = value; haptic(); renderRequest(); });
+      b.setAttribute("aria-pressed", String(q.offer === value)); presets.append(b);
+    }
+    const choice = (keys, prefix, field) => {
+      const box = el("div", "tags");
+      for (const k of keys) {
+        const b = button("chip", t(prefix + k), () => { q[field] = q[field] === k ? "" : k; haptic(); renderRequest(); });
+        b.setAttribute("aria-pressed", String(q[field] === k)); box.append(b);
+      }
+      return box;
+    };
+    const text = el("textarea", "field"); text.maxLength = 200; text.placeholder = t("notePh"); text.value = q.note; text.rows = 3;
+    text.oninput = () => { q.note = text.value; };
+    $("sheet-body").replaceChildren(el("div", "grab"), head, el("div", "q", t("howMuch")), offer, note, presets,
+      el("div", "q", t("whenMove")), choice(["asap", "month", "next_month", "flexible"], "mi_", "move_in"),
+      el("div", "q", t("howLong")), choice(["3", "6", "12", "long"], "tm_", "term"),
+      el("div", "q", t("noteQ")), text, el("p", "note", t("reqHint")));
+    explain();
+    updateRequestMain();
+  }
+  function updateRequestMain() {
+    const p = requestPayload();
+    setMain(t(state.req.update ? "updateReq" : "sendReq"), !!p, () => send(requestPayload()));
+  }
+
+  function flatCard(r) {
+    const [id, , rent, rooms, area, d, , bits] = r;
+    const card = el("div", "flat");
+    const top = el("div", "top"), price = el("div", "price", `$${fmt(rent)}`);
+    price.append(el("small", "", t("perMonth")));
+    top.append(price, el("span", "ref", id));
+    card.append(top, el("div", "meta", `${dname(d)} · ${rooms} ${t("roomWord")} · ${area} m²`));
+    if (bits) card.append(el("div", "amen", amenText(bits)));
+    const done = activeRequest(id);
+    if (done) card.append(el("div", "amen", t("requested")));
+    card.append(button(done ? "btn ghost" : "btn ok", t(done ? "changeOffer" : "iWant"), () => openRequest(r)));
+    return card;
+  }
+
+  function renderResults() {
+    const found = matching();
+    $("c-count").textContent = String(found.length);
+    const shown = found.slice(0, state.shown);
+    const nodes = shown.map(flatCard);
+    if (found.length > shown.length) {
+      nodes.push(button("btn ghost more-btn", t("showMore", { n: found.length - shown.length }),
+                        () => { state.shown += 15; haptic(); renderResults(); }));
+    }
+    $("c-results").replaceChildren(...(nodes.length ? nodes : [el("div", "empty", t("noMatches"))]));
+  }
+
+  // [id, listing, status, realtorName, minutesAgo]
+  const myRequests = Array.isArray(data.requests) ? data.requests : [];
+  function renderMine() {
+    $("c-requests").replaceChildren(...(myRequests.length ? myRequests.map(([id, listing, status, realtor, minutes]) => {
+      const card = el("div", "card req");
+      const row = listings.find((r) => r[0] === listing);
+      const who = el("div", "who");
+      who.append(el("span", "", listing || t("general")), el("span", "status " + status, t("st_" + status)));
+      card.append(who);
+      if (row) card.append(el("div", "meta", `${dname(row[5])} · ${row[3]} ${t("roomWord")} · ${row[4]} m² · $${fmt(row[2])}`));
+      const line = status === "new" ? t(realtor ? "cst_new" : "cst_open") : t("cst_" + status, { name: realtor });
+      card.append(el("div", "meta", `${line} · ${ago(minutes)}`));
+      const [, , , , , offer, moveIn, term] = myRequests.find((q) => q[0] === id) || [];
+      const bits = [offer ? `${t("yourOffer")}: $${fmt(offer)}` : "", moveIn ? t("mi_" + moveIn) : "", term ? t("tm_" + term) : ""].filter(Boolean);
+      if (bits.length) { const d = el("div", "deal-line"); d.append(...bits.map((b, i) => el("span", i === 0 && offer ? "money" : "", b))); card.append(d); }
+      return card;
+    }) : [el("div", "empty", t("noMyRequests"))]));
+  }
+
+  function updateClient() {
+    pressed($("districts"), (b) => b.dataset.key === state.district);
+    pressed($("rooms"), (b) => Number(b.dataset.n) === state.rooms);
+    pressed($("presets"), (b) => Number(b.dataset.v) === state.budget);
+    pressed($("extras"), (b) => state.extras.has(b.dataset.key));
+    $("budget-out").textContent = budgetText();
+    const d = DISTRICTS.find((n) => n[0] === state.district);
+    const extras = EXTRAS.filter((e) => state.extras.has(e[0])).map((e) => e[2 + li()].toLowerCase());
+    const parts = [d ? d[li()] : t("pick"), `${state.rooms}${state.rooms === 4 ? "+" : ""} ${t("roomWord")}`, budgetText(), ...extras];
+    $("summary").replaceChildren(...parts.flatMap((p, i) => [el(i === 0 && !d ? "span" : "b", "", p), i < parts.length - 1 ? " · " : ""]));
+    $("alert-toggle").setAttribute("aria-checked", String(state.alert));
+    const search = { type: "search", lang: state.lang, district: state.district,
+                     rooms: state.rooms, budget: state.budget, amenities: [...state.extras] };
+    if (state.alert) search.alert = true;
+    if (listings.length) renderResults();
+    if (state.req) { updateRequestMain(); return; }
+    if (state.ctab !== "search") { setMain(null); return; }
+    setMain(d ? t(state.alert ? "searchSave" : "search") : t("pick"), !!d, () => send(search));
+  }
+
+  function renderSaved() {
+    const saved = Array.isArray(data.alerts) && home === "client" ? data.alerts : [];
+    if (!saved.length) { $("saved-rows").replaceChildren(el("div", "empty", t("noSaved"))); return; }
+    $("saved-rows").replaceChildren(...saved.map(([id, district, rooms, budget, amenities]) => {
+      const row = el("div", "row"), main = el("div", "main");
+      const d = DISTRICTS.find((n) => n[0] === district);
+      const extras = EXTRAS.filter((e) => (amenities || []).includes(e[0])).map((e) => e[2 + li()].toLowerCase()).join(", ");
+      main.append(el("div", "meta", [d ? d[li()] : district, `${rooms}${rooms >= 4 ? "+" : ""} ${t("roomWord")}`,
+        state.lang === "ru" ? `${t("upTo")} $${budget}` : `$${budget} ${t("upTo")}`, extras].filter(Boolean).join(" · ")));
+      row.append(main, button("mini", t("del"), () => send({ type: "alert_del", id })));
+      return row;
+    }));
+  }
+
+  // ---------------- Realtor ----------------
+  // Rows: [id, free, rent, rooms, area, districtIndex, owner, amenityBits]
+  // owner: 1 the viewer's own, 2 another realtor's, 0 shared stock; bits follow EXTRAS.
+  // "&lz=" is the packed form (pack_rows in estate/accounts.py): per row an id token (one base-36
+  // gap from the previous id, or "-digits.") then rent(3) rooms(1) area(2) district(1) free*3+owner(1) bits(2).
+  // "&ls=070.1.320.2.50.0.1.5_071..." is the older form, still read for buttons sent before.
+  function unpackRows(p) {
+    const rows = []; let prev = null, i = 0;
+    while (i < p.length) {
+      let digits;
+      if (p[i] === "-") {
+        const end = p.indexOf(".", i); if (end < 0) break;
+        digits = p.slice(i + 1, end); i = end + 1;
+        const n = parseInt(digits, 10);
+        prev = digits === String(n).padStart(3, "0") ? n : null;
+      } else {
+        if (prev === null) break;
+        prev += parseInt(p[i], 36); digits = String(prev).padStart(3, "0"); i += 1;
+      }
+      const f = p.slice(i, i + 10); i += 10;
+      if (f.length < 10) break;
+      const num = (a, b) => parseInt(f.slice(a, b), 36), flag = num(7, 8), district = num(6, 7);
+      rows.push([`L-${digits}`, Math.floor(flag / 3), num(0, 3), num(3, 4), num(4, 6), district === 35 ? 99 : district, flag % 3, num(8, 10)]);
+    }
+    return rows;
+  }
+  const packed = (/(?:^|[#&?])lz=([0-9a-z.-]+)/.exec(location.hash) || [])[1];
+  const listings = packed ? unpackRows(packed)
+    : ((((/(?:^|[#&?])ls=([0-9._]+)/.exec(location.hash) || [])[1]) || "").split("_").filter(Boolean)
+    .map((r) => r.split(".")).filter((r) => r.length >= 6 && r.length <= 8)
+    .map(([id, ...rest]) => { const row = [`L-${id}`, ...rest.map(Number)]; while (row.length < 8) row.push(0); return row; }));
+  const canChange = (row) => row[6] !== 2 || !!data.can_all;
+  const leads = Array.isArray(data.leads) ? data.leads : [];
+  const leadsPer = new Map();
+  for (const l of leads) if (l[1] && ["new", "accepted", "called"].includes(l[4])) leadsPer.set(l[1], (leadsPer.get(l[1]) || 0) + 1);
+  const isFree = (row) => (state.changes.has(row[0]) ? state.changes.get(row[0]) === "available" : row[1] === 1);
+
+  function tiles(container, items) {
+    container.replaceChildren(...items.map(([value, label, icon, tone]) => {
+      const d = el("div", "tile" + (tone ? " " + tone : ""));
+      d.append(el("i", "", icon || "•"), el("b", "", value), el("span", "", label)); return d; }));
+  }
+
+  function renderRealtor() {
+    const { free, total } = counts();
+    const lc = data.lead_counts || {};
+    const fresh = leads.filter((l) => l[4] === "new").length;
+    tiles($("r-tiles"), [[fmt(free), t("free"), "🏠"], [fmt(total - free), t("taken"), "🔑", "danger"],
+                         [fmt(data.mine), t("mineTile"), "⭐", "warn"], [fmt(fresh), t("newLeads"), "🔥", "danger"],
+                         [fmt((lc.accepted || 0) + (lc.called || 0)), t("activeLeads"), "📞"], [fmt(lc.deal), t("deals"), "🤝"]]);
+    $("tab-leads").replaceChildren(t("tabLeads"), ...(fresh ? [el("span", "badge", String(fresh))] : []));
+    for (const k of ["list", "leads", "new"]) {
+      $(`tab-${k}`).setAttribute("aria-selected", String(state.tab === k));
+      $(`r-${k}`).hidden = state.tab !== k || (k === "list" && !!state.edit);
+    }
+    $("r-edit").hidden = !(state.tab === "list" && state.edit);
+    if (state.tab === "list" && state.edit) renderEdit();
+    $("r-search").placeholder = t("searchPh");
+    const filters = [["all", t("all")], ...(data.mine ? [["mine", t("mine")]] : []), ["free", t("free")], ["taken", t("taken")]];
+    $("r-filters").replaceChildren(...filters.map(([k, label]) => {
+      const b = button("chip", label, () => { state.filter = k; haptic(); renderRealtor(); }); b.dataset.k = k; return b; }));
+    pressed($("r-filters"), (b) => b.dataset.k === state.filter);
+    const notes = [t("tapEdit"), data.more ? t("more", { n: data.more }) : "",
+                   listings.some((r) => !canChange(r)) ? t("lockedNote") : ""].filter(Boolean);
+    $("r-more").hidden = !notes.length;
+    $("r-more").textContent = notes.join(" ");
+    renderLeads();
+
+    $("n-districts").replaceChildren(...DISTRICTS.map((names) => {
+      const b = button("chip", names[li()], () => { state.n.district = names[0]; haptic(); renderRealtor(); });
+      b.dataset.key = names[0]; return b; }));
+    pressed($("n-districts"), (b) => b.dataset.key === state.n.district);
+    $("n-rooms").replaceChildren(...[1, 2, 3, 4].map((n) => {
+      const b = button("", "", () => { state.n.rooms = n; haptic(); renderRealtor(); });
+      b.dataset.n = n; b.append(String(n), el("small", "", t("roomWord"))); return b; }));
+    pressed($("n-rooms"), (b) => Number(b.dataset.n) === state.n.rooms);
+    $("n-extras").replaceChildren(...EXTRAS.map(([key, icon, ...names]) => {
+      const b = button("chip", names[li()], () => {
+        state.n.extras.has(key) ? state.n.extras.delete(key) : state.n.extras.add(key); haptic(); renderRealtor(); });
+      b.dataset.key = key; return b; }));
+    pressed($("n-extras"), (b) => state.n.extras.has(b.dataset.key));
+    if (!$("n-details").contains(document.activeElement)) $("n-details").replaceChildren(detailsBlock(state.n, renderRealtor));
+    renderRows();
+    updateRealtorMain();
+  }
+
+  function renderRows() {
+    const q = state.query.trim().toLowerCase();
+    const rows = listings.filter((r) => (state.filter === "all" || (state.filter === "mine" ? r[6] === 1 : (state.filter === "free") === isFree(r)))
+      && (!q || r[0].toLowerCase().includes(q) || DISTRICTS[r[5]] && DISTRICTS[r[5]].some((n) => n.toLowerCase().includes(q))));
+    const shown = rows.slice(-200).reverse();  // newest first
+    $("r-rows").replaceChildren(...(shown.length ? shown.map((r) => {
+      const row = el("div", "row" + (state.changes.has(r[0]) ? " changed" : ""));
+      const main = el("div", "main");
+      const meta = el("div", "meta", `${dname(r[5])} · ${r[3]} ${t("roomWord")} · ${r[4]} m² · $${fmt(r[2])}`);
+      const asked = leadsPer.get(r[0]);
+      if (asked) { meta.append(" · "); meta.append(el("span", "req-n", t("reqN", { n: asked }))); }
+      main.append(el("div", "id", r[6] === 1 ? `${r[0]} ★` : r[0]), meta);
+      const free = isFree(r);
+      if (canChange(r)) {
+        row.classList.add("tap");
+        main.onclick = () => openEdit(r);
+      }
+      if (!canChange(r)) {
+        const lock = el("span", "switch locked", free ? t("free") : t("taken"));
+        lock.title = t("locked"); row.append(main, lock); return row;
+      }
+      const toggle = button("switch " + (free ? "free" : "taken"), free ? t("free") : t("taken"), () => {
+        const next = isFree(r) ? "taken" : "available";
+        if ((next === "available") === (r[1] === 1)) state.changes.delete(r[0]); else state.changes.set(r[0], next);
+        haptic(); renderRows(); updateRealtorMain(); renderTilesOnly();
+      });
+      toggle.setAttribute("aria-label", `${r[0]}: ${free ? t("free") : t("taken")}`);
+      row.append(main, toggle);
+      return row;
+    }) : [el("div", "empty", t("nothingFound"))]));
+  }
+
+  // ---- Listing details: floor, building, terms and a description (estate/details.py)
+  const DET_CODES = { building: ["new", "old"], repair: ["euro", "good", "basic"], utilities: ["included", "extra"],
+                      min_term: ["1", "3", "6", "12"], tenants: ["family", "students", "any"], pets: ["yes", "no"] };
+  const detById = new Map();
+  for (let i = 0; typeof data.det === "string" && i + 16 <= data.det.length; i += 16) {
+    const c = data.det.slice(i, i + 16), d = {}, n = (a, b) => parseInt(c.slice(a, b), 10);
+    if (n(4, 6)) d.floor = n(4, 6);
+    if (n(6, 8)) d.floors = n(6, 8);
+    [["building", 8], ["repair", 9], ["utilities", 11], ["min_term", 12], ["tenants", 13], ["pets", 14]].forEach(([k, at]) => {
+      const v = n(at, at + 1); if (v) d[k] = DET_CODES[k][v - 1]; });
+    if (n(10, 11)) d.deposit = n(10, 11) - 1;
+    d.hasAbout = c[15] === "1";
+    detById.set(`L-${String(n(0, 4)).padStart(3, "0")}`, d);
+  }
+  // The form for both the new-listing tab and the editor; `rerender` redraws after a tap.
+  function detailsBlock(o, rerender) {
+    const wrap = el("div");
+    const q = (label, ...children) => { const d = el("div", "dq"); d.append(el("label", "lab", label), ...children); return d; };
+    const num = (key, label) => {
+      const box = el("div"), input = el("input", "field");
+      input.type = "number"; input.inputMode = "numeric"; input.min = 1; input.max = 60; input.value = o.det[key] || "";
+      input.oninput = () => { const v = parseInt(input.value, 10); if (v >= 1 && v <= 60) o.det[key] = v; else delete o.det[key]; updateRealtorMain(); };
+      box.append(el("label", "lab", label), input); return box;
+    };
+    const floors = el("div", "two"); floors.append(num("floor", t("floorL")), num("floors", t("floorsL")));
+    const pick = (key, options) => {
+      const box = el("div", "tags");
+      for (const [value, label] of options) {
+        const b = button("chip", label, () => { o.det[key] === value ? delete o.det[key] : (o.det[key] = value); haptic(); rerender(); });
+        b.setAttribute("aria-pressed", String(o.det[key] === value)); box.append(b);
+      }
+      return box;
+    };
+    const about = el("textarea", "field"); about.rows = 3; about.maxLength = 300; about.value = o.about;
+    about.placeholder = o.det.hasAbout ? t("aboutHas") : t("aboutPh");
+    about.oninput = () => { o.about = about.value; updateRealtorMain(); };
+    wrap.append(el("p", "sub-hint", t("detNote")), floors,
+      q(t("buildingL"), pick("building", [["new", t("b_new")], ["old", t("b_old")]])),
+      q(t("repairL"), pick("repair", [["euro", t("r_euro")], ["good", t("r_good")], ["basic", t("r_basic")]])),
+      q(t("depositL"), pick("deposit", [[0, t("dep_0")], [1, t("dep_n", { n: 1 })], [2, t("dep_n", { n: 2 })], [3, t("dep_n", { n: 3 })]])),
+      q(t("utilL"), pick("utilities", [["included", t("u_included")], ["extra", t("u_extra")]])),
+      q(t("termL"), pick("min_term", ["1", "3", "6", "12"].map((k) => [k, t("mt_" + k)]))),
+      q(t("tenantsL"), pick("tenants", [["family", t("tn_family")], ["students", t("tn_students")], ["any", t("tn_any")]])),
+      q(t("petsL"), pick("pets", [["yes", t("p_yes")], ["no", t("p_no")]])),
+      q(t("aboutL"), about));
+    wrap.firstChild.style.margin = "0 0 12px";
+    return wrap;
+  }
+  // Only what changed goes to the bot (null clears a value), so unknown details are never wiped.
+  function detailsDiff(now, before) {
+    const out = {};
+    for (const k of ["floor", "floors", "building", "repair", "deposit", "utilities", "min_term", "tenants", "pets"]) {
+      if (now[k] !== before[k]) out[k] = now[k] === undefined ? null : now[k];
+    }
+    return out;
+  }
+  const detailsOk = (d) => !(d.floor && d.floors && d.floor > d.floors);
+
+  // How this flat compares with free flats of the same district and size, and what clients offered.
+  function marketBox(e) {
+    const box = el("div", "market");
+    const di = DISTRICTS.findIndex((n) => n[0] === e.district);
+    const same = listings.filter((r) => r[0] !== e.id && r[1] === 1 && r[5] === di && r[3] === e.rooms).map((r) => r[2]).sort((a, b) => a - b);
+    const lines = [];
+    if (di >= 0) {
+      if (same.length) {
+        const m = same[Math.floor(same.length / 2)], pct = Math.round((e.rent - m) * 100 / m);
+        lines.push(t("mkSame", { d: dname(di), r: e.rooms, n: same.length, m: fmt(m) }) + " " +
+                   (Math.abs(pct) < 3 ? t("mkEven") : t(pct > 0 ? "mkUp" : "mkDown", { p: Math.abs(pct) })));
+      } else lines.push(t("mkNone", { d: dname(di), r: e.rooms }));
+    }
+    const mine = leads.filter((l) => l[1] === e.id);
+    if (mine.length) {
+      const row = listings.find((r) => r[0] === e.id);
+      const pcts = mine.filter((l) => l[8] && !l[9] && row && row[2]).map((l) => (l[8] - row[2]) * 100 / row[2]);
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null;
+      lines.push(t("mkLeads", { n: mine.length, o: avg === null ? "" : t("mkOffer", { p: `${avg > 0 ? "+" : ""}${avg}` }) }));
+    }
+    box.innerHTML = lines.map((x) => `<div>${x}</div>`).join("");
+    return lines.length ? box : null;
+  }
+
+  // ---- Editing one listing
+  function openEdit(r) {
+    const [id, free, rent, rooms, area, d, owner, bits] = r;
+    const extras = new Set(EXTRAS.filter((e, i) => bits & (1 << i)).map((e) => e[0]));
+    const base = { id, owner, district: DISTRICTS[d] ? DISTRICTS[d][0] : null, rooms, area, rent,
+                   status: free === 1 ? "available" : "taken", extras };
+    const det = { ...(detById.get(id) || {}) };
+    state.edit = { ...base, extras: new Set(extras), title: "", base, det, detBase: { ...det }, about: "" };
+    haptic(); window.scrollTo(0, 0); renderRealtor(); syncBack();
+  }
+  function closeEdit() { state.edit = null; haptic(); renderRealtor(); syncBack(); }
+  // Telegram's back arrow: closes the listing editor, or takes an admin back to their panel.
+  function syncBack() {
+    if (!inTelegram || !tg.BackButton) return;
+    const show = !!state.req || (view === "realtor" && !!state.edit) || (home === "admin" && view !== "admin");
+    show ? tg.BackButton.show() : tg.BackButton.hide();
+  }
+  function editPayload() {
+    const e = state.edit, b = e.base;
+    const same = e.district === b.district && e.rooms === b.rooms && e.area === b.area && e.rent === b.rent
+      && e.status === b.status && !e.title.trim() && e.extras.size === b.extras.size && [...e.extras].every((x) => b.extras.has(x));
+    const diff = detailsDiff(e.det, e.detBase);
+    if (e.about.trim()) diff.about = e.about.trim();
+    const ok = e.district && e.area >= 10 && e.area <= 1000 && e.rent >= 50 && e.rent <= 20000 && detailsOk(e.det);
+    return (same && !Object.keys(diff).length) || !ok ? null : { type: "edit", id: e.id, district: e.district, rooms: e.rooms,
+      area: e.area, rent: e.rent, status: e.status, amenities: [...e.extras], title: e.title.trim(), ...diff };
+  }
+  function renderEdit() {
+    const e = state.edit;
+    const box = $("r-edit");
+    const back = el("div", "backline");
+    back.append(button("", t("backList"), closeEdit), el("b", "", e.owner === 1 ? `${e.id} ★` : e.id));
+    const status = el("div", "seg two-way");
+    for (const [k, label] of [["available", t("free")], ["taken", t("taken")]]) {
+      const b = button(k === "taken" ? "taken" : "", label, () => { e.status = k; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.status === k)); status.append(b);
+    }
+    const districts = el("div", "grid");
+    for (const names of DISTRICTS) {
+      const b = button("chip", names[li()], () => { e.district = names[0]; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.district === names[0])); districts.append(b);
+    }
+    const rooms = el("div", "seg six");
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const b = button("", String(n), () => { e.rooms = n; haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.rooms === n)); rooms.append(b);
+    }
+    const number = (label, key, min, max) => {
+      const wrap = el("div"), input = el("input", "field");
+      input.type = "number"; input.inputMode = "numeric"; input.min = min; input.max = max; input.value = e[key];
+      input.oninput = () => { e[key] = parseInt(input.value, 10) || 0; updateRealtorMain(); };
+      wrap.append(el("label", "lab", label), input); return wrap;
+    };
+    const sizes = el("div", "two");
+    sizes.append(number(t("rent"), "rent", 50, 20000), number(t("area"), "area", 10, 1000));
+    const extras = el("div", "tags");
+    for (const [key, icon, ...names] of EXTRAS) {
+      const b = button("chip", names[li()], () => { e.extras.has(key) ? e.extras.delete(key) : e.extras.add(key); haptic(); renderEdit(); });
+      b.setAttribute("aria-pressed", String(e.extras.has(key))); extras.append(b);
+    }
+    const title = el("input", "field"); title.type = "text"; title.maxLength = 120; title.placeholder = t("titleEdit"); title.value = e.title;
+    title.oninput = () => { e.title = title.value; updateRealtorMain(); };
+    const block = (head, ...children) => { const d = el("div"); d.style.marginTop = "16px"; d.append(el("label", "lab", head), ...children); return d; };
+    const own = leads.filter((l) => l[1] === e.id);
+    const leadBox = el("div");
+    leadBox.append(...(own.length ? own.map((l) => leadCard(l, !data.can_all)) : [el("div", "empty", t("noListingLeads"))]));
+    const first = el("div"); first.append(el("label", "lab", t("statusField")), status);
+    const market = marketBox(e);
+    const det = el("div"); det.style.marginTop = "22px";
+    det.append(el("h2", "", t("detTitle")), detailsBlock(e, renderEdit));
+    box.replaceChildren(...[back, first, market, sizes, block(t("rooms"), rooms), block(t("district"), districts),
+                        block(t("amenities"), extras), block(t("titleField"), title), det, block(t("listingLeads"), leadBox)].filter(Boolean));
+    sizes.style.marginTop = "16px";
+    updateRealtorMain();
+  }
+
+  // Totals come from the bot (the link may carry only the newest listings); unsaved switches adjust them.
+  function counts() {
+    const total = Number.isFinite(data.listings_total) ? data.listings_total : listings.length;
+    let free = Number.isFinite(data.listings_free) ? data.listings_free : listings.filter((r) => r[1] === 1).length;
+    for (const [id, next] of state.changes) {
+      const row = listings.find((r) => r[0] === id);
+      if (row) free += (next === "available" ? 1 : 0) - row[1];
+    }
+    return { free, total };
+  }
+
+  function renderTilesOnly() {
+    const { free, total } = counts();
+    const first = $("r-tiles").children;
+    if (first.length) { first[0].querySelector("b").textContent = fmt(free); first[1].querySelector("b").textContent = fmt(total - free); }
+  }
+
+  function newListing() {
+    const area = parseInt($("n-area").value, 10), rent = parseInt($("n-rent").value, 10);
+    const ok = state.n.district && area >= 10 && area <= 1000 && rent >= 50 && rent <= 20000 && detailsOk(state.n.det);
+    const det = detailsDiff(state.n.det, {});
+    for (const k of Object.keys(det)) if (det[k] === null) delete det[k];
+    if (state.n.about.trim()) det.about = state.n.about.trim();
+    return ok ? { type: "listing", district: state.n.district, rooms: state.n.rooms, area, rent,
+                  title: $("n-title").value.trim(), amenities: [...state.n.extras], ...det } : null;
+  }
+
+  const ago = (m) => (m < 60 ? t("ago", { n: m }) : m < 1440 ? t("agoH", { n: Math.floor(m / 60) }) : t("agoD", { n: Math.floor(m / 1440) }));
+
+  // [id, listing, client, phone, status, open, minutesAgo, realtorName (admin only)]
+  function leadCard(l, withActions) {
+    const [id, listing, client, phone, status, open, minutes, realtor] = l;
+    const card = el("div", "card");
+    const top = el("div", "top");
+    top.append(el("div", "who", `#${id} · ${listing || t("general")}`), el("span", "status " + status, t("st_" + status)));
+    const meta = el("div", "meta");
+    const tel = el("a", "", phone || t("hidden")); if (phone) tel.href = `tel:${phone}`;
+    meta.append(`${client} · `, tel, ` · ${ago(minutes)}${open ? " · " + t("openLead") : ""}`);
+    card.append(top, meta);
+    if (realtor) card.append(el("div", "meta", t("realtorOf", { name: realtor })));
+    const [, , , , , , , , offer, isBudget, moveIn, term, note] = l;
+    const deal = [];
+    if (offer) {
+      const row = listings.find((r) => r[0] === listing);
+      const pct = row && row[2] && !isBudget ? Math.round((offer - row[2]) * 100 / row[2]) : 0;
+      deal.push(["money", isBudget ? t("budgetUpTo", { n: fmt(offer) })
+                                   : `$${fmt(offer)}${t("perMonth")}${pct ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`]);
+    }
+    if (moveIn) deal.push(["", t("mi_" + moveIn)]);
+    if (term) deal.push(["", t("tm_" + term)]);
+    if (deal.length) { const d = el("div", "deal-line"); d.append(...deal.map(([c, x]) => el("span", c, x))); card.append(d); }
+    if (note) card.append(el("div", "deal-note", `«${note}»`));
+    const acts = !withActions ? [] : status === "new" ? ["accept"] : status === "accepted" ? ["called", "deal", "lost"]
+      : status === "called" ? ["deal", "lost"] : [];
+    if (acts.length) {
+      const row = el("div", "actions");
+      row.append(...acts.map((a) => button(a === "accept" || a === "deal" ? "btn ok" : a === "lost" ? "btn no" : "btn ghost",
+        t("a_" + a), () => send({ type: "lead", id, action: a }))));
+      card.append(row);
+    }
+    return card;
+  }
+
+  function renderLeads() {
+    const readOnly = !!data.can_all;  // admins watch leads; realtors work them
+    $("r-lead-cards").replaceChildren(...(leads.length ? leads.map((l) => leadCard(l, !readOnly)) : [el("div", "empty", t("noLeads"))]));
+  }
+
+  function updateRealtorMain() {
+    if (state.tab === "leads") { setMain(null); return; }
+    if (state.tab === "list" && state.edit) {
+      const payload = editPayload();
+      setMain(payload ? t("saveEdit") : t("noEdit"), !!payload, () => send(editPayload()));
+      return;
+    }
+    if (state.tab === "list") {
+      const n = state.changes.size;
+      setMain(n ? t("save", { n }) : t("noChanges"), n > 0,
+              () => send({ type: "status", changes: [...state.changes.entries()] }));
+    } else {
+      const payload = newListing();
+      setMain(payload ? t("addListing") : t("fillForm"), !!payload, () => send(newListing()));
+    }
+  }
+
+  // ---------------- Admin ----------------
+  // A realtor's results under their name: listings, work in progress, deals and how fast they accept.
+  function perfLine(m) {
+    const [owned, free, active, deals, lost, reply] = m;
+    const line = el("div", "perf");
+    const part = (value, label, cls) => { const sp = el("span", cls || ""); sp.append(el("b", "", value), ` ${label}`); return sp; };
+    line.append(part(fmt(owned), t("pfListings")), part(fmt(free), t("pfFree")), part(fmt(active), t("pfActive")),
+                part(fmt(deals), t("pfDeals")), part(fmt(lost), t("pfLost")));
+    if (reply >= 0) line.append(part(t("minShort", { n: reply }), t("pfReply"), reply > 30 ? "slow" : ""));
+    return line;
+  }
+
+  function renderInsights(c) {
+    const lc = data.lead_counts || {}, s = data.stats || {};
+    const [stale] = Array.isArray(data.attention) ? data.attention : [0];
+    // Shared (unowned) stock is normal, so it is not listed as a problem here.
+    const attn = [[stale, t("attnStale", { m: 30 })], [c.pending || 0, t("attnPending"), "ok"]]
+      .filter(([n]) => n > 0);
+    $("a-attn-box").hidden = !attn.length;
+    $("a-attn").replaceChildren(...attn.map(([n, text, cls]) => { const d = el("div"); d.append(el("b", cls || "", fmt(n)), el("span", "", text)); return d; }));
+
+    const stages = ["new", "accepted", "called", "deal", "lost"];
+    const counts = stages.map((k) => lc[k] || 0), total = counts.reduce((a, b) => a + b, 0);
+    $("a-funnel").replaceChildren(...stages.map((k, i) => {
+      const row = el("div", "fl " + k), bar = el("div", "bar"), fill = el("i");
+      fill.style.width = total ? `${Math.max(2, counts[i] * 100 / Math.max(...counts))}%` : "0";
+      bar.append(fill); row.append(el("span", "", t("fn_" + k)), bar, el("b", "", fmt(counts[i]))); return row;
+    }));
+    const team = Array.isArray(data.team) ? data.team : [];
+    const replies = team.map((m) => m[5]).filter((m) => m >= 0);
+    const [offerPct, offerCount] = Array.isArray(data.offers) ? data.offers : [0, 0];
+    const kpi = (value, label) => { const d = el("div"); d.append(el("b", "", value), label); return d; };
+    $("a-kpis").replaceChildren(
+      kpi(total ? `${Math.round((lc.deal || 0) * 100 / total)}%` : "—", t("conv")),
+      kpi(replies.length ? t("minShort", { n: Math.round(replies.reduce((a, b) => a + b, 0) / replies.length) }) : "—", t("avgAccept")),
+      kpi(offerCount ? `${offerPct > 0 ? "+" : ""}${offerPct}%` : "—", t("avgOffer")),
+      kpi(s.avg_min ? t("minShort", { n: s.avg_min }) : "—", t("chatLen")));
+
+    const week = Array.isArray(s.week) ? s.week : [];
+    const top = Math.max(1, ...week.map((d) => d[0]));
+    $("a-week").replaceChildren(...week.map(([chats, , reqs], i) => {
+      const day = el("div", "day" + (i === week.length - 1 ? " today" : "")), col = el("div", "col");
+      const a = el("i"), b = el("i", "req");
+      a.style.height = `${(chats - Math.min(reqs, chats)) * 100 / top}%`; b.style.height = `${Math.min(reqs, chats) * 100 / top}%`;
+      col.append(a, b);
+      const date = new Date(Date.now() - (week.length - 1 - i) * 86400000);
+      day.append(el("span", "n", chats ? fmt(chats) : ""), col, el("span", "d", t("weekdays").split(" ")[date.getDay()]));
+      return day;
+    }));
+
+    const rows = Array.isArray(data.districts) ? data.districts : [];
+    const maxDemand = Math.max(1, ...rows.map((r) => r[3]));
+    const head = el("tr");
+    head.append(...["", t("thFree"), t("thTaken"), t("thMedian"), t("thDemand")].map((x) => el("th", "", x)));
+    $("a-districts").replaceChildren(head, ...rows.map(([free, taken, median, demand], i) => {
+      const tr = el("tr"), dem = el("td", "dem");
+      dem.append(String(demand));
+      const bar = el("span", "dbar"); bar.style.width = `${Math.round(demand * 28 / maxDemand)}px`; dem.append(bar);
+      tr.append(el("td", "", dname(i)), el("td", "", fmt(free)), el("td", "", fmt(taken)), el("td", "", median ? `$${fmt(median)}` : "—"), dem);
+      return tr;
+    }));
+  }
+
+  function personCard(p, actions, perf) {
+    const [id, name, phone, agency] = p;
+    const card = el("div", "card");
+    const meta = el("div", "meta");
+    const tel = el("a", "", phone || "—"); if (phone) tel.href = `tel:${phone}`;
+    meta.append(tel, ` · ${t("agency")}: ${agency || "—"} · ID ${id}`);
+    const who = el("div", "who", name || "—");
+    if (String(id).startsWith("demo-")) { who.append(" "); who.append(el("span", "tagline", t("sample"))); }
+    card.append(who, meta);
+    if (perf) card.append(perfLine(perf));
+    const row = el("div", "actions"); row.append(...actions); card.append(row);
+    return card;
+  }
+
+  function renderAdmin() {
+    const c = data.counts || {}, s = data.stats || {};
+    const pending = Array.isArray(data.pending) ? data.pending : [];
+    const realtors = Array.isArray(data.realtors) ? data.realtors : [];
+    tiles($("a-tiles"), [[fmt(c.client), t("users"), "👥"], [fmt(c.realtor), t("realtors"), "💼"],
+                         [fmt(c.pending), t("requests"), "📝", "warn"],
+                         [`${fmt(data.listings_free)}/${fmt(data.listings_total)}`, t("listings"), "🏠"], [fmt(s.today), t("today"), "📈"],
+                         [fmt(leads.filter((l) => l[4] === "new").length), t("newLeads"), "🔥", "danger"]]);
+    renderInsights(c);
+    $("a-lead-count").textContent = leads.length || "";
+    $("a-leads").replaceChildren(...(leads.length ? leads.slice(0, 6).map((l) => leadCard(l, false)) : [el("div", "empty", t("noLeads"))]));
+    $("a-pending-count").textContent = pending.length || "";
+    $("a-realtor-count").textContent = realtors.length || "";
+    $("a-pending").replaceChildren(...(pending.length ? pending.map((p) => personCard(p, [
+      button("btn ok", t("approve"), () => send({ type: "approve", user: p[0] })),
+      button("btn no", t("reject"), () => send({ type: "reject", user: p[0] })),
+    ])) : [el("div", "empty", t("noRequests"))]));
+    const team = Array.isArray(data.team) ? data.team : [];
+    $("a-realtors").replaceChildren(...(realtors.length ? realtors.map((p, i) => personCard(p, [
+      button("btn ghost", t("remove"), () => {
+        const go = () => send({ type: "remove", user: p[0] });
+        const question = t("confirmRemove", { name: p[1] });
+        if (inTelegram && tg.showConfirm) tg.showConfirm(question, (yes) => yes && go());
+        else if (window.confirm(question)) go();
+      }),
+    ], team[i])) : [el("div", "empty", t("noRealtors"))]));
+    const clients = Array.isArray(data.clients) ? data.clients.slice().reverse() : [];
+    $("a-client-count").textContent = (c.client || "") && fmt(c.client);
+    $("a-clients").replaceChildren(...(clients.length ? clients.map(([id, name, phone, lang]) => {
+      const row = el("div", "row"), main = el("div", "main"), meta = el("div", "meta");
+      const tel = el("a", "", phone || "—"); if (phone) tel.href = `tel:${phone}`;
+      meta.append(tel, ` · ${({ "uz-latn": "UZ", "uz-cyrl": "ЎЗ", ru: "RU" })[lang] || ""}`);
+      main.append(el("div", "id", name || "—"), meta);
+      row.append(main);
+      if (String(id).startsWith("demo-")) row.append(el("span", "tagline", t("sample")));
+      return row;
+    }) : [el("div", "empty", t("noClients"))]));
+    setMain(null);
+  }
+
+  // ---------------- Shell ----------------
+  function render() {
+    document.documentElement.lang = state.lang === "ru" ? "ru" : "uz";
+    document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+    pressed(document.querySelector(".langs"), (b) => b.dataset.lang === state.lang);
+    applyTheme();
+    const previewing = home === "admin" && view !== "admin";
+    $("banner").hidden = !previewing;
+    $("banner-text").textContent = t("previewing");
+    $("banner-back").textContent = t("back");
+    const name = typeof data.name === "string" ? data.name : "";
+    const heads = { client: ["🏠", t("title"), name && !previewing ? t("hello", { name }) : t("subtitle")],
+                    realtor: ["💼", t("rTitle"), previewing ? "" : [name, data.agency].filter(Boolean).join(" · ")],
+                    admin: ["🛡", t("aTitle"), name] };
+    const [mark, title, sub] = heads[view];
+    $("mark").textContent = mark; $("title").textContent = title; $("subtitle").textContent = sub;
+    document.title = `E-state · ${title}`;
+    for (const v of ["client", "realtor", "admin"]) $(`view-${v}`).hidden = v !== view;
+    syncBack();
+    ({ client: renderClient, realtor: renderRealtor, admin: renderAdmin })[view]();
+  }
+
+  document.querySelectorAll(".langs button").forEach((b) => { b.onclick = () => { state.lang = b.dataset.lang; haptic(); render(); }; });
+  $("budget").addEventListener("input", (e) => { state.budget = Number(e.target.value); updateClient(); });
+  $("r-search").addEventListener("input", (e) => { state.query = e.target.value; renderRows(); });
+  const go = (v) => { view = v; haptic(); window.scrollTo(0, 0); render(); };
+  $("see-client").onclick = () => go("client");
+  $("see-realtor").onclick = () => go("realtor");
+  $("banner-back").onclick = () => go("admin");
+  if (inTelegram && tg.BackButton) tg.BackButton.onClick(() => (state.req ? closeRequest() : state.edit && view === "realtor" ? closeEdit() : go("admin")));
+  $("tab-list").onclick = () => { state.tab = "list"; state.edit = null; haptic(); renderRealtor(); };
+  $("tab-new").onclick = () => { state.tab = "new"; haptic(); renderRealtor(); };
+  $("tab-leads").onclick = () => { state.tab = "leads"; haptic(); renderRealtor(); };
+  $("ctab-search").onclick = () => { state.ctab = "search"; haptic(); renderClient(); };
+  $("ctab-mine").onclick = () => { state.ctab = "mine"; haptic(); window.scrollTo(0, 0); renderClient(); };
+  $("alert-toggle").onclick = () => { state.alert = !state.alert; haptic(); updateClient(); };
+  for (const id of ["n-area", "n-rent", "n-title"]) $(id).addEventListener("input", updateRealtorMain);
+
+  $("theme").onclick = cycleTheme;
+  $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeRequest(); });
+  if (systemDark && systemDark.addEventListener) systemDark.addEventListener("change", () => theme === "auto" && applyTheme());
+  if (inTelegram) {
+    tg.onEvent && tg.onEvent("themeChanged", () => theme === "auto" && applyTheme());
+    document.documentElement.classList.add("tg");
+    tg.ready();
+    tg.expand();
+    tg.MainButton.onClick(runMain);
+  } else {
+    $("fallback-btn").onclick = runMain;
+  }
+  render();
+})();
+</script>
+</body>
+</html>

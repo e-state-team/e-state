@@ -27,7 +27,7 @@ from .kb import Listing, is_control_command
 from .language import conversation_language, detect
 from .matcher import Criteria
 from .ai import AIUnavailable
-from .replies import (HANDOVER, REALTOR_AI_HINT, REALTOR_CONFIRM, REALTOR_MENU, format_listing, is_no, is_start,
+from .replies import (HANDOVER, NOT_YOURS, REALTOR_AI_HINT, REALTOR_CONFIRM, REALTOR_MENU, format_listing, is_no, is_start,
                       is_yes, realtor_confirmation, realtor_listings, say)
 from .telemetry import LatencyLog
 
@@ -99,6 +99,10 @@ class EstateService:
         # status change waiting for "Ha" / "Yo'q". In memory: a restart forgets both.
         self._realtor_chats: dict[tuple[str, str], list[dict]] = {}
         self._pending_changes: dict[tuple[str, str], tuple[float, list[tuple[str, str]], str]] = {}
+        # Optional hooks set by the Telegram demo's role desk: who may change a listing's status
+        # (realtor ID, listing ID), and what to do when a client asks for a viewing.
+        self.change_guard: Callable[[str, str], bool] | None = None
+        self.on_handover: Callable[[str, list[dict], str], object] | None = None
 
     def connector(self, instance: Instance, channel: str):
         key = (instance.id, channel)
@@ -302,6 +306,9 @@ class EstateService:
         del chat[:-20]
         return reply, True
 
+    def _may_change(self, realtor_id: str, listing_id: str) -> bool:
+        return self.change_guard is None or self.change_guard(realtor_id, listing_id)
+
     def _apply_changes(self, instance: Instance, changes: list[tuple[str, str]], lang: str) -> str:
         # Reuse the command path (and its persistence) with words in the realtor's language.
         _, taken, free, _, _ = REALTOR_CONFIRM["uz-latn" if lang == "both" else lang]
@@ -316,7 +323,11 @@ class EstateService:
         pending = self._pending_changes.pop(key, None)
         if pending and self.clock() - pending[0] <= self._CONFIRM_SECONDS:
             if is_yes(text):
-                return self._apply_changes(instance, pending[1], pending[2]), False
+                allowed = [c for c in pending[1] if self._may_change(event.client_id, c[0])]
+                refused = [c[0] for c in pending[1] if c not in allowed]
+                parts = ([self._apply_changes(instance, allowed, pending[2])] if allowed else []) + \
+                        ([say(NOT_YOURS, pending[2], ids=", ".join(refused))] if refused else [])
+                return "\n\n".join(parts), False
             if is_no(text):
                 return say({l: v[4] for l, v in REALTOR_CONFIRM.items()}, pending[2]), False
         command = text.split(" ", 1)[0].lower()
@@ -330,6 +341,10 @@ class EstateService:
             return group_reply(GROUP_COMMANDS[command]), False
         if not text.startswith("/publish "):
             if is_control_command(text):
+                named = re.search(r"L-\d+", text, re.I)
+                if named and not self._may_change(event.client_id, named.group(0).upper()):
+                    return say(NOT_YOURS, lang if lang in NOT_YOURS or lang == "both" else "uz-latn",
+                               ids=named.group(0).upper()), False
                 return instance.kb.apply_control_message(text), False
             if self.responder is None or is_start(text):
                 menu = say(REALTOR_MENU, lang)
@@ -443,4 +458,9 @@ class EstateService:
                              message_id=("handover:" if handed_over else "reply:") + event.id,
                              timestamp=sent)
         scope.mark_event_processed(channel, receipt_id)
+        if handed_over and channel == "telegram" and self.on_handover is not None:
+            try:
+                self.on_handover(event.client_id, active_history, text)
+            except Exception:
+                pass  # the client already has the reply; a lead that fails must not undo it
         return ProcessResult(event.id, "sent", reply, tuple(blocked), ai, note)

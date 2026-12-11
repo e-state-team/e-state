@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS listings (
     owner_phone TEXT NOT NULL,
     status TEXT NOT NULL CHECK(status IN ('available', 'taken')),
     videos TEXT NOT NULL DEFAULT '[]',
+    details TEXT NOT NULL DEFAULT '{}',
     PRIMARY KEY(instance_id, listing_id)
 );
 CREATE TABLE IF NOT EXISTS messages (
@@ -158,6 +159,10 @@ class TenantStore:
             if "videos" not in columns:
                 with self._connection:
                     self._connection.execute("ALTER TABLE listings ADD COLUMN videos TEXT NOT NULL DEFAULT '[]'")
+            # ...and before it gained floor, terms and description details.
+            if "details" not in columns:
+                with self._connection:
+                    self._connection.execute("ALTER TABLE listings ADD COLUMN details TEXT NOT NULL DEFAULT '{}'")
         except Exception:
             self._connection.close()
             raise
@@ -221,12 +226,13 @@ class TenantData:
         values["amenities"] = json.dumps(values["amenities"], ensure_ascii=False)
         values["photos"] = json.dumps(values["photos"], ensure_ascii=False)
         values["videos"] = json.dumps(getattr(listing, "videos", []), ensure_ascii=False)
+        values["details"] = json.dumps(getattr(listing, "details", None) or {}, ensure_ascii=False)
         with self._store._lock, self._store._connection:
             self._store._connection.execute(
                 """INSERT INTO listings
                    (instance_id, listing_id, title, district, rooms, area_m2, rent_usd,
-                    amenities, photos, post_url, owner_name, owner_phone, status, videos)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    amenities, photos, post_url, owner_name, owner_phone, status, videos, details)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT(instance_id, listing_id) DO UPDATE SET
                        title = excluded.title, district = excluded.district,
                        rooms = excluded.rooms, area_m2 = excluded.area_m2, rent_usd = excluded.rent_usd,
@@ -235,10 +241,10 @@ class TenantData:
                        owner_phone = excluded.owner_phone,
                        status = CASE WHEN ? AND listings.status = 'taken'
                                      THEN 'taken' ELSE excluded.status END,
-                       videos = excluded.videos""",
+                       videos = excluded.videos, details = excluded.details""",
                 (self._instance_id, *(values[key] for key in (
                     "id", "title", "district", "rooms", "area_m2", "rent_usd", "amenities", "photos",
-                    "post_url", "owner_name", "owner_phone", "status", "videos",
+                    "post_url", "owner_name", "owner_phone", "status", "videos", "details",
                 )), preserve_taken),
             )
 
@@ -269,6 +275,10 @@ class TenantData:
             values["amenities"] = json.loads(values["amenities"])
             values["photos"] = json.loads(values["photos"])
             values["videos"] = json.loads(values["videos"])
+            try:
+                values["details"] = json.loads(values.get("details") or "{}")
+            except ValueError:
+                values["details"] = {}
             # Keep stores usable with the pre-video Listing dataclass as well.
             listings.append(Listing(**{key: value for key, value in values.items() if key in listing_fields}))
         return listings
