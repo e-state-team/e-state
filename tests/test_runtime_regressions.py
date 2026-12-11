@@ -95,6 +95,39 @@ class RuntimeRegressionTest(ApplicationFixture):
         self.assertTrue(any(generated.id in call[1].get("text", "")
                             for call in self.wires["a", "telegram"].calls))
 
+    def _channel_post(self, message_id, text):
+        return {"channel_post": {"message_id": message_id, "date": 1000,
+                "chat": {"id": -100123456, "type": "channel", "username": "synthetic_a"},
+                "text": text}}
+
+    def _generated(self):
+        return [item for item in self.registry.get("a").kb.all() if item.id != "L-001"]
+
+    def test_reposted_listing_updates_instead_of_duplicating(self):
+        self.service.receive("a", "telegram", self._channel_post(77, "Chilonzor, 3 xonali, 70 m2, 650$"))
+        self.service.receive("a", "telegram", self._channel_post(78, "  chilonzor,  3 xonali,\n70 m2, 650$ "))
+        generated = self._generated()
+        self.assertEqual(len(generated), 1)
+        self.assertEqual(generated[0].post_url, "https://t.me/synthetic_a/78")
+
+    def test_reposted_taken_listing_stays_taken_and_is_not_offered(self):
+        text = "Chilonzor, 3 xonali, 70 m2, 650$"
+        self.service.receive("a", "telegram", self._channel_post(77, text))
+        first, = self._generated()
+        self.registry.get("a").kb.add(replace(first, owner_name="Synthetic Owner"))
+        self.registry.get("a").kb.apply_control_message(first.id + " taken")
+        self.service.receive("a", "telegram", self._channel_post(78, text))
+        again, = self._generated()
+        self.assertEqual((again.id, again.status, again.owner_name), (first.id, "taken", "Synthetic Owner"))
+        result, = self.service.receive("a", "telegram", telegram(
+            "Chilonzorda 3 xonali kvartira kerak, 700$ gacha", client=111, message=50))
+        self.assertNotIn(first.id, result.reply)
+
+    def test_different_posts_remain_separate_listings(self):
+        self.service.receive("a", "telegram", self._channel_post(77, "Chilonzor, 3 xonali, 70 m2, 650$"))
+        self.service.receive("a", "telegram", self._channel_post(78, "Chilonzor, 3 xonali, 70 m2, 600$"))
+        self.assertEqual(len(self._generated()), 2)
+
     def test_only_valid_listing_tokens_are_exempt_not_plain_or_owner_phones(self):
         instance = self.registry.get("a")
         listing_id = "L-385650130262496726"
