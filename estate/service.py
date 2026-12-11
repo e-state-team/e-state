@@ -384,12 +384,21 @@ class EstateService:
                 raise ValueError("Unsupported listing event")
             # parse_update binds channel posts to the instance's configured channel.
             # A post that names its own ID (e.g. "L-007") keeps it, so the realtor
-            # can later send "L-007 band"; otherwise derive a stable one.
+            # can later send "L-007 band"; otherwise derive a stable one from the
+            # post's text, so re-posting the same e'lon updates it instead of
+            # adding a duplicate.
             named = re.search(r"(?<![\w-])L-(\d{1,6})(?!\w)", event.text, re.I)
-            digest = int(hashlib.sha256(f"{channel}:{event.client_id}:{event.id}".encode()).hexdigest()[:15], 16)
+            content = " ".join(event.text.casefold().split())
+            digest = int(hashlib.sha256(f"{channel}:{event.client_id}:{content}".encode()).hexdigest()[:15], 16)
             listing = parse_post(f"L-{named.group(1)}" if named else f"L-{digest}", event.text, event.post_url,
                                  photos=[a.url for a in event.attachments if a.kind == "photo"])
             listing = replace(listing, videos=[a.url for a in event.attachments if a.kind == "video"])
+            existing = instance.kb.get(listing.id)
+            if existing is not None:
+                # A repeat keeps the realtor's status (a taken place stays taken, F-06)
+                # and the private owner data.
+                listing = replace(listing, status=existing.status, owner_name=existing.owner_name,
+                                  owner_phone=existing.owner_phone)
             if is_complete(listing):
                 instance.kb.add(listing)
                 status = "ingested"
